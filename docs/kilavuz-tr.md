@@ -210,6 +210,20 @@ Sol paneldeki **Araçlar** bölümü:
   Corpus amylaceum, epitelin yakın planı, bazal hücre immün boyaması (PIN-4), BPH ve Adenokarzinom. Prostat yalnız erkek
   modelde vardır: kadın beden seçiliyken moda girilirse erkek modele geçilir. Sahneler şematiktir; metinleri ve
   fotoğraflardaki işaretleri bir hekim denetlemedi.
+- **Böbrek (mikro)** (Araçlar › Çalışma modları › Böbrek (mikro); sol ya da sağ böbreğin bilgi kartındaki **Mikro
+  (histoloji)** düğmesi; aramada "Böbrek histolojisi" ya da "Nefron fizyolojisi"; bağlantı `#m=micro:kidney`; panelin
+  üstündeki **Prostat | Böbrek** seçicisiyle organ değişir). Mod sol böbreği gösterir. Üç sekme:
+  **Mikro**: altı basamak (korteks ve medulla, nefron ve toplayıcı kanal, böbrek cisimciği, kan-idrar bariyeri, tübül
+  kesitlerinin karşılaştırması, jukstaglomerüler aygıt); her basamakta şematik 3B sahne, tıklanabilir öğeler, sınav maddeleri
+  ve açılır karşılaştırma tabloları.
+  **Nefron**: böbreğin fizyolojisi, kalbin Kanallar sekmesinin karşılığı. **Segmente**: bir segmente tıkla, hücresi yanında
+  büyür; taşıyıcılara tıklayınca kartı açılır (taşıdığı iyonlar, ilaçlar, klinik). Eğri tübül boyunca kalan su ve Na⁺ payını
+  ve ozmolaliteyi gösterir; eğrideki beyaz noktayı sürükleyebilirsin. **Konzentrierung**: karşı akım sistemi adım adım,
+  Antidiurese ve Wasserdiurese karşılaştırması. **Einflüsse**: diüretikler ve ilaçlar, hormonlar, klinik tablolar (ör.
+  Bartter, Gitelman, Liddle, diabetes insipidus): seçtiğin etkinin hedefi sahnede işaretlenir (✕ engel, ↑ artış), eğri kesik
+  çizgili normal eğriyle karşılaştırılır, kartta idrar ve kan bulguları yazar.
+  **Test**: iki konu (Histologie, Nephron), Almanca / Türkçe. Sorular deneme sınavına da girer ("Böbrek histolojisi",
+  "Böbrek fizyolojisi"). Sahneler ve eğriler şematiktir (ders kitabı biçimi, ölçüm değil); metinleri bir hekim denetlemedi.
 - **Kol hareketi modu** (Araçlar › Çalışma modları › Kol hareketi; bağlantı `#m=move:<hareket>`): sol kolun kemikleri
   eklem eksenlerinde hareket eder. Turuncu topu (dirsek) sürükle: omuz hareket eder, skapula ve klavikula eşlik eder. Mavi
   topu (el) sürükle: dirsek bükülür. Her hareketin sürgüsü ve ▶ düğmesi vardır; "Nötr duruş" Neutral-Null sıfırına, "Model

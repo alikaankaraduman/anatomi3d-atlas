@@ -50,6 +50,9 @@ function baseBanks(tours) {
     // (placeholder: içerik henüz derlenmedi) sınava girmez, dosya yoksa konu çıkmaz
     { key: 'microprostate', title: 'Prostat histolojisi', url: 'data/micro-prostate.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     { key: 'microbrain', title: 'Beyin histolojisi', url: 'data/micro-brain.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    // böbrek (Mikro modu): Mikro sekmesinin histoloji soruları ve "Nefron" sekmesinin fizyoloji soruları (aynı kurallar)
+    { key: 'microkidney', title: 'Böbrek histolojisi', url: 'data/micro-kidney.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    { key: 'kidneyphys', title: 'Böbrek fizyolojisi', url: 'data/kidney-nephron.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     ...tours.filter(t => t.exam).map(t => ({
       key: t.key, title: t.exam, url: t.dataUrl,
       read: d => (d.tabs || []).flatMap(tab => (tab.quiz || []).map(f => [f, tab.title_tr || tab.key, tab.title_de || Tin('de', 'tab.' + tab.key) || tab.title_tr || tab.key])),

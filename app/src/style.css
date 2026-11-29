@@ -1217,3 +1217,56 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 #labels .lbl.sl.num { padding: 1px 6px; }
 .sl-box .hc-toggle { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12.5px; margin: 6px 0; }
 .sl-box .hc-toggle small { color: var(--dim); }
+/* --- Böbreğin "Nefron" sekmesi (kidney-nephron.js): eğriler, segment şeridi, taşıyıcı çipleri, durum düğmeleri --- */
+#kn-plot, #kn-press { display: block; width: 100%; height: auto; user-select: none; }
+#kn-plot { cursor: ew-resize; touch-action: none; }
+#kn-plot text, #kn-press text { fill: #9aa2af; font-size: 10.5px; }
+#kn-plot .kn-ax.o, #kn-plot .t-o { fill: #ff8a65; }
+#kn-plot .kn-grid, #kn-press .kn-grid { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; stroke-dasharray: 2 3; }
+#kn-plot polyline, #kn-press polyline { fill: none; stroke-linejoin: round; }
+#kn-plot .kn-w { stroke: #5aa9ff; stroke-width: 1.8; } #kn-plot .t-w { fill: #5aa9ff; }
+#kn-plot .kn-na { stroke: #ffd479; stroke-width: 1.8; } #kn-plot .t-na { fill: #ffd479; }
+#kn-plot .kn-osm { stroke: #ff8a65; stroke-width: 1.6; }
+#kn-plot .kn-norm { stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.6; }
+#kn-plot .kn-adh { stroke: #ff8a65; stroke-width: 2; } #kn-plot .t-adh { fill: #ff8a65; }
+#kn-plot .kn-water { stroke: #7cc6ff; stroke-width: 2; } #kn-plot .t-water { fill: #7cc6ff; }
+#kn-plot .kn-oth { stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.75; }
+#kn-plot .kn-plasma { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; stroke-dasharray: 1 3; }
+#kn-plot .kn-selcol { fill: rgba(25, 200, 245, 0.12); }
+#kn-plot .kn-band { cursor: pointer; }
+#kn-plot .kn-band rect { opacity: 0.55; }
+#kn-plot .kn-band text { fill: #10151c; font-size: 8.5px; font-weight: 700; pointer-events: none; }
+#kn-plot .kn-band.on rect, #kn-plot .kn-band:hover rect { opacity: 1; }
+#kn-plot .kn-band.cur rect { stroke: #fff; stroke-width: 1.2; }
+#kn-plot .kn-band.tx rect { stroke: #ff5a4d; stroke-width: 1.6; opacity: 1; } #kn-plot .kn-band.tu rect { stroke: #7dff8a; stroke-width: 1.6; opacity: 1; }
+#kn-plot #kn-cur { stroke: #e9ecf2; stroke-width: 1.2; opacity: 0.8; }
+#kn-plot .kn-cdot { fill: #fff; }
+#kn-press .kn-peff { fill: rgba(125, 255, 138, 0.22); }
+#kn-press .kn-pk { stroke: #ff6b5a; stroke-width: 1.8; } #kn-press .t-pk { fill: #ff6b5a; }
+#kn-press .kn-po { stroke: #5aa9ff; stroke-width: 1.8; } #kn-press .t-po { fill: #5aa9ff; }
+#kn-press .kn-pb { stroke: #f2c14e; stroke-width: 1.1; stroke-dasharray: 2 2; } #kn-press .t-pe { fill: #7dff8a; }
+#kn-press .kn-norm { stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.6; }
+.kn-legend { flex-wrap: wrap; }
+.kn-legend .l-w, .kn-legend .l-na, .kn-legend .l-o, .kn-legend .l-adh, .kn-legend .l-wat { display: inline-block; width: 16px; height: 0; border-top: 2px solid #5aa9ff; margin-left: 4px; }
+.kn-legend .l-na { border-top-color: #ffd479; } .kn-legend .l-o, .kn-legend .l-adh { border-top-color: #ff8a65; } .kn-legend .l-wat { border-top-color: #7cc6ff; }
+.kn-legend .l-n { margin-left: 8px; }
+.ch-note .dim { color: var(--dim); }
+.kn-side { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 3px 0; }
+.kn-sl { font-size: 10.5px; color: var(--dim); min-width: 66px; }
+.ch-chip.kn-chip.on { border-color: var(--accent); background: rgba(25, 200, 245, 0.16); }
+.ch-chip.kn-chip .sw { width: 9px; height: 9px; }
+.kn-state { display: flex; margin: 8px 0 2px; }
+.kn-state button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; }
+.kn-gradbox { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #c9d6e2; margin: 2px 0 4px; }
+.kn-grad { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(46, 61, 85), rgb(106, 74, 99) 34%, rgb(164, 81, 63) 67%, rgb(216, 116, 47)); }
+.kn-ions { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 11px; color: #c9d6e2; margin: 2px 0 4px; }
+.kn-ions span { display: inline-flex; align-items: center; gap: 4px; }
+.kn-ions .sw { width: 8px; height: 8px; border-radius: 50%; }
+#labels .lbl.kn-tg { border-color: rgba(255, 138, 101, 0.85); }
+#labels .lbl.kn-num { font-variant-numeric: tabular-nums; color: #ffd9c9; opacity: 0.92; }
+.hc-ctl > button[disabled] { opacity: 0.4; }
+#labels .lbl.kn-back { background: rgba(25, 200, 245, 0.18); border-color: rgba(25, 200, 245, 0.6); font-weight: 600; }
+.kn-legend .l-pk, .kn-legend .l-po, .kn-legend .l-pb, .kn-legend .l-pe { display: inline-block; width: 14px; height: 0; border-top: 2px solid #ff6b5a; margin-left: 4px; }
+.kn-legend .l-po { border-top-color: #5aa9ff; } .kn-legend .l-pb { border-top: 2px dashed #f2c14e; } .kn-legend .l-pe { height: 8px; border: 0; background: rgba(125, 255, 138, 0.35); }
+.kn-legend sub { font-size: 0.75em; }
+#kn-press .t-pe { fill: #7dff8a; }

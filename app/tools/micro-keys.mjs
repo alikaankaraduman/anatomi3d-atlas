@@ -1,5 +1,5 @@
-// "Mikro" (histoloji) içeriklerinin SABİT anahtarları: organ -> basamaklar -> öğeler (data/work/micro/SPEC.md ile aynı
-// sıra). Sahne kodu (src/micro-scenes-<organ>.js) ve veri derleyicileri (micro-build.mjs, micro-slides-build.mjs) bu
+// "Mikro" (histoloji) içeriklerinin SABİT anahtarları: organ -> basamaklar -> öğeler (data/work/micro/SPEC.md ve böbrek
+// için SPEC-KIDNEY.md ile aynı sıra). Sahne kodu (src/micro-scenes-<organ>.js) ve veri derleyicileri (micro-build.mjs, micro-slides-build.mjs) bu
 // anahtarlara göre çalışır. Adlar (ikinci alan) yalnız yer tutucu veri içindir (micro-build.mjs, içerik dosyası henüz
 // yokken); gerçek metinler içerik dosyasından gelir.
 // Yeni bir organ: buraya bir kayıt, src/micro-scenes-<organ>.js, src/micro-mode.js ORGANS tablosuna bir satır (ya da
@@ -45,6 +45,34 @@ export const ORGANS = {
       ['meninges', 'Hirnhäute und Liquorräume', 'Beyin zarları ve BOS aralıkları', 'ca. 5 mm', [
         ['skull', 'Schädelknochen'], ['dura', 'Dura mater'], ['arachnoid', 'Arachnoidea mater'], ['sas', 'Subarachnoidalraum'],
         ['piam', 'Pia mater'], ['villi', 'Granulationes arachnoideae'], ['bridging', 'Brückenvenen'], ['meningea', 'A. meningea media']]],
+    ],
+  },
+  // Böbrek (data/work/micro/SPEC-KIDNEY.md "Dosya 1"). Fizyoloji sekmesinin ("Nefron") anahtarları ayrı dosyada:
+  // tools/nephron-keys.mjs (nephron-build.mjs).
+  kidney: {
+    title_de: 'Niere: mikroskopische Anatomie', title_tr: 'Böbrek: mikroskobik anatomi',
+    extras: ['tubule', 'overview'],
+    quiz: [26, 30],   // SPEC'teki soru sayısı aralığı (verilmezse 24-28)
+    levels: [
+      ['overview', 'Rinde und Mark', 'Korteks ve medulla', 'ca. 5 cm', [
+        ['capsule', 'Capsula fibrosa'], ['cortex', 'Cortex renalis'], ['ray', 'Markstrahlen'], ['column', 'Columnae renales'],
+        ['pyramid', 'Markpyramide'], ['papilla', 'Papilla renalis mit Area cribrosa'], ['calyx', 'Nierenkelch und Nierenbecken'], ['arteries', 'Arterien: A. interlobaris bis Vas afferens']]],
+      ['nephron', 'Nephron und Sammelrohr', 'Nefron ve toplayıcı kanal', 'ca. 3-4 cm Länge', [
+        ['corpuscle', 'Nierenkörperchen'], ['pct', 'Proximaler Tubulus, Pars convoluta'], ['pst', 'Proximaler Tubulus, Pars recta'], ['thin', 'Intermediärtubulus (dünner Schenkel)'],
+        ['tal', 'Distaler Tubulus, Pars recta (dicker aufsteigender Schenkel)'], ['dct', 'Distaler Tubulus, Pars convoluta'], ['cnt', 'Verbindungstubulus'], ['cd', 'Sammelrohr'],
+        ['juxta', 'Juxtamedulläre und kortikale Nephrone'], ['vasa', 'Peritubuläre Kapillaren und Vasa recta']]],
+      ['corpuscle', 'Nierenkörperchen', 'Böbrek cisimciği', 'ca. 200 µm', [
+        ['afferent', 'Vas afferens'], ['efferent', 'Vas efferens'], ['capillary', 'Glomeruluskapillaren'], ['mesangium', 'Intraglomeruläres Mesangium'],
+        ['podocyte', 'Podozyten (viszerales Blatt)'], ['parietal', 'Parietales Blatt der Bowman-Kapsel'], ['space', 'Kapselraum (Harnraum)'], ['urinary', 'Harnpol'], ['vascular', 'Gefäßpol']]],
+      ['filter', 'Blut-Harn-Schranke', 'Kan-idrar bariyeri (filtrasyon bariyeri)', 'ca. 300 nm', [
+        ['endothel', 'Fenestriertes Endothel'], ['gbm', 'Glomeruläre Basalmembran'], ['pedicel', 'Podozytenfußfortsätze'], ['slit', 'Schlitzmembran'],
+        ['size', 'Größenselektivität'], ['charge', 'Ladungsselektivität'], ['filtrate', 'Primärharn']]],
+      ['tubule', 'Tubulus-Querschnitte im Vergleich', 'Tübül kesitlerinin karşılaştırması', 'ca. 50 µm', [
+        ['proximal', 'Proximaler Tubulus'], ['brush', 'Bürstensaum'], ['labyrinth', 'Basales Labyrinth'], ['thinlimb', 'Dünner Schenkel'], ['distal', 'Distaler Tubulus'],
+        ['collecting', 'Sammelrohr'], ['principal', 'Hauptzellen'], ['intercalated', 'Schaltzellen Typ A / Typ B'], ['interstitium', 'Peritubuläre Kapillaren und Interstitium']]],
+      ['jga', 'Juxtaglomerulärer Apparat', 'Jukstaglomerüler aygıt', 'ca. 100 µm', [
+        ['macula', 'Macula densa'], ['granular', 'Granulierte (juxtaglomeruläre) Zellen'], ['lacis', 'Extraglomeruläres Mesangium'], ['jafferent', 'Vas afferens'],
+        ['jefferent', 'Vas efferens'], ['sympathetic', 'Sympathische Nervenendigungen'], ['tgf', 'Tubuloglomeruläres Feedback'], ['raas', 'Renin-Angiotensin-Aldosteron-System']]],
     ],
   },
 };

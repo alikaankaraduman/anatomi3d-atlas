@@ -245,7 +245,8 @@ export function createUI({ state, model, actions }) {
     return null;
   }
   const cranialBtn = num => (num === null ? '' : `<div class="btns"><button data-act="cn" data-tab="${num}" title="Beyin çalışma modu, Sinirler: I–XII beyin sapından çıkış yerleriyle renkli ve etiketli; beyin ve kafatası saydam">Kraniyal sinirler görünümü${num ? ` (${num})` : ''}</button></div>`);
-  // organın mikroskobik anatomisi (micro-mode.js ORGANS: şimdilik prostat): kartta "Mikro (histoloji)" düğmesi
+  // organın mikroskobik anatomisi (micro-mode.js ORGANS: prostat, böbrek): kartta "Mikro (histoloji)" düğmesi (çift
+  // organda iki yanın kartında da çıkar; mod kendi yanını gösterir)
   const microBtn = r => { const m = actions.microFor?.(r); return m ? `<div class="btns"><button data-act="micro" data-tab="${esc(m.key)}" title="${esc(m.hint || '')}">Mikro (histoloji): ${esc(m.title)}</button></div>` : ''; };
 
   const BRAIN_TAB = {
@@ -522,6 +523,10 @@ export function createUI({ state, model, actions }) {
       words: 'iyon kanalı, iyon kanalları, kanallar, aksiyon potansiyeli, aktionspotenzial, ionenkanal, ionenkanäle, fizyoloji, physiologie, elektrofizyoloji, antiaritmik, antiarrhythmika, vaughan williams, long qt, lqt, herg, sinusknoten, plato, plateau, kalsiyum, calcium, serca, ryanodin, elektromechanische kopplung' },
     { key: 'pmicro', label: 'Prostat histolojisi (Mikro)', sub: 'Mikro modu › Prostat: McNeal bölgeleri, bezler ve stroma, epitel, BPH ve karsinom', run: () => actions.microMode('prostate'),
       words: 'prostat histolojisi, prostat, prostata, prostate, histoloji, histologie, mikro, mikroskobik, mcneal, periphere zone, transitionalzone, bph, prostatahyperplasie, prostatakarzinom, gleason, psa, corpora amylacea, drüsenepithel, basalzellen' },
+    { key: 'kmicro', label: 'Böbrek histolojisi (Mikro)', sub: 'Mikro modu › Böbrek: korteks ve medulla, nefron, böbrek cisimciği, filtrasyon bariyeri, tübüller, jukstaglomerüler aygıt', run: () => actions.microMode('kidney'),
+      words: 'böbrek histolojisi, böbrek, niere, kidney, histoloji, histologie, mikro, mikroskobik, nierenkörperchen, glomerulus, glomerül, podozyt, podosit, bowman-kapsel, blut-harn-schranke, filtrasyon bariyeri, proximaler tubulus, bürstensaum, sammelrohr, macula densa, juxtaglomerulärer apparat, nierenrinde, nierenmark, harnorgane' },
+    { key: 'kneph', label: 'Nefron fizyolojisi (Böbrek)', sub: 'Mikro modu › Böbrek › Nefron: taşıyıcılar, idrarın yoğunlaştırılması, diüretikler, hormonlar', run: () => actions.microMode('kidney:nephron'),
+      words: 'nefron fizyolojisi, nefron, nephron, böbrek fizyolojisi, nierenphysiologie, fizyoloji, physiologie, tübül, tubulus, taşıyıcı, transporter, henle-schleife, gegenstromprinzip, karşı akım, harnkonzentrierung, diüretik, diuretika, furosemid, thiazid, adh, aldosteron, gfr, filtration, nkcc2, sglt2, enac, aquaporin, bartter, gitelman, diabetes insipidus' },
     { key: 'bmicro', label: 'Beyin histolojisi (Mikro)', sub: 'Beyin modu › Mikro: korteks tabakaları, nöron, glia, sinaps, beyincik, beyin zarları', run: () => actions.brainMode('micro'),
       words: 'beyin histolojisi, sinir dokusu, nervengewebe, histoloji, histologie, mikro, mikroskobik, korteks, isocortex, nöron, neuron, nervenzelle, glia, gliazellen, astrozyt, oligodendrozyt, mikroglia, sinaps, synapse, purkinje, kleinhirnrinde, blut-hirn-schranke, kan beyin bariyeri, markscheide, miyelin, ranvier, nissl, meningen, hirnhäute' },
     { key: 'patho', label: 'Patoloji vakaları', sub: 'Çalışma modu: klinik tablo, soru, 3B görevi, Tekrar ve Testat', run: () => actions.pathoMode(''),

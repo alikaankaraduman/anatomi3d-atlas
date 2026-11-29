@@ -49,14 +49,25 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   sayfayı yeniler ve test yarıda düşer.
 - `node heartoverflow.mjs [adres]`: aynı iki sekmede 375 px genişlikte panel taşması; her öğe, kanal, adım ve etki
   kartı açıkken ölçer (`bad` boş olmalı).
-- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate]`: beyin modunun Mikro sekmesi (`#m=brain:micro`) ve
-  organ histolojisi modu (`#m=micro:prostate`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
+- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney]`: beyin modunun Mikro sekmesi
+  (`#m=brain:micro`) ve organ histolojisi modu (`#m=micro:prostate`, `#m=micro:kidney`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
   `microlib.mjs`): her basamakta bütün öğelerin etiketi, etiketin seçmesi, 3B parçanın gerçek fareyle tıklanması, varsa
   preparat fotoğrafları. Ek olarak ilk basamağın yerleşimi, derin bağlantıyla basamak, Test, sekme satırında kırpılan
   yazı, moddan çıkış; prostatta beden geçişi, bilgi kartındaki düğme, Araçlar düğmesi ve arama hızlı görünümleri.
+  Böbrekte ek olarak: organ seçicinin düzeni, yan seçimi (yalnız sol böbrek; büyütecin yeri), `nephron` basamağının açık
+  adresi (`#m=micro:kidney:micro:nephron`), organa özel ek sekme "Nefron" YALNIZ sözleşme düzeyinde (derin bağlantı
+  `#m=micro:kidney:nephron[:görünüm]`, `__anatomi.micro.physio` `data` / `group` / `spec()`, sekme geçişleri, çıkış;
+  sekmenin içi `nephroncheck.mjs`in işidir), Test'te iki konu, beden değişince modun açık kalması, girişler (Araçlar
+  düğmesi, sol ve sağ böbreğin kartı, iki arama hızlı görünümü).
   `problems` boş olmalı. Masaüstü (ör. `1400 900`) ve telefon (`375 812`) boyutunda çalıştır.
-- `node microoverflow.mjs [adres]`: aynı iki görünümde 375 px genişlikte panel taşması (`heartoverflow.mjs`in genel hâli):
-  her öğe kartı ve açılır tablo açıkken, Test sekmesinde; `bad` boş olmalı.
+- `node nephroncheck.mjs [adres] [genişlik yükseklik]`: böbreğin "Nefron" sekmesi (`kidney-nephron.js`): üç görünüm;
+  her segment ve her segmentin her taşıyıcısı / filtrasyon öğesi için etiket, etikete tıklama, kart ve gerçek fareyle 3B
+  tıklama; Konzentrierung'un sekiz adımı ve iki durumu; Einflüsse'nin 25 etkisi (hedef işareti, eğri, kart); 375 px'te
+  panel taşması. Vite sayfayı yenilerse kendini yeniden başlatır (en çok 6 deneme); bir boyut yaklaşık 7 dakika sürer.
+  `problems` boş olmalı.
+- `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek) 375 px genişlikte panel taşması
+  (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte iki konuyla) ve
+  böbreğin ek sekmesinde (üç görünüm, listedeki her öğe); `bad` boş olmalı.
 - `microlib.mjs`: Mikro görünümlerinin ortak sınama parçaları (`start`, `tools`, `checkLevels`, `checkOverflow`);
   `heartmicro.mjs`, `heartoverflow.mjs`, `microcheck.mjs` ve `microoverflow.mjs` kullanır. Yeni bir organ: `microcheck.mjs`
   ve `microoverflow.mjs` içindeki `TARGETS` listesine bir satır.

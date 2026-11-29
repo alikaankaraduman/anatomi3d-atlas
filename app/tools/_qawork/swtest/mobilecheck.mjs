@@ -5,7 +5,8 @@ import { connect } from './cdp.mjs';
 import { fileURLToPath } from 'node:url';
 const here = f => fileURLToPath(new URL('./' + f, import.meta.url));
 const ORIGIN = process.argv[2] || 'http://localhost:5173/';
-const HASHES = ['', '#m=heart:flow', '#m=heart:micro', '#m=heart:micro:tissue', '#m=heart:micro:cell:sarcomere-tem', '#m=heart:channels', '#m=heart:channels:mod', '#m=brain:nerves', '#m=brain:micro', '#m=brain:micro:neuron', '#m=micro:prostate', '#m=micro:prostate:disease', '#m=micro:prostate:quiz', '#m=loco:passages', '#m=patho:mca-links', '#m=patho:erb-obere-plexuslaesion', '#m=patho:koniotomie-ligamentum-cricothyroideum',
+const HASHES = ['', '#m=heart:flow', '#m=heart:micro', '#m=heart:micro:tissue', '#m=heart:micro:cell:sarcomere-tem', '#m=heart:channels', '#m=heart:channels:mod', '#m=brain:nerves', '#m=brain:micro', '#m=brain:micro:neuron', '#m=micro:prostate', '#m=micro:prostate:disease', '#m=micro:prostate:quiz',
+  '#m=micro:kidney', '#m=micro:kidney:tubule', '#m=micro:kidney:nephron', '#m=micro:kidney:nephron:seg:tal', '#m=micro:kidney:nephron:mod:loop', '#m=micro:kidney:quiz', '#m=loco:passages', '#m=patho:mca-links', '#m=patho:erb-obere-plexuslaesion', '#m=patho:koniotomie-ligamentum-cricothyroideum',
   '#m=move:', '#m=move:leg.hFlex', '#m=move:spine.cRot', '#m=situs:arteries', '#m=sect:thx-heart', '#m=exam', '#t=abp-01'];
 const c = await connect();
 await c.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });

@@ -1,29 +1,51 @@
-// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie). Şimdilik yalnız prostat;
-// ileride böbrek, akciğer, karaciğer gibi organlar ORGANS tablosuna birer satır ve birer sahne dosyasıyla eklenir
-// (kalbin ve beynin Mikro sekmeleri kendi modlarındadır: heart-micro.js, brain.js). Görünümün kendisi micro-view.js'tir:
-// şematik 3B basamaklar, metinler, sorular, gerçek preparat fotoğrafları.
-// Sağ panel: "Mikro (histoloji)" çipi, organ başlığı, iki sekme:
+// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat ve böbrek;
+// ileride akciğer, karaciğer gibi organlar ORGANS tablosuna birer satır ve birer sahne dosyasıyla eklenir (kalbin ve
+// beynin Mikro sekmeleri kendi modlarındadır: heart-micro.js, brain.js). Görünümün kendisi micro-view.js'tir: şematik 3B
+// basamaklar, metinler, sorular, gerçek preparat fotoğrafları.
+// Sağ panel: "Mikro (histoloji)" çipi, organ seçici (birden çok organ varsa), organ başlığı, sekmeler:
 //  - Mikro: basamaklar (micro-view.js). İlk basamakta, geniş ekranda organ ve yakın komşuları saydam olarak sahnenin
 //    yanında durur, organın üstündeki büyüteç halkasından sahneye iki çizgi gider.
-//  - Test: yalnız bilgi soruları (study.js createStudyQuiz, factsOnly); 3B görünümde organ ve komşuları saydam bağlam.
+//  - organa özel ek sekme (ORGANS satırında `physio`; böbrekte "Nefron": kidney-nephron.js): organın fizyolojisi, kalp
+//    modunun "Kanallar" sekmesi gibi kendi şematik sahnesi ve paneliyle. Mikro ile Test arasında durur.
+//  - Test: yalnız bilgi soruları (study.js createStudyQuiz, factsOnly); ek sekmesi olan organda iki soru havuzu tek
+//    testte, konu süzgeciyle (Histologie | ek sekmenin konusu). 3B görünümde organ ve komşuları saydam bağlam.
 // Mod izole görünümle yaşar (state.primary = { type: 'micro' }): izolasyondan çıkılınca (Esc, "Çık") sahneler ve etiketler
-// kaldırılır (sync). Organ yalnız bir bedende varsa (prostat: erkek) moda girilirken o bedene geçilir ve bildirilir.
-// Derin bağlantı: #m=micro:<organ>[:basamak[:preparat]] ya da #m=micro:<organ>:quiz.
+// kaldırılır (sync). Organ yalnız bir bedende varsa (prostat: erkek) moda girilirken o bedene geçilir ve bildirilir; iki
+// bedende de olan organda (böbrek) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre yenilenir.
+// Derin bağlantı: #m=micro:<organ>[:basamak[:preparat]], #m=micro:<organ>:quiz, ek sekme için
+// #m=micro:<organ>:<ek sekme anahtarı>[:<sekmenin kendi alt adresi>] (böbrek: #m=micro:kidney:nephron[:görünüm[:anahtar]]).
+// Bir basamak anahtarı bir sekme anahtarıyla aynıysa (böbreğin `nephron` basamağı ve "Nefron" sekmesi) yalın bağlantı
+// SEKMEYİ açar; basamağın adresi açık biçimdedir: #m=micro:<organ>:micro:<basamak>[:preparat] (her basamak için geçerli,
+// mod yalnız çakışmada bu biçimi yazar).
 import * as THREE from 'three';
-import { esc, SEX } from './text.js';
+import { esc, SEX, SIDE } from './text.js';
 import { tint, nameIndex, centerOf, anchorOf, isExploded, createLabels, createStudyQuiz } from './study.js';
 import { createMicroView } from './micro-view.js';
 import * as PROSTATE from './micro-scenes-prostate.js';
+import * as KIDNEY from './micro-scenes-kidney.js';
+import { createNephron } from './kidney-nephron.js';
 
 // Organlar. Bir organ:
 //  - title (Türkçe), la, short (Araçlar > Çalışma modları düğmesi), hint (düğmenin ve kart düğmesinin ipucu)
 //  - sex: organ yalnız bu bedende varsa ('m' | 'f'); sys: gereken sistemler (yüklenmemişse önce yüklenir)
+//  - side: çift organda modun kullandığı yan ('l' | 'r'; kayıtların yan alanı meta'da `sd`): parts / near / far adlarının
+//    yalnız bu yandaki (ve yansız) kayıtları alınır; büyüteç, kadraj ve saydam bağlam tek organa göre hesaplanır. Bilgi
+//    kartındaki "Mikro" düğmesi iki yanın kartında da çıkar.
 //  - parts: organın kendisi (model adları): büyüteç halkası bunun üstüne konur, bilgi kartında "Mikro" düğmesi çıkar
 //  - near: ilk basamakta organla birlikte saydam görünen ve kadraja giren yakın komşular
-//  - far: saydam görünen ama kadraja girmeyen uzun komşular (ör. üretra)
+//  - far: saydam görünen ama kadraja girmeyen uzun komşular (ör. üretra, üreter)
 //  - dataUrl, slidesUrl (dosya yoksa preparat düğmeleri çıkmaz), scenes: sahne dosyası ({ SCENES, LAB, DRAWN })
-//  - lens: büyüteç halkasının yeri, organın ortasından şu yöndeki en yakın yüzey noktası (cm)
+//  - lens: büyüteç halkasının yeri, organın ortasından şu yöndeki en yakın yüzey noktası (cm; model: +x bedenin solu)
+//  - physio: organa özel ek sekme { key (sekme ve adres anahtarı), label (sekme yazısı), cat (sorularının kategorisi;
+//    testlang 'cat.<cat>'), create(opts) }. create şu nesneyi döndürür (heart-channels.js createChannels ile aynı biçim;
+//    mod bu yöntemleri micro-view örneğiyle aynı yerlerde çağırır): { data (getter), load(): Promise, apply(), detach(),
+//    leave(), frame(), tick(now): boolean, html(): string, click(e): boolean, pickAt(x, y): boolean, highlight(): Mesh[],
+//    setPart(spec), spec(): string }. opts = { stage, model, state, root, labels, ui, refresh, isOn, reapply, facts, ctx }
+//    (ctx: micro-view'a verilenle aynı nesne; facts: Test sekmesinin soru dizisi, veri gelince sorular buna eklenir).
+//    Ayrıntılı sözleşme: kidney-nephron.js başında.
 // Prostatın komşuları: mesane, üretra, vesiculae seminales, ductus ejaculatorii (rektum modelde yok).
+// Böbrek: mod yalnız SOL böbreği kullanır (sol renal pelvis ve sol böbrek üstü bezi yakın, sol üreter uzak komşu); damar
+// sistemi gerekmez. Büyüteç böbreğin yan (lateral) yüzündedir, sahne böbreğin solunda (ekranda sağında) durur.
 export const ORGANS = {
   prostate: {
     title: 'Prostat', la: 'Prostata', short: 'Prostat (mikro)',
@@ -33,73 +55,92 @@ export const ORGANS = {
     dataUrl: 'data/micro-prostate.json', slidesUrl: 'data/prostate-slides.json', scenes: PROSTATE,
     lens: [3, 0, 3], color: 0xe0907f, nearColor: 0xd9b9a8,
   },
+  kidney: {
+    title: 'Böbrek', la: 'Ren', short: 'Böbrek (mikro)',
+    hint: 'Böbreğin mikroskobik anatomisi: korteks ve medulla, nefron, böbrek cisimciği, filtrasyon bariyeri, tübül kesitleri, jukstaglomerüler aygıt; Nefron sekmesi: taşıyıcılar, idrarın yoğunlaştırılması, diüretikler; test',
+    sys: ['organ'], side: 'l',
+    parts: ['Kidney'], near: ['Renal pelvis', 'Suprarenal gland'], far: ['Ureter'],
+    dataUrl: 'data/micro-kidney.json', slidesUrl: 'data/kidney-slides.json', scenes: KIDNEY,
+    lens: [4, 0, 1], color: 0xc9705f, nearColor: 0xd9b9a8,
+    physio: { key: 'nephron', label: 'Nefron', cat: 'neph', create: createNephron },
+  },
 };
 const FIRST = Object.keys(ORGANS)[0];
 const has = k => Object.hasOwn(ORGANS, k);   // '#m=micro:constructor' gibi bağlantılar organ sayılmasın
 
 export function createMicroMode({ stage, model, state, refresh, defer, ui, viewLayers, endStudy, setSex }) {
   let active = false, wasExploded = null;
-  const o = { organ: FIRST, tab: 'micro', sex: null };
+  const o = { organ: FIRST, tab: 'micro', sex: null };   // tab: 'micro' | ek sekmenin anahtarı | 'quiz'
   const { recs } = nameIndex(model, state);
   const root = new THREE.Group(); root.visible = false; stage.scene.add(root);
   const labels = createLabels(stage);
-  const inst = new Map();   // organ anahtarı -> { key, O, set, mats, facts, view, test } (ilk girişte kurulur)
+  const inst = new Map();   // organ anahtarı -> { key, O, set, mats, facts, view, physio, test } (ilk girişte kurulur)
 
   function organOf(key) {
     let x = inst.get(key); if (x) return x;
-    const O = ORGANS[key], facts = [];
-    x = { key, O, facts, set: null, mats: { organ: tint(O.color ?? 0xe0907f, 0.14, 0.7) } };
+    const O = ORGANS[key], P = O.physio, facts = [];
+    x = { key, O, facts, set: null, physio: null, mats: { organ: tint(O.color ?? 0xe0907f, 0.14, 0.7) } };
+    // organın modeldeki karşılığı: Mikro görünümü ve ek sekme aynı nesneyi kullanır
+    const ctx = {
+      all: () => x.set.all, core: () => x.set.core, ghost: () => x.set.ghost, ghostColor: O.nearColor, lensR: O.lensR, beside: O.beside,
+      lensAt() { const c = centerOf(x.set.parts), d = O.lens || [3, 0, 3]; return anchorOf(x.set.parts, new THREE.Vector3(c.x + d[0], c.y + d[1], c.z + d[2])); },
+    };
+    const common = { stage, model, state, root, labels, ui, refresh, facts, ctx, reapply: () => { applyTab(); refresh(); } };
     x.view = createMicroView({
-      stage, model, state, root, labels, ui, refresh, facts, name: O.title,
-      isOn: () => active && o.organ === key && o.tab === 'micro', reapply: () => { applyTab(); refresh(); },
+      ...common, name: O.title, isOn: () => active && o.organ === key && o.tab === 'micro',
       dataUrl: O.dataUrl, slidesUrl: O.slidesUrl, scenes: O.scenes.SCENES, lab: O.scenes.LAB || {}, drawn: O.scenes.DRAWN || {},
-      ctx: {
-        all: () => x.set.all, core: () => x.set.core, ghost: () => x.set.ghost, ghostColor: O.nearColor, lensR: O.lensR, beside: O.beside,
-        lensAt() { const c = centerOf(x.set.parts), d = O.lens || [3, 0, 3]; return anchorOf(x.set.parts, new THREE.Vector3(c.x + d[0], c.y + d[1], c.z + d[2])); },
-      },
     });
-    // yalnız bilgi soruları (yapı sorusu yok): sorular veri gelince facts dizisine eklenir
-    x.test = createStudyQuiz({ recs, items: [], facts, refresh, stage, model, factsOnly: true });
+    if (P) x.physio = P.create({ ...common, isOn: () => active && o.organ === key && o.tab === P.key });
+    // yalnız bilgi soruları (yapı sorusu yok): sorular veri gelince facts dizisine eklenir; ek sekmesi olan organda iki
+    // havuz (Mikro: cat 'micro', ek sekme: P.cat) konu süzgeciyle ayrılır
+    x.test = createStudyQuiz({ recs, items: [], facts, cats: P ? [['micro', 'cat.micro'], [P.cat, 'cat.' + P.cat]] : null, refresh, stage, model, factsOnly: true });
     inst.set(key, x);
     return x;
   }
   const cur = () => organOf(o.organ);
-  // organın bu bedendeki kayıtları (her girişte: beden değişmiş olabilir)
+  // açık sekmenin görünümü: Mikro (micro-view), ek sekme (physio) ya da Test'te null
+  const sub = (x = cur()) => (o.tab === 'micro' ? x.view : o.tab === 'quiz' ? null : x.physio);
+  // organın bu bedendeki kayıtları (her girişte: beden değişmiş olabilir); çift organda yalnız modun yanı
   function build(x) {
-    const parts = recs(x.O.parts), near = recs(x.O.near || []), far = recs(x.O.far || []);
+    const O = x.O, pick = names => recs(names || []).filter(r => !O.side || !r.sd || r.sd === O.side);
+    const parts = pick(O.parts), near = pick(O.near), far = pick(O.far);
     x.set = { parts, core: [...parts, ...near], ghost: [...parts, ...near, ...far], all: new Set([...parts, ...near, ...far].map(r => r.id)) };
   }
 
   function applyTab() {
-    const x = cur(), ov = model.overrides; ov.clear();
+    const x = cur(), ov = model.overrides, s = sub(x); ov.clear();
     state.isoGhost = null;
+    if (s !== x.view) x.view.detach();
+    if (x.physio && s !== x.physio) x.physio.detach();
     if (o.tab === 'micro') {
       x.view.apply();   // organ gizlenir (ilk basamakta, geniş ekranda saydam), şematik sahne ve etiketleri gelir
       if (x.view.beside()) for (const r of x.set.parts) ov.set(r.id, x.mats.organ);   // organın kendisi komşularından belirgin
       return;
     }
+    if (s) { s.apply(); return; }   // ek sekme: organ gizlenir, sekmenin kendi şematik sahnesi ve etiketleri gelir
     // Test: şematik sahne yok; organ ve komşuları saydam bağlam olarak durur
-    x.view.detach();
     x.mats.near ||= tint(x.O.nearColor ?? 0xd9a8a0, 0.05, 0.45);
     for (const r of x.set.ghost) ov.set(r.id, x.mats.near);
     for (const r of x.set.parts) ov.set(r.id, x.mats.organ);
     state.isolate = new Set(x.set.all);
     labels.set([]);
     x.test.ensure();
-    if (!x.view.data) x.view.load().then(() => { if (active && o.organ === x.key && o.tab === 'quiz') { x.test.ensure(); refresh(); } }, () => { if (active) refresh(); });
+    // sorular sekmelerin verisiyle gelir: henüz gelmeyen dosya şimdi istenir, gelince panel yenilenir
+    for (const v of [x.view, x.physio]) if (v && !v.data) v.load().then(() => { if (active && o.organ === x.key && o.tab === 'quiz') { x.test.ensure(); refresh(); } }, () => { if (active) refresh(); });
   }
   function frame() {
-    const x = cur();
-    if (o.tab === 'micro' && x.view.data) return x.view.frame();
+    const x = cur(), s = sub(x);
+    if (s?.data) return s.frame();
     const b = new THREE.Box3(); for (const r of x.set.core) b.union(r.box);
     stage.frameBox(b, new THREE.Vector3(0.25, 0.22, 1));
   }
 
-  // spec: '<organ>[:basamak[:preparat]]' ya da '<organ>:quiz'
+  // spec: '<organ>[:basamak[:preparat]]', '<organ>:micro:<basamak>[:preparat]' (açık biçim), '<organ>:quiz' ya da
+  // '<organ>:<ek sekme anahtarı>[:<sekmenin alt adresi>]'
   function enter(spec) {
     const [k, ...rest] = String(spec || '').split(':');
-    const key = has(k) ? k : active ? o.organ : FIRST, O = ORGANS[key];
-    const sub = has(k) ? rest : [];
+    const key = has(k) ? k : active ? o.organ : FIRST, O = ORGANS[key], P = O.physio;
+    const part = has(k) ? rest : [];
     for (const s of O.sys) if (!model.loaded[s]) { defer(s, () => enter(spec)); return; }
     endStudy?.('micro');   // başka bir çalışma modu açıksa renklerini ve etiketlerini şimdi kaldırsın
     // beden önce değişir: görünüm yeni bedende bir kez kurulur (uygulamanın beden düğmesiyle aynı yol)
@@ -108,9 +149,12 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     const x = organOf(key);
     build(x);
     if (!x.set.parts.length) { ui?.notify?.(`${O.title} modelde bulunamadı`); return; }
-    if (active && o.organ !== key) { const p = cur(); p.view.leave(); p.test.clear(); }
-    o.organ = key; o.tab = sub[0] === 'quiz' ? 'quiz' : 'micro';
-    if (o.tab === 'micro' && sub.length) x.view.setPart(sub.join(':'));
+    if (active && o.organ !== key) { const p = cur(); p.view.leave(); p.physio?.leave(); p.test.clear(); }
+    // sekme: ilk parça 'quiz', ek sekmenin anahtarı ya da 'micro' (açık biçim) ise o; değilse Mikro ve parça basamaktır
+    const tab = part[0] === 'quiz' ? 'quiz' : P && part[0] === P.key ? P.key : 'micro';
+    const rest2 = tab !== 'micro' || part[0] === 'micro' ? part.slice(1) : part;
+    o.organ = key; o.tab = tab;
+    if (tab !== 'quiz' && rest2.length) sub(x).setPart(rest2.join(':'));
     active = true; o.sex = state.sex; root.visible = true; wasExploded = null;   // parçalarına ayırma durumu ilk karede yeniden okunur
     state.selected = new Set(); state.primary = { type: 'micro' };
     viewLayers(Object.fromEntries(O.sys.map(s => [s, 'show'])));
@@ -121,25 +165,30 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
   }
   function cleanup() {
     active = false;
-    for (const x of inst.values()) { x.test.clear(); x.view.leave(); }   // sahneler gizlenir, fotoğraf dokusu bırakılır, süren indirme iptal
+    for (const x of inst.values()) { x.test.clear(); x.view.leave(); x.physio?.leave(); }   // sahneler gizlenir, fotoğraf dokusu bırakılır, süren indirme iptal
     model.overrides.clear(); root.visible = false; labels.set([]);
   }
   // Ana yenilemeden önce: mod bittiyse (izolasyondan çıkıldı, başka bir görünüm açıldı ya da beden değişip organın bütün
-  // parçaları kayboldu) temizle
+  // parçaları kayboldu) temizle. Mod sürüyorsa ve organ iki bedende de varsa (böbrek) beden değişimi: bedene göre ayrı
+  // parça olan komşular (üreter) yeni bedenin kayıtlarıyla yeniden kurulur.
   function sync() {
-    if (!active || state.primary?.type === 'micro') return;
+    if (!active) return;
+    if (state.primary?.type === 'micro') {
+      if (o.sex !== state.sex && !cur().O.sex) { o.sex = state.sex; build(cur()); applyTab(); }
+      return;
+    }
     if (state.primary == null && o.sex !== state.sex && !state.isolate) ui?.notify?.(`${cur().O.title} ${SEX[state.sex]?.label.toLowerCase() || 'bu'} modelde yok`);
     cleanup();
   }
   // Parıltı: seçili öğenin şematik parçası
-  function highlight() { return active && o.tab === 'micro' ? cur().view.highlight() : []; }
+  function highlight() { return active ? sub()?.highlight() || [] : []; }
   // 3B görünümde tıklama: saydam organa (onPick) ya da boşluğa / şematik sahneye (pickAt, main.js) gelen tıklama modda kalır
   function onPick(id, x, y) {
     if (!active) return false;
-    if (o.tab === 'micro') cur().view.pickAt(x, y);
+    sub()?.pickAt(x, y);
     return true;
   }
-  function pickAt(x, y) { return active && o.tab === 'micro' ? cur().view.pickAt(x, y) : false; }
+  function pickAt(x, y) { return active ? !!sub()?.pickAt(x, y) : false; }
   stage.onFrame(now => {
     if (!active) return false;
     const x = cur();
@@ -147,40 +196,51 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     if (exploded !== wasExploded) { wasExploded = exploded; root.visible = !exploded; labels.hide(exploded); }
     if (exploded) return false;
     labels.place();
-    return o.tab === 'micro' ? x.view.tick(now) : false;
+    return !!sub(x)?.tick(now);
   });
 
   // --- panel ---
+  const tabsOf = O => [['micro', 'Mikro'], ...(O.physio ? [[O.physio.key, O.physio.label]] : []), ['quiz', 'Test']];
   function panelHTML() {
-    const x = cur(), O = x.O, keys = Object.keys(ORGANS);
+    const x = cur(), O = x.O, keys = Object.keys(ORGANS), s = sub(x);
     // Test: sorular Mikro verisiyle gelir; veri henüz yoksa (ya da yüklenemediyse) görünümün "Yükleniyor / Yeniden dene" satırı
-    const body = o.tab === 'micro' || !x.view.data ? x.view.html() : x.test.html();
+    const body = s ? s.html() : !x.view.data ? x.view.html() : x.test.html();
     return `
-      <div class="chips"><span class="chip micro">Mikro (histoloji)</span>${O.sex ? `<span class="chip">${SEX[O.sex].sign} ${SEX[O.sex].label}</span>` : ''}</div>
+      <div class="chips"><span class="chip micro">Mikro (histoloji)</span>${O.sex ? `<span class="chip">${SEX[O.sex].sign} ${SEX[O.sex].label}</span>` : ''}${O.side ? `<span class="chip side ${O.side}" title="Çift organ: mod ${SIDE[O.side].toLowerCase()} yandakini gösterir">${SIDE[O.side]}</span>` : ''}</div>
       ${keys.length > 1 ? `<div class="seg tiny mm-organs">${keys.map(k => `<button data-mmo="${k}" class="${k === o.organ ? 'active' : ''}">${esc(ORGANS[k].title)}</button>`).join('')}</div>` : ''}
       <div class="mm-organ"><b lang="la">${esc(O.la)}</b>${O.title !== O.la ? ` <small>${esc(O.title)}</small>` : ''}</div>
-      <div class="seg small htabs"><button data-mmt="micro" class="${o.tab === 'micro' ? 'active' : ''}">Mikro</button><button data-mmt="quiz" class="${o.tab === 'quiz' ? 'active' : ''}">Test</button></div>
+      <div class="seg small htabs">${tabsOf(O).map(([k, t]) => `<button data-mmt="${k}" class="${o.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
       ${body}
       <div class="btns"><button data-mmx="exit" title="Mikro modundan çık (Esc)">Mikro modundan çık</button></div>`;
   }
   function click(e) {
     const x = cur();
     if (o.tab === 'quiz' && x.test.click(e)) return;
-    if ((o.tab === 'micro' || !x.view.data) && x.view.click(e)) return;
+    if (sub(x)?.click(e)) return;
+    if (o.tab === 'quiz' && !x.view.data && x.view.click(e)) return;   // Test'te veri yokken görünümün "Yeniden dene" düğmesi
     const t = e.target.closest('[data-mmt],[data-mmo],[data-mmx]'); if (!t) return;
-    if (t.dataset.mmt) { if (t.dataset.mmt !== o.tab) { o.tab = t.dataset.mmt; applyTab(); refresh(); frame(); } return; }
+    if (t.dataset.mmt) { const k = t.dataset.mmt; if (k !== o.tab && tabsOf(x.O).some(([q]) => q === k)) { o.tab = k; applyTab(); refresh(); frame(); } return; }
     if (t.dataset.mmo) { if (t.dataset.mmo !== o.organ) enter(t.dataset.mmo); return; }
     if (t.dataset.mmx) { state.isolate = null; refresh(); }
   }
+  // adres çubuğundaki bağlantı için enter() ile aynı biçim (main.js, #m=micro:<spec>). Basamak anahtarı bir sekme
+  // anahtarıyla çakışıyorsa (böbrek: 'nephron') açık biçim ('<organ>:micro:<basamak>') yazılır.
+  function spec() {
+    const x = cur(), P = x.O.physio;
+    if (o.tab === 'quiz') return o.organ + ':quiz';
+    const v = sub(x).spec();
+    if (o.tab !== 'micro') return o.organ + ':' + o.tab + (v ? ':' + v : '');
+    const clash = !!v && ['quiz', 'micro', P?.key].includes(v.split(':')[0]);
+    return o.organ + (v ? (clash ? ':micro:' : ':') + v : '');
+  }
 
   return {
-    enter, sync, highlight, onPick, pickAt, panelHTML, click,
+    enter, sync, highlight, onPick, pickAt, panelHTML, click, spec,
     isActive: () => active, hideTips: () => active && o.tab === 'quiz',
-    // adres çubuğundaki bağlantı için enter() ile aynı biçim (main.js, #m=micro:<spec>)
-    spec: () => { const v = o.tab === 'quiz' ? 'quiz' : cur().view.spec(); return o.organ + (v ? ':' + v : ''); },
-    // bilgi kartı: bu model parçasının (adı ve bedeni) Mikro modu olan organı; yoksa null
+    // bilgi kartı: bu model parçasının (adı ve bedeni) Mikro modu olan organı; yoksa null (çift organda iki yan da)
     forPart: r => Object.keys(ORGANS).find(k => ORGANS[k].parts.includes(r.n) && (!ORGANS[k].sex || !r.x || r.x === ORGANS[k].sex)) || null,
-    // test ve hata ayıklama için (window.__anatomi.micro): açık organ, onun micro-view örneği ve testi
-    organ: () => o.organ, tab: () => o.tab, get view() { return cur().view; }, get test() { return cur().test; },
+    // test ve hata ayıklama için (window.__anatomi.micro): açık organ, sekme, organın micro-view örneği, ek sekmesi
+    // (yoksa null), testi ve modelde kullanılan kayıt kümeleri (parts, core, ghost, all)
+    organ: () => o.organ, tab: () => o.tab, get view() { return cur().view; }, get physio() { return cur().physio; }, get test() { return cur().test; }, get set() { return cur().set; },
   };
 }

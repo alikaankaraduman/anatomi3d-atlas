@@ -1,14 +1,15 @@
-// "Mikro" (histoloji) görünümünün verisi: kendi modu olmayan organlar (prostat; src/micro-mode.js) ve beyin modunun Mikro
-// sekmesi (src/brain.js). Kalbinki ayrı derlenir (heart-micro-build.mjs: kanallar ve kalbe özgü tablolar da orada).
-// Girdi: data/work/micro/<organ>/micro.json (yazan ve denetleyen ajanlar; kurallar data/work/micro/SPEC.md; kaynaklar
-//        dosyanın `sources` alanında kalır, uygulamaya gitmez).
+// "Mikro" (histoloji) görünümünün verisi: kendi modu olmayan organlar (prostat, böbrek; src/micro-mode.js) ve beyin modunun
+// Mikro sekmesi (src/brain.js). Kalbinki ayrı derlenir (heart-micro-build.mjs: kanallar ve kalbe özgü tablolar da orada);
+// böbreğin "Nefron" (fizyoloji) sekmesinin verisi de ayrı: nephron-build.mjs.
+// Girdi: data/work/micro/<organ>/micro.json (yazan ve denetleyen ajanlar; kurallar data/work/micro/SPEC.md, böbrek için
+//        SPEC-KIDNEY.md; kaynaklar dosyanın `sources` alanında kalır, uygulamaya gitmez).
 // Çıktı: public/data/micro-<organ>.json (src/micro-view.js okur).
 // Denetler: sabit anahtarlar (tools/micro-keys.mjs; sahne kodu onlara göre çizer: src/micro-scenes-<organ>.js), basamak
 // ve öğe metinleri, ek tablolar (extras), soru biçimi (dört şık, Almanca karşılığı aynı sayıda şık), şık uzunluğu (doğru
 // şık tek başına en uzun / en kısa olan soruların payı, iki dilde). Soruların `show` alanı (basamak anahtarı) `ref` olur:
 // study.js `show`u model parçası adı sayar.
 // Çalıştırma (app/ içinde):
-//   node tools/micro-build.mjs <organ>                derle ve yaz (organ: prostate | brain)
+//   node tools/micro-build.mjs <organ>                derle ve yaz (organ: prostate | brain | kidney)
 //   node tools/micro-build.mjs <organ> --check        yalnız denetle, yazma
 //   node tools/micro-build.mjs <organ> --placeholder  YER TUTUCU veri yaz (içerik hazır değilken geliştirme için: anahtarlar
 //                                                     gerçek, metinler "geçici metin"; uygulama "Geçici içerik" çipi gösterir,
@@ -117,7 +118,8 @@ const quiz = quizIn.map((q, i) => {
 });
 need(new Set(quizIn.map(q => q.q)).size === quizIn.length, 'yinelenen soru metni');
 const n = quizIn.length, lo = n * 0.2, hi = n * 0.3;
-hint(n >= 24 && n <= 28, `${n} soru (SPEC: 24-28)`);
+const [qMin, qMax] = ORGANS[organ].quiz || [24, 28];   // soru sayısı aralığı organın SPEC'inden (böbrek 26-30)
+hint(n >= qMin && n <= qMax, `${n} soru (SPEC: ${qMin}-${qMax})`);
 console.log(`${organ}: ${(M.levels || []).length} basamak, ${(M.levels || []).reduce((a, l) => a + (l.items || []).length, 0)} öğe, ${extras.length} ek tablo, ${n} soru`);
 console.log(`  doğru şık tek başına en uzun: TR ${count.long}, DE ${count.longDe}; tek başına en kısa: TR ${count.short}, DE ${count.shortDe} (hedef her biri ${Math.ceil(lo)}-${Math.floor(hi)}: toplamın %20-30'u)`);
 for (const [k, v] of Object.entries(count)) hint(v >= lo && v <= hi, `şık uzunluğu: ${k} = ${v} (hedef ${Math.ceil(lo)}-${Math.floor(hi)})`);
