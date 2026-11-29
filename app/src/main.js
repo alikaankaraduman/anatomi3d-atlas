@@ -12,6 +12,7 @@ import { createLoco } from './locomotor.js';
 import { createPatho } from './patho.js';
 import { resetAll as resetPatho } from './patho-store.js';
 import { createMotion } from './motion.js';
+import { createMicroMode, ORGANS as MICRO_ORGANS } from './micro-mode.js';
 import { createTour } from './tour.js';
 import { createSections } from './sections.js';
 import { loadMuscles } from './muscles.js';
@@ -61,6 +62,7 @@ let brain = null;     // beyin çalışma modu (brain.js)
 let move = null;      // kol hareketi modu (motion.js)
 let loco = null;      // hareket sistemi çalışma modu (locomotor.js)
 let patho = null;     // patoloji vakaları (patho.js)
+let micro = null;     // organ histolojisi modu (micro-mode.js: kendi modu olmayan organların Mikro görünümü; şimdilik prostat)
 let pathoIdx = null;  // patho-index.json: model adı -> vakalar (bilgi kartı)
 fetch('data/patho-index.json').then(r => (r.ok ? r.json() : null)).then(d => { pathoIdx = d; try { if (state.primary) refresh(); } catch { /* arayüz henüz kurulmadı: ilk çizim dizini kullanır */ } }).catch(() => {});
 let quiz = null;      // Aanki konu testi (quiz.js)
@@ -80,7 +82,7 @@ const TOURS = [
 const TOUR_KEYS = TOURS.map(t => t.key);
 const tours = Object.create(null);     // anahtar -> createTour örneği (prototipsiz: #m=constructor gibi bağlantılar tur sayılmasın)
 const allTours = () => Object.values(tours);
-const STUDY = ['heart', 'brain', 'loco', 'patho', 'move', ...TOUR_KEYS, 'sect'];   // kendi paneli ve renkleri olan çalışma modları
+const STUDY = ['heart', 'brain', 'loco', 'patho', 'move', 'micro', ...TOUR_KEYS, 'sect'];   // kendi paneli ve renkleri olan çalışma modları
 const ISO_VIEWS = ['topic', ...STUDY, 'quiz'];            // izole görünümle yaşayan birincil görünümler
 // İzole görünümler (Aanki konusu, kalp modu, I ile izolasyon) katman durumlarını kullanır: gereken sistemler açılır,
 // izolasyondan çıkınca önceki katman durumları geri gelir.
@@ -187,7 +189,7 @@ stage.setInsetsProvider(measureInsets);
 function refresh({ flash = false, reveal = false } = {}) {
   // Aanki konusu izole görünümle birlikte yaşar: izolasyondan çıkılınca kart da konuyu bırakır
   if (ISO_VIEWS.includes(state.primary?.type) && !state.isolate) state.primary = null;
-  heart?.sync(); brain?.sync(); loco?.sync(); patho?.sync(); move?.sync(); for (const t of allTours()) t.sync(); sect?.sync(); quiz?.sync();      // çalışma modu bittiyse renkler, akış çizgileri ve etiketler kaldırılır
+  heart?.sync(); brain?.sync(); loco?.sync(); patho?.sync(); move?.sync(); micro?.sync(); for (const t of allTours()) t.sync(); sect?.sync(); quiz?.sync();      // çalışma modu bittiyse renkler, akış çizgileri ve etiketler kaldırılır
   if (savedLayers && !state.isolate) {
     state.layer = savedLayers; savedLayers = null;
     if (state.layer[state.mode] === 'hide') state.layer = presetFor(state.mode);   // görünümde mod değiştiyse
@@ -199,7 +201,7 @@ function refresh({ flash = false, reveal = false } = {}) {
   state.peelOn = state.peel.n > 0 && !!model.depth && !STUDY.includes(pt) && pt !== 'quiz';
   const selMeshes = model.apply(state);
   tools?.refresh();
-  const extra = [...(heart?.highlight() || []), ...(brain?.highlight() || []), ...(loco?.highlight() || []), ...(patho?.highlight() || []), ...allTours().flatMap(t => t.highlight()), ...(sect?.highlight() || []), ...(quiz?.highlight() || [])];   // çalışma modunda adımın, tıklanan ya da sorulan yapının parıltısı
+  const extra = [...(heart?.highlight() || []), ...(brain?.highlight() || []), ...(loco?.highlight() || []), ...(patho?.highlight() || []), ...(micro?.highlight() || []), ...allTours().flatMap(t => t.highlight()), ...(sect?.highlight() || []), ...(quiz?.highlight() || [])];   // çalışma modunda adımın, tıklanan ya da sorulan yapının parıltısı
   glow.setSelected(extra.length ? [...selMeshes, ...extra] : selMeshes, flash);
   // Üzerine gelme vurgusunu yeni durumla eşitle: gizlenen yapının halesi ve balonu kalmasın,
   // seçilen yapı beyaz hale almasın, seçimi kaldırılıp hâlâ imlecin altında kalan yapı halesini geri alsın.
@@ -218,7 +220,7 @@ function setHover(id, x, y) {
     const r = id && model.items.get(id);
     glow.setHovered(r?.mesh && r.vis && !state.selected.has(id) ? [r.mesh] : []);
   }
-  if (x !== undefined) ui.tooltip(id && !heart?.hideTips() && !brain?.hideTips() && !loco?.hideTips() && !patho?.hideTips() && !move?.hideTips() && !allTours().some(t => t.hideTips()) && !sect?.hideTips() && !quiz?.isActive() ? model.items.get(id) : null, x, y);
+  if (x !== undefined) ui.tooltip(id && !heart?.hideTips() && !brain?.hideTips() && !loco?.hideTips() && !patho?.hideTips() && !move?.hideTips() && !micro?.hideTips() && !allTours().some(t => t.hideTips()) && !sect?.hideTips() && !quiz?.isActive() ? model.items.get(id) : null, x, y);
 }
 const selectedRecs = () => [...state.selected].map(id => model.items.get(id)).filter(r => r?.mesh);
 // Konu çerçevesi: yapıların çoğunun durduğu yer. Omurilik boyunca inen uzun yollar gibi uçta kalan birkaç yapı
@@ -273,7 +275,7 @@ function cancelDeferred() { brain?.cancelPending(); loco?.cancelPending(); patho
 function endStudy(next) {
   const t = state.primary?.type;
   // yeni modun viewLayers'ı kullanıcının ilk moddan önceki katmanlarının üstüne kurulsun, eski modunkilerin değil
-  if (STUDY.includes(t) && t !== next) { if (savedLayers) state.layer = { ...savedLayers }; state.primary = null; heart?.sync(); brain?.sync(); loco?.sync(); patho?.sync(); move?.sync(); for (const x of allTours()) x.sync(); sect?.sync(); }
+  if (STUDY.includes(t) && t !== next) { if (savedLayers) state.layer = { ...savedLayers }; state.primary = null; heart?.sync(); brain?.sync(); loco?.sync(); patho?.sync(); move?.sync(); micro?.sync(); for (const x of allTours()) x.sync(); sect?.sync(); }
 }
 
 // Bedeni değiştir: karşı cinsiyetin parçaları seçimden ve izolasyondan çıkar, birincil seçim buna göre düzelir.
@@ -463,6 +465,10 @@ const actions = {
   brainMode(spec) { cancelDeferred(); setPanelOpen(false); brain.enter(spec); },
   locoMode(spec) { cancelDeferred(); setPanelOpen(false); loco.enter(spec); },
   pathoMode(spec) { cancelDeferred(); setPanelOpen(false); patho.enter(spec); },
+  // organ histolojisi (micro-mode.js): spec '<organ>[:basamak[:preparat]]' ya da '<organ>:quiz'
+  microMode(spec) { cancelDeferred(); setPanelOpen(false); micro.enter(spec); },
+  // atlas bilgi kartı: bu yapının Mikro modu olan organı ({ key, title, hint }; yoksa null)
+  microFor(r) { const k = micro?.forPart(r); return k ? { key: k, title: MICRO_ORGANS[k].title, hint: MICRO_ORGANS[k].hint } : null; },
   // atlas bilgi kartı: yapının rol aldığı patoloji vakaları ([anahtar, başlık]; dizin açılışta bir kez yüklenir)
   pathoFor(n) { const ix = pathoIdx?.by?.[n] || []; return ix.map(i => pathoIdx.cases[i]).filter(Boolean); },
   moveMode(spec) { cancelDeferred(); setPanelOpen(false); move.enter(spec); },
@@ -554,6 +560,8 @@ patho = createPatho({ stage, model, state, refresh, defer, ui, viewLayers, endSt
 ui.registerPanel('patho', { html: patho.panelHTML, click: patho.click });
 move = createMotion({ stage, model, state, refresh, defer, viewLayers, endStudy, tools, glow, musclesReady });
 ui.registerPanel('move', { html: move.panelHTML, click: move.click });
+micro = createMicroMode({ stage, model, state, refresh, defer, ui, viewLayers, endStudy, setSex: sex => actions.setSex(sex) });
+ui.registerPanel('micro', { html: micro.panelHTML, click: micro.click });
 // çalışma turları: örnek, panel ve "Çalışma modları" ızgarasındaki kısa düğme listeden kurulur (kalp, beyin ve hareket
 // düğmelerinin arkasına; düğme kimliği <anahtar>-mode, title tam ad ve içerik)
 {
@@ -564,6 +572,13 @@ ui.registerPanel('move', { html: move.panelHTML, click: move.click });
     const b = document.createElement('button'); b.id = T.key + '-mode'; b.textContent = T.short || T.chip || T.title;
     b.title = T.title + (T.hint ? ': ' + T.hint : '');
     b.addEventListener('click', e => { e.currentTarget.blur(); actions.tour(T.key, ''); });
+    grid?.appendChild(b);
+  }
+  // organ histolojisi (micro-mode.js ORGANS): organ başına bir düğme (kimlik micro-<organ>-mode), turların arkasına
+  for (const [k, O] of Object.entries(MICRO_ORGANS)) {
+    const b = document.createElement('button'); b.id = `micro-${k}-mode`; b.textContent = O.short || O.title;
+    b.title = 'Mikro (histoloji): ' + (O.hint || O.title);
+    b.addEventListener('click', e => { e.currentTarget.blur(); actions.microMode(k); });
     grid?.appendChild(b);
   }
   ui.setTours?.(TOURS);
@@ -577,7 +592,7 @@ ui.registerPanel('quiz', { html: quiz.panelHTML, click: quiz.click });
 // Test dili (testlang.js): test panelinin puan satırındaki "DE | TR" düğmesi. Paneli yakalama evresinde işler (panelin
 // kendi tıklaması çalışmaz); dil değişince ya da Almanca metinler gelince açık test paneli ve sınav penceresi aynı
 // durumla yeniden çizilir (soru, şık sırası, cevap, puan, kamera değişmez). Test açık değilse hiçbir şey çizilmez.
-const testOpen = () => state.primary?.type === 'quiz' || [heart, brain, loco, patho, ...allTours(), sect].some(m => m?.isActive() && m.hideTips?.());
+const testOpen = () => state.primary?.type === 'quiz' || [heart, brain, loco, patho, micro, ...allTours(), sect].some(m => m?.isActive() && m.hideTips?.());
 testlang.onLang(() => { exam?.relang(); if (testOpen()) refresh(); });
 document.getElementById('info').addEventListener('click', e => {
   const b = e.target.closest('[data-tlang]'); if (!b) return;
@@ -657,17 +672,19 @@ canvas.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
   if (moved > 5) return;
   const rec = model.pick(e.clientX, e.clientY, 9);
-  if (rec && (sect?.onPick(rec.id, e.clientX, e.clientY) || heart?.onPick(rec.id, e.clientX, e.clientY) || brain?.onPick(rec.id, e.clientX, e.clientY) || loco?.onPick(rec.id, e.clientX, e.clientY) || patho?.onPick(rec.id, e.clientX, e.clientY) || move?.onPick(rec.id, e.clientX, e.clientY) || allTours().some(t => t.onPick(rec.id, e.clientX, e.clientY)) || quiz?.onPick(rec.id))) return;   // çalışma modunda tıklama modda kalır (testte cevap sayılır)
+  if (rec && (sect?.onPick(rec.id, e.clientX, e.clientY) || heart?.onPick(rec.id, e.clientX, e.clientY) || brain?.onPick(rec.id, e.clientX, e.clientY) || loco?.onPick(rec.id, e.clientX, e.clientY) || patho?.onPick(rec.id, e.clientX, e.clientY) || micro?.onPick(rec.id, e.clientX, e.clientY) || move?.onPick(rec.id, e.clientX, e.clientY) || allTours().some(t => t.onPick(rec.id, e.clientX, e.clientY)) || quiz?.onPick(rec.id))) return;   // çalışma modunda tıklama modda kalır (testte cevap sayılır)
   // çalışma turunda birkaç piksellik bir lenf düğümünün hemen yanına tıklama o düğümü seçer (tour.js pickNear)
   if (!rec && allTours().some(t => t.pickNear(e.clientX, e.clientY))) return;
   if (!rec && heart?.pickAt(e.clientX, e.clientY)) return;     // kalp modunun şematik sahneleri (Mikro, Kanallar)
+  if (!rec && brain?.pickAt(e.clientX, e.clientY)) return;     // beyin modunun Mikro sekmesi (şematik sahne, preparat fotoğrafı)
+  if (!rec && micro?.pickAt(e.clientX, e.clientY)) return;     // organ histolojisi modu (şematik sahne, preparat fotoğrafı)
   if (!rec && move?.pickAt(e.clientX, e.clientY)) return;      // kol hareketi modunda bükülmüş kasa tıklama (arkasında kemik yoksa)
   if (!rec && patho?.pickAt(e.clientX, e.clientY)) return;     // patoloji vakasının 3B görevi: boş yere (saydam parçaya) tıklama da sayılır
   if (rec) actions.selectItem(rec.id, { additive: e.ctrlKey || e.shiftKey || e.metaKey });
   else if (!(e.ctrlKey || e.shiftKey || e.metaKey)) actions.clearSelection();
 });
 canvas.addEventListener('dblclick', e => {
-  if (heart?.isActive() || brain?.isActive() || loco?.isActive() || patho?.isActive() || move?.isActive() || allTours().some(t => t.isActive()) || sect?.isActive() || quiz?.isActive()) return;
+  if (heart?.isActive() || brain?.isActive() || loco?.isActive() || patho?.isActive() || move?.isActive() || micro?.isActive() || allTours().some(t => t.isActive()) || sect?.isActive() || quiz?.isActive()) return;
   const rec = model.pick(e.clientX, e.clientY, 9);
   if (rec) { if (!state.selected.has(rec.id)) actions.selectItem(rec.id); actions.focusSelection(); }
 });
@@ -779,7 +796,7 @@ function pump() {
 
 // ---------- derin bağlantılar (adres çubuğundaki #) ----------
 // Ana görünüm adreste tutulur ve açılışta geri yüklenir: Aanki konusu (#t=<konu>), yapı (#s=<parça kimliği>),
-// çalışma modu (#m=heart:<bölüm>, #m=brain:<spec>, #m=loco:<spec>, turlar #m=<tur>:<spec>, ör. #m=situs:arteries:ams). Anki kartları ve paylaşılan bağlantılar bir görünümü
+// çalışma modu (#m=heart:<bölüm>, #m=brain:<spec>, #m=loco:<spec>, #m=micro:<organ>[:basamak[:preparat]], turlar #m=<tur>:<spec>, ör. #m=situs:arteries:ams). Anki kartları ve paylaşılan bağlantılar bir görünümü
 // doğrudan açar; telefon uygulaması (Capacitor) da gelen bağlantıyı aynı yoldan açar. Gereken sistem henüz yüklenmediyse
 // istek mevcut bekletme düzeneğiyle (defer) bekler.
 const enc = v => encodeURIComponent(v).replace(/%3A/gi, ':');
@@ -791,6 +808,7 @@ function viewHash() {
   if (p.type === 'brain') return 'm=brain:' + enc(brain.spec());
   if (p.type === 'loco') return 'm=loco:' + enc(loco.spec());
   if (p.type === 'patho') return 'm=patho:' + enc(patho.spec());
+  if (p.type === 'micro') return 'm=micro:' + enc(micro.spec());
   if (p.type === 'move') return 'm=move:' + enc(move.spec());
   if (p.type === 'sect') return 'm=sect:' + enc(sect.spec());
   if (tours[p.type]) return 'm=' + p.type + ':' + enc(tours[p.type].spec());
@@ -830,6 +848,7 @@ function applyHash(raw) {
     else if (kind === 'brain') actions.brainMode(spec || 'csf');
     else if (kind === 'loco') actions.locoMode(spec || 'nerves');
     else if (kind === 'patho') actions.pathoMode(spec || '');
+    else if (kind === 'micro') actions.microMode(spec || '');
     else if (kind === 'move') actions.moveMode(spec || '');
     else if (tours[kind]) actions.tour(kind, spec || '');
     else if (kind === 'sect') actions.sectMode(spec || '');
@@ -987,4 +1006,4 @@ window.addEventListener('popstate', e => {
 }
 
 // hata ayıklama / test için
-window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, tools, users, usersUI };
+window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get micro() { return micro; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, tools, users, usersUI };

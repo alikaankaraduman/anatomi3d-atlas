@@ -1,5 +1,5 @@
 // Beyin çalışma modu: sınav için görsel tekrar (NEU bloğu: Liquor ve Meningen, Hirnstamm ve Hirnnerven, Blutversorgung;
-// ÄBP'nin nöro günleri; SOK'un göz, kulak ve kafatası dersleri). Sağ panelde dört bölüm:
+// ÄBP'nin nöro günleri; SOK'un göz, kulak ve kafatası dersleri). Sağ panelde beş bölüm:
 //  - BOS yolu: ventriküller yarı saydam mavi, plexus choroideus kırmızımsı, beyin çok soluk (tıklanmaz). Akış çizgisi
 //    plexustan ventriküllerin içinden (Foramen interventriculare, III. ventrikül, aquaeductus, IV. ventrikül) aperturalara,
 //    oradan subaraknoid aralıkta (modelde yok: şematik, soluk) sinus sagittalis superior'a ve sinüslerden V. jugularis
@@ -10,7 +10,11 @@
 //  - Arterler: arterler ayrı renklerde; Willis halkasının modelde eksik ya da yanlış yerdeki bağlantıları (ACoA, ICA-PCoA)
 //    şematik tüple; beslenme alanları sol yarımkürenin dış ve iç yüzünde (ders kitabı tablosu, bölünmüş girusta komşu
 //    tek alanlı girustan yayılarak), beyincik SCA, AICA, PICA alanlarıyla.
-//  - Test: yapının adı, yapıyı 3B görünümde bulma, bilgi soruları (BOS, sinirler, arterler).
+//  - Mikro: sinir dokusunun mikroskobik anatomisi (Histologie), korteksten sinapsa, beyinciğe ve beyin zarlarına şematik 3B
+//    basamaklar (micro-view.js; sahneler micro-scenes-brain.js, metinler data/micro-brain.json, varsa gerçek preparat
+//    fotoğrafları data/brain-slides.json). Beyin modunun parçaları gizlenir; ilk basamakta (korteks), geniş ekranda beyin
+//    saydam olarak sahnenin yanında durur ve sol Gyrus precentralis üstündeki büyüteç halkasından sahneye iki çizgi gider.
+//  - Test: yapının adı, yapıyı 3B görünümde bulma, bilgi soruları (BOS, sinirler, arterler, histoloji).
 // Metinler data/brain.json'da (ilk girişte yüklenir). Noktalar ve eğriler çalışma anında modelin geometrisinden hesaplanır:
 // brain-csf.js, brain-nerves.js, brain-arteries.js (her sekmenin ilk açılışında, kamera uçuşu bittikten sonra boş anda;
 // sinirler tek tek). Mod izole görünümle yaşar: izolasyondan çıkılınca renkler, çizgiler ve etiketler kaldırılır (sync).
@@ -20,8 +24,10 @@ import { tint, solid, hex, nameIndex, anchorOf, isExploded, createLabels, flowLi
 import * as GC from './brain-csf.js';
 import * as GN from './brain-nerves.js';
 import * as GA from './brain-arteries.js';
+import { createMicroView } from './micro-view.js';
+import * as MICRO from './micro-scenes-brain.js';
 
-const TABS = [['csf', 'BOS yolu'], ['nerves', 'Sinirler'], ['arteries', 'Arterler'], ['quiz', 'Test']];
+const TABS = [['csf', 'BOS yolu'], ['nerves', 'Sinirler'], ['arteries', 'Arterler'], ['micro', 'Mikro'], ['quiz', 'Test']];
 const CN_VIEWS = [['exit', 'Çıkış'], ['skull', 'Kafa tabanı'], ['nuclei', 'Çekirdekler']];
 const ART_VIEWS = [['basal', 'Alttan'], ['lateral', 'Dış yüz'], ['medial', 'İç yüz']];
 const COL = { csf: 0x38c8f0, sas: 0x9fe6ff, ven: 0x3f7fe0, plexus: 0xe07a86, ctx: 0xc9c0bc, pale: 0xd8c3bc, cord: 0xe9d9a0, needle: 0xf4f4f4 };
@@ -96,7 +102,7 @@ function terrMaterial() {
 }
 const noPick = m => { m.userData.noPick = true; return m; };
 
-export function createBrain({ stage, model, state, refresh, defer, viewLayers, endStudy }) {
+export function createBrain({ stage, model, state, refresh, defer, ui, viewLayers, endStudy }) {
   let built = false, active = false, data = null, loading = null, enterSeq = 0;
   const b = { tab: 'csf', step: 0, playing: false, pickedId: null, cn: 2, cnView: 'exit', art: 3, artView: 'basal', sex: null };
   const { recs, groupRecs } = nameIndex(model, state);
@@ -109,6 +115,26 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   const G = { lp: {} };                  // geometri önbelleği (model dosyalarına bağlı; lomber ponksiyon bedene göre)
   const busy = new Set(), failed = new Set();   // sürmekte olan ve başarısız hesaplar (başarısız olan yeniden denenmez)
   const narrow = () => stage.canvas.clientWidth < 600;   // dar ekranda yalnız etkin etiketler
+  // Mikro sekmesi (micro-view.js): şematik sahneler bu modun grubunda (root), etiketleri ortak katmanda. Soruları veri
+  // gelince beyin testinin bilgi havuzuna (data.quiz; kategori 'micro') katılır: brain.json daha gelmediyse bekler.
+  const microQ = [];
+  const joinMicroQ = () => { if (data?.quiz && microQ.length) data.quiz.push(...microQ.splice(0)); };
+  const micro = createMicroView({
+    stage, model, state, root, labels, ui, refresh, name: 'beyin',
+    isOn: () => active && b.tab === 'micro', reapply: () => { applyTab(); refresh(); },
+    facts: { push: (...qs) => { microQ.push(...qs); joinMicroQ(); } },
+    dataUrl: 'data/micro-brain.json', slidesUrl: 'data/brain-slides.json', scenes: MICRO.SCENES, lab: MICRO.LAB || {}, drawn: MICRO.DRAWN || {},
+    ctx: {
+      // beyin dokusu gizlenir (izolasyon modu yaşatır); ilk basamakta (korteks) beyin saydam, büyüteç sol Gyrus precentralis'in
+      // üst-dış yüzünde (Motorkortex: Betz hücrelerinin yeri)
+      all: () => set.microAll, core: () => set.microCore, ghost: () => set.microCore, ghostMat: () => mats.microGhost, lensR: 0.8,
+      lensAt() {
+        const g = recs(['Precentral gyrus']).filter(r => r.sd === 'l'); if (!g.length) return null;
+        const c = model.boundsOf(g).getCenter(new THREE.Vector3());
+        return anchorOf(g, new THREE.Vector3(c.x + 2.5, c.y + 2.5, c.z + 1.5));
+      },
+    },
+  });
 
   // Bir işi kamera uçuşu bittikten sonra, tarayıcı boşken çalıştır (uçuş takılmasın)
   const later = fn => {
@@ -142,6 +168,8 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
       stemOnly: stem.filter(r => !vIds.has(r.id) && !nucIds.has(r.id) && !cnIds.has(r.id)),
       dienCtx: dien.filter(r => !vIds.has(r.id) && !cnIds.has(r.id) && !nucIds.has(r.id)),
       core: [...stem, ...ventricles],
+      // Mikro sekmesi: gizlenen (ve izole edilen) beyin dokusu; ilk basamakta saydam görünen ve kadraja giren parçalar
+      microAll: ids(brain), microCore: [...cortex, ...cereb, ...stem.filter(r => !vIds.has(r.id) && !nucIds.has(r.id) && !cnIds.has(r.id))],
     };
     const fam = (pal, em) => Object.fromEntries(Object.entries(pal).map(([k, c]) => [k, solid(c, em)]));
     mats = {
@@ -156,11 +184,13 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
       cord: solid(COL.cord, 0.12), dura: tint(0x9fd0e0, 0.06, 0.5), lig: tint(0xd9d0b0, 0.07, 0.5), terr: terrMaterial(),
       cereb: fam({ sca: ART_COLOR.sca, aica: ART_COLOR.aica, pica: ART_COLOR.pica }, 0.18),
       nerveQ: solid(0xf0dc8c, 0.2), artQ: solid(0xd9534a, 0.2), nucQ: solid(0xe8c070, 0.35),
+      microGhost: tint(0xcdb9c4, 0.03, 0.34),
     };
     // kesit yüzü: beslenme alanı renginde (parçanın çoğunluk alanı)
     mats.terr.userData.capColor = r => G.terr?.cap.get(r.id) || null;
     const visible = r => !!(state.isolate?.has(r.id) || state.isoGhost?.has(r.id));
-    test = createStudyQuiz({ recs, items: quizItems(), facts: data.quiz, cats: [['csf', 'cat.csf'], ['cn', 'cat.cn'], ['art', 'cat.art']], refresh, stage, model, visible });
+    joinMicroQ();   // Mikro sekmesinin soruları brain.json'dan önce geldiyse şimdi katılır
+    test = createStudyQuiz({ recs, items: quizItems(), facts: data.quiz, cats: [['csf', 'cat.csf'], ['cn', 'cat.cn'], ['art', 'cat.art'], ['micro', 'cat.micro']], refresh, stage, model, visible });
     built = true;
   }
   // Yapı testi havuzu: her madde yapının bütün parçalarıyla (ör. MCA'nın bütün dalları; V'nin bütün dalları): parçalardan
@@ -458,6 +488,8 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     const ov = model.overrides; ov.clear();
     const put = (rs, m) => { for (const r of rs) ov.set(r.id, m); };
     for (const x of [G.csf, G.art, ...Object.values(G.lp)]) if (x?.group) x.group.visible = false;
+    if (b.tab !== 'micro') micro.detach();
+    else { state.isoGhost = ownGhost = null; micro.apply(); return; }   // beyin gizlenir (ilk basamakta saydam), şematik sahne ve etiketleri gelir
     let ghost = null, list = [];
     const onlyOn = l => !narrow() || l.cls === 'on';
     if (b.tab === 'csf') {
@@ -556,6 +588,8 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
       put(set.stemOnly, mats.stemGhost); put(set.cnAll, mats.nerveQ); put(set.arteries, mats.artQ); put(set.sinuses, mats.venS); put(set.nuclei, mats.nucQ);
       state.isolate = ids([...set.cortex, ...set.deep, ...set.dienCtx, ...set.stem, ...set.cereb, ...set.ventricles, ...set.septum, ...set.plexus, ...set.nuclei, ...set.cnAll, ...set.arteries, ...set.sinuses]);
       test.ensure();
+      // Mikro sekmesinin bilgi soruları: dosya gelince panel yenilenir (gelmezse öteki sorular yeter)
+      micro.load().then(() => { if (active && b.tab === 'quiz') refresh(); }, () => {});
     }
     state.isoGhost = ownGhost = ghost;
     labels.set(list);
@@ -578,6 +612,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   }
   // Kamera: sekmeye ve görünüme göre (yön: hedeften kameraya)
   function frame() {
+    if (b.tab === 'micro') return micro.frame();
     const box = new THREE.Box3(), add = rs => { for (const r of rs) box.union(r.box); };
     let dir;
     if (b.tab === 'csf' && csfStep().view === 'lumbar') { add(recs(['Vertebra L1', 'Vertebra L2', 'Vertebra L3', 'Vertebra L4', 'Vertebra L5', 'Sacrum'])); dir = new THREE.Vector3(0.8, 0.12, -0.75); }   // arka-yan: iğne yolu ve Jacoby çizgisi birlikte
@@ -595,7 +630,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     stage.frameBox(box, dir);
   }
 
-  // spec: 'bölüm[:görünüm[:sinir]]' (Aanki konu kartından; ör. 'nerves:skull:III')
+  // spec: 'bölüm[:görünüm[:sinir]]' (Aanki konu kartından; ör. 'nerves:skull:III'); Mikro: 'micro[:basamak[:preparat]]'
   function enter(spec = 'csf') {
     for (const s of ['nerve', 'vessel']) if (!model.loaded[s]) { defer(s, () => enter(spec)); return; }
     if (!data) { const seq = ++enterSeq; load().then(() => { if (seq === enterSeq) enter(spec); }, () => {}); return; }
@@ -605,7 +640,8 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     b.tab = TABS.some(([k]) => k === tab) ? tab : 'csf';
     if (view && b.tab === 'nerves' && CN_VIEWS.some(([k]) => k === view)) b.cnView = view;
     if (view && b.tab === 'arteries' && ART_VIEWS.some(([k]) => k === view)) b.artView = view;
-    if (num) { const i = data.nerves.list.findIndex(n => n.num === num); if (i >= 0) b.cn = i; }
+    if (num && b.tab !== 'micro') { const i = data.nerves.list.findIndex(n => n.num === num); if (i >= 0) b.cn = i; }
+    if (b.tab === 'micro' && view) micro.setPart(String(spec).split(':').slice(1).join(':'));
     // lomber ponksiyon ayrı bir sahne: moda yeniden girilince BOS yolunun başından başlansın
     if (b.step >= data.csf.steps.length || csfStep().view === 'lumbar') b.step = 0;
     active = true; b.pickedId = null; b.playing = false; b.sex = state.sex; root.visible = true; wasExploded = null;
@@ -616,7 +652,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     frame();
   }
   function cleanup() {
-    active = false; b.playing = false; test?.clear(); enterSeq++;
+    active = false; b.playing = false; test?.clear(); enterSeq++; micro.leave();   // Mikro: sahneler gizlenir, süren indirme iptal
     model.overrides.clear(); if (ownGhost && state.isoGhost === ownGhost) state.isoGhost = null;   // başka görünümün bağlamına dokunma
     ownGhost = null; root.visible = false; labels.set([]);
   }
@@ -629,6 +665,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   // Parıltı: adımın, sinirin ya da arterin yapıları (arter yalnız alttan bakışta), tıklanan yapı, testte sorulan yapı
   function highlight() {
     if (!active || !set) return [];
+    if (b.tab === 'micro') return micro.highlight();
     let rs = [];
     if (b.tab === 'csf') { const s = csfStep(); rs = s.view === 'lumbar' ? [] : recs(s.n || []); }
     else if (b.tab === 'nerves') { const n = data.nerves.list[b.cn]; rs = (set.cnRecs[n.num] || []).concat(b.cnView === 'nuclei' ? recs(n.nuclei || []) : []); }
@@ -643,6 +680,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   // parçalar sayılmaz, opak bir yapı önündeyse sayılır) doğru.
   function onPick(id, x, y) {
     if (!active) return false;
+    if (b.tab === 'micro') { micro.pickAt(x, y); return true; }   // saydam beynin önündeki ya da yanındaki şematik parça
     const r = model.items.get(id); if (!r) return true;
     if (b.tab === 'quiz') {
       const q = test.findQuestion();
@@ -660,6 +698,8 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     applyTab(); refresh();
     return true;
   }
+  // model parçasına rastlamayan tıklama (main.js): Mikro sekmesinin şematik sahnesi
+  function pickAt(x, y) { return active && b.tab === 'micro' ? micro.pickAt(x, y) : false; }
   let playT = 0, wasExploded = false;
   stage.onFrame(now => {
     if (!active || !set) return false;
@@ -668,6 +708,7 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
     if (exploded !== wasExploded) { wasExploded = exploded; root.visible = !exploded; labels.hide(exploded); }
     if (exploded) return false;
     labels.place();
+    if (b.tab === 'micro') return micro.tick(now);
     if (b.playing && now - playT > 2800) { playT = now; go(1, true); }
     if (b.tab === 'csf' && G.csf?.flow && csfStep().view !== 'lumbar') { animateFlow(G.csf.flow, now, 1.6); return true; }
     return false;
@@ -777,16 +818,17 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   }
   function panelHTML() {
     if (!data || !set) return '<p class="htext">Beyin çalışma modu yükleniyor…</p>';
-    const body = b.tab === 'csf' ? csfHTML() : b.tab === 'nerves' ? cnHTML() : b.tab === 'arteries' ? artHTML() : test.html();
+    const body = b.tab === 'csf' ? csfHTML() : b.tab === 'nerves' ? cnHTML() : b.tab === 'arteries' ? artHTML() : b.tab === 'micro' ? micro.html() : test.html();
     return `
       <div class="chips"><span class="chip brain">Beyin çalışma modu</span></div>
-      <div class="seg small htabs">${TABS.map(([k, t]) => `<button data-bt="${k}" class="${b.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
+      <div class="seg small htabs bk">${TABS.map(([k, t]) => `<button data-bt="${k}" class="${b.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
       ${body}
-      ${b.tab !== 'quiz' ? pickedHTML() : ''}
+      ${b.tab !== 'quiz' && b.tab !== 'micro' ? pickedHTML() : ''}
       <div class="btns"><button data-ba="exit" title="Beyin modundan çık (Esc)">Beyin modundan çık</button></div>`;
   }
   function click(e) {
     if (b.tab === 'quiz' && test.click(e)) return;
+    if (b.tab === 'micro' && micro.click(e)) return;
     const t = e.target.closest('[data-bt],[data-ba],[data-step],[data-bv],[data-cn],[data-art]'); if (!t) return;
     if (t.dataset.bt) { const tab = t.dataset.bt; if (tab !== b.tab) { b.tab = tab; b.pickedId = null; b.playing = false; applyTab(); refresh(); frame(); } return; }
     if (t.dataset.step) { const prev = csfZone(); b.step = +t.dataset.step; b.playing = false; b.pickedId = null; applyTab(); refresh(); if (csfZone() !== prev) frame(); return; }
@@ -800,10 +842,10 @@ export function createBrain({ stage, model, state, refresh, defer, viewLayers, e
   }
 
   return {
-    enter, sync, highlight, onPick, panelHTML, click,
+    micro, enter, sync, highlight, onPick, pickAt, panelHTML, click,
     isActive: () => active, hideTips: () => active && b.tab === 'quiz',
     cancelPending: () => { if (!active) enterSeq++; },   // brain.json yüklenirken başka bir eylem bekleyen girişi iptal eder
     // adres çubuğundaki bağlantı için enter() ile aynı biçim: 'bölüm[:görünüm[:sinir]]'
-    spec: () => b.tab + (b.tab === 'nerves' ? ':' + b.cnView + (data?.nerves.list[b.cn] ? ':' + data.nerves.list[b.cn].num : '') : b.tab === 'arteries' ? ':' + b.artView : ''),
+    spec: () => b.tab + (b.tab === 'micro' ? (micro.spec() ? ':' + micro.spec() : '') : b.tab === 'nerves' ? ':' + b.cnView + (data?.nerves.list[b.cn] ? ':' + data.nerves.list[b.cn].num : '') : b.tab === 'arteries' ? ':' + b.artView : ''),
   };
 }

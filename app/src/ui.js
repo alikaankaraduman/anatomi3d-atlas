@@ -245,6 +245,8 @@ export function createUI({ state, model, actions }) {
     return null;
   }
   const cranialBtn = num => (num === null ? '' : `<div class="btns"><button data-act="cn" data-tab="${num}" title="Beyin çalışma modu, Sinirler: I–XII beyin sapından çıkış yerleriyle renkli ve etiketli; beyin ve kafatası saydam">Kraniyal sinirler görünümü${num ? ` (${num})` : ''}</button></div>`);
+  // organın mikroskobik anatomisi (micro-mode.js ORGANS: şimdilik prostat): kartta "Mikro (histoloji)" düğmesi
+  const microBtn = r => { const m = actions.microFor?.(r); return m ? `<div class="btns"><button data-act="micro" data-tab="${esc(m.key)}" title="${esc(m.hint || '')}">Mikro (histoloji): ${esc(m.title)}</button></div>` : ''; };
 
   const BRAIN_TAB = {
     's4-neu-3': 'csf', 's4-neu-p6': 'csf',
@@ -444,6 +446,7 @@ export function createUI({ state, model, actions }) {
         ${peelField(r)}
         ${cranialBtn(cranialOf(r))}
         ${pathoField(r)}
+        ${microBtn(r)}
         ${aankiField(r)}
         ${actionsHTML(twin)}`;
     } else if (p.type === 'group') {
@@ -487,6 +490,7 @@ export function createUI({ state, model, actions }) {
     else if (act === 'heart') actions.heartMode(e.target.closest('button[data-act]').dataset.tab || 'flow');
     else if (act === 'cn') actions.cranialNerves(e.target.closest('button[data-act]').dataset.tab || '');
     else if (act === 'brain') actions.brainMode(e.target.closest('button[data-act]').dataset.tab || 'csf');
+    else if (act === 'micro') actions.microMode(e.target.closest('button[data-act]').dataset.tab || '');
     else if (act === 'loco') actions.locoMode(e.target.closest('button[data-act]').dataset.tab || 'nerves');
     else if (act === 'sect') actions.sectMode(e.target.closest('button[data-act]').dataset.tab || '');
     else if (act === 'tour') { const b = e.target.closest('button[data-act]'); actions.tour(b.dataset.tour, b.dataset.tab || ''); }
@@ -516,6 +520,10 @@ export function createUI({ state, model, actions }) {
       words: 'kalp histolojisi, histoloji, mikro, mikroskobik, kalp kası, glanzstreifen, sarkomer, purkinje, herzmuskel, histologie, herzmuskelgewebe, nexus, gap junction, kardiyomiyosit, kardiomyozyt, endokard, myokard, epikard, perikard' },
     { key: 'hchan', label: 'Kalp: iyon kanalları ve aksiyon potansiyeli', sub: 'Kalp modu › Kanallar: akımlar, eşleşme, ilaçlar', run: () => actions.heartMode('channels'),
       words: 'iyon kanalı, iyon kanalları, kanallar, aksiyon potansiyeli, aktionspotenzial, ionenkanal, ionenkanäle, fizyoloji, physiologie, elektrofizyoloji, antiaritmik, antiarrhythmika, vaughan williams, long qt, lqt, herg, sinusknoten, plato, plateau, kalsiyum, calcium, serca, ryanodin, elektromechanische kopplung' },
+    { key: 'pmicro', label: 'Prostat histolojisi (Mikro)', sub: 'Mikro modu › Prostat: McNeal bölgeleri, bezler ve stroma, epitel, BPH ve karsinom', run: () => actions.microMode('prostate'),
+      words: 'prostat histolojisi, prostat, prostata, prostate, histoloji, histologie, mikro, mikroskobik, mcneal, periphere zone, transitionalzone, bph, prostatahyperplasie, prostatakarzinom, gleason, psa, corpora amylacea, drüsenepithel, basalzellen' },
+    { key: 'bmicro', label: 'Beyin histolojisi (Mikro)', sub: 'Beyin modu › Mikro: korteks tabakaları, nöron, glia, sinaps, beyincik, beyin zarları', run: () => actions.brainMode('micro'),
+      words: 'beyin histolojisi, sinir dokusu, nervengewebe, histoloji, histologie, mikro, mikroskobik, korteks, isocortex, nöron, neuron, nervenzelle, glia, gliazellen, astrozyt, oligodendrozyt, mikroglia, sinaps, synapse, purkinje, kleinhirnrinde, blut-hirn-schranke, kan beyin bariyeri, markscheide, miyelin, ranvier, nissl, meningen, hirnhäute' },
     { key: 'patho', label: 'Patoloji vakaları', sub: 'Çalışma modu: klinik tablo, soru, 3B görevi, Tekrar ve Testat', run: () => actions.pathoMode(''),
       words: 'patoloji, vaka, vakalar, klinik vaka, lezyon, felç, pathologie, fall, fälle, läsion, lähmung, testat, pathology, case, cases, lesion, palsy' },
     { key: 'move', label: 'Hareket modu (kol, bacak, gövde)', sub: 'Çalışma modu: eklem hareketleri ve kasların boy değişimi', run: () => actions.moveMode(''),

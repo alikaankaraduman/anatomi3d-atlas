@@ -200,9 +200,10 @@ export const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j =
 // facts: [{ q, options: [doğru, ...], explain, cat, show? }]; cats: [[cat, başlık]] bilgi sorularını konuya göre süzmek için.
 // visible(r): yapı o an çizilen görünümde mi (görünmeyen yapı sorulmaz, parlatılmaz, ona odaklanılmaz).
 // findable(q): "Yapıyı bul" sorusu olabilir mi (ör. dışarıdan görünmeyen derin kas sorulmaz).
-export function createStudyQuiz({ recs, items, facts = null, cats = null, refresh, stage, model, visible = () => true, findable = () => true, factOk = () => true }) {
+// factsOnly: yalnız bilgi soruları (yapı sorusu yok, soru türü düğmeleri çıkmaz; micro-mode.js)
+export function createStudyQuiz({ recs, items, facts = null, cats = null, refresh, stage, model, visible = () => true, findable = () => true, factOk = () => true, factsOnly = false }) {
   // weakOnly: "Yanlışlarım" açık, yalnız zayıf sorular sorulur (progress.js)
-  const z = { mode: 'name', cur: null, score: [0, 0], cat: 'all', last: null, weakOnly: false };
+  const z = { mode: factsOnly ? 'facts' : 'name', cur: null, score: [0, 0], cat: 'all', last: null, weakOnly: false };
   const shown = names => recs(names).filter(visible);
   const qName = q => { const r = recs(q.n)[0]; return { la: q.la || (r ? titleName(r) : q.n[0]), de: q.de !== undefined ? q.de : r ? subtitleName(r) : '' }; };
   const overlap = (a, c) => a.n.some(x => c.n.includes(x));
@@ -267,7 +268,7 @@ export function createStudyQuiz({ recs, items, facts = null, cats = null, refres
     },
     html() {
       const c = z.cur;
-      const modes = [['name', T('mode.name')], ['find', T('mode.find')], ...(facts?.length ? [['facts', T('mode.facts')]] : [])];
+      const modes = factsOnly ? [] : [['name', T('mode.name')], ['find', T('mode.find')], ...(facts?.length ? [['facts', T('mode.facts')]] : [])];
       let body = '';
       const ids = pool().map(idOf), st = stats(ids);
       if (!c) body = z.weakOnly && ids.length && !st.weak ? weakEmpty() : `<p class="htext">${T('noQ.view')}</p>`;
@@ -287,7 +288,7 @@ export function createStudyQuiz({ recs, items, facts = null, cats = null, refres
         ? `<div class="seg tiny qcat"><button data-zc="all" class="${z.cat === 'all' ? 'active' : ''}">${T('all')}</button>${cats.map(([k, t]) => `<button data-zc="${k}" class="${z.cat === k ? 'active' : ''}">${esc(T(t))}</button>`).join('')}</div>` : '';
       // test bloğu test dilinde (display: contents: yerleşim değişmez)
       return `<div class="tlbox"${langAttr()}>
-        <div class="seg tiny qmode">${modes.map(([k, t]) => `<button data-zm="${k}" class="${z.mode === k ? 'active' : ''}">${t}</button>`).join('')}</div>
+        ${modes.length ? `<div class="seg tiny qmode">${modes.map(([k, t]) => `<button data-zm="${k}" class="${z.mode === k ? 'active' : ''}">${t}</button>`).join('')}</div>` : ''}
         ${catSeg}
         ${quizBar({ attr: 'data-zw', on: z.weakOnly, st, score: z.score })}
         ${asked().length ? `<button class="qnext" data-za="show" title="${T('focus.title')}">${T('focus')}</button>` : ''}

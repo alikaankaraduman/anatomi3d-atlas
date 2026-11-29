@@ -29,7 +29,7 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node run.mjs first|reload|state|eval [adres] [...]`: tek tek adımlar (ilk açılış, yeniden yükleme, durum, sayfada JS).
 - `node locsweep.mjs [adres]` (`SEX=f`: kadın model): patoloji vakalarının hepsinde 3B lezyon bulma görevini
   (`../patho-loc-sweep.js`) çalıştırır; doğru noktaya tıklamanın doğru sayılmasını ve vakanın açılmasını denetler.
-- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 19 modu açar; yatay taşma ve konsol hatası arar,
+- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 24 modu açar; yatay taşma ve konsol hatası arar,
   her mod için `mobile-<n>.png` yazar.
 - `node quizflow.mjs [adres]`: modların ve turların testlerinde çoktan seçmeli soruları cevaplar (her birinde 6 soru);
   ilerlemenin kaydedildiğini ve konsol hatası olmadığını denetler.
@@ -49,6 +49,17 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   sayfayı yeniler ve test yarıda düşer.
 - `node heartoverflow.mjs [adres]`: aynı iki sekmede 375 px genişlikte panel taşması; her öğe, kanal, adım ve etki
   kartı açıkken ölçer (`bad` boş olmalı).
+- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate]`: beyin modunun Mikro sekmesi (`#m=brain:micro`) ve
+  organ histolojisi modu (`#m=micro:prostate`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
+  `microlib.mjs`): her basamakta bütün öğelerin etiketi, etiketin seçmesi, 3B parçanın gerçek fareyle tıklanması, varsa
+  preparat fotoğrafları. Ek olarak ilk basamağın yerleşimi, derin bağlantıyla basamak, Test, sekme satırında kırpılan
+  yazı, moddan çıkış; prostatta beden geçişi, bilgi kartındaki düğme, Araçlar düğmesi ve arama hızlı görünümleri.
+  `problems` boş olmalı. Masaüstü (ör. `1400 900`) ve telefon (`375 812`) boyutunda çalıştır.
+- `node microoverflow.mjs [adres]`: aynı iki görünümde 375 px genişlikte panel taşması (`heartoverflow.mjs`in genel hâli):
+  her öğe kartı ve açılır tablo açıkken, Test sekmesinde; `bad` boş olmalı.
+- `microlib.mjs`: Mikro görünümlerinin ortak sınama parçaları (`start`, `tools`, `checkLevels`, `checkOverflow`);
+  `heartmicro.mjs`, `heartoverflow.mjs`, `microcheck.mjs` ve `microoverflow.mjs` kullanır. Yeni bir organ: `microcheck.mjs`
+  ve `microoverflow.mjs` içindeki `TARGETS` listesine bir satır.
 - `node shot.mjs <adres#karma> <çıktı.png> [bekleme sn] [genişlik] [yükseklik] [sayfada JS]`: bir derin bağlantının
   ekran görüntüsü, panel metni ve konsol hataları (sahneleri gözle denetlemek için).
 

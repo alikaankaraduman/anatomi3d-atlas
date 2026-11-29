@@ -5,7 +5,7 @@ import { connect } from './cdp.mjs';
 import { fileURLToPath } from 'node:url';
 const here = f => fileURLToPath(new URL('./' + f, import.meta.url));
 const ORIGIN = process.argv[2] || 'http://localhost:5173/';
-const HASHES = ['', '#m=heart:flow', '#m=heart:micro', '#m=heart:micro:tissue', '#m=heart:micro:cell:sarcomere-tem', '#m=heart:channels', '#m=heart:channels:mod', '#m=brain:nerves', '#m=loco:passages', '#m=patho:mca-links', '#m=patho:erb-obere-plexuslaesion', '#m=patho:koniotomie-ligamentum-cricothyroideum',
+const HASHES = ['', '#m=heart:flow', '#m=heart:micro', '#m=heart:micro:tissue', '#m=heart:micro:cell:sarcomere-tem', '#m=heart:channels', '#m=heart:channels:mod', '#m=brain:nerves', '#m=brain:micro', '#m=brain:micro:neuron', '#m=micro:prostate', '#m=micro:prostate:disease', '#m=micro:prostate:quiz', '#m=loco:passages', '#m=patho:mca-links', '#m=patho:erb-obere-plexuslaesion', '#m=patho:koniotomie-ligamentum-cricothyroideum',
   '#m=move:', '#m=move:leg.hFlex', '#m=move:spine.cRot', '#m=situs:arteries', '#m=sect:thx-heart', '#m=exam', '#t=abp-01'];
 const c = await connect();
 await c.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
@@ -18,7 +18,7 @@ for (const [i, h] of HASHES.entries()) {
   await c.evalJs(`(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); location.hash = ${JSON.stringify(h)}; return 1; })()`);
   await c.sleep(6000);
   const r = await c.evalJs(`(() => { const de = document.documentElement, info = document.getElementById('info');
-    const wide = [...document.querySelectorAll('#info *, dialog[open] *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed').slice(0, 3).map(e => e.tagName + '.' + (e.className || '').toString().slice(0, 30));
+    const wide = [...document.querySelectorAll('#info *, dialog[open] *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('.mk-scroll')).slice(0, 3).map(e => e.tagName + '.' + (e.className || '').toString().slice(0, 30));
     return { hash: location.hash, pageOverflow: de.scrollWidth - innerWidth, infoOverflow: info ? info.scrollWidth - info.clientWidth : null, wide }; })()`).catch(e => ({ err: String(e) }));
   await c.shot(here(`mobile-${i}.png`));
   out.push(r);

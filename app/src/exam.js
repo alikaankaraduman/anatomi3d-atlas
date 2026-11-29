@@ -46,6 +46,10 @@ function baseBanks(tours) {
     // kalp modunun Mikro ve Kanallar sekmeleri (histoloji, elektrofizyoloji): iki dilli sorular (Almanca metin de alanında)
     { key: 'heartmicro', title: 'Kalp histolojisi', url: 'data/heart-micro.json', read: d => (d.quiz || []).map(f => [f, null, null]) },
     { key: 'heartchan', title: 'Kalp fizyolojisi: iyon kanalları', url: 'data/heart-channels.json', read: d => (d.quiz || []).map(f => [f, null, null]) },
+    // prostatın (Mikro modu) ve beynin (beyin modunun Mikro sekmesi) histoloji soruları: iki dilli; yer tutucu veri
+    // (placeholder: içerik henüz derlenmedi) sınava girmez, dosya yoksa konu çıkmaz
+    { key: 'microprostate', title: 'Prostat histolojisi', url: 'data/micro-prostate.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    { key: 'microbrain', title: 'Beyin histolojisi', url: 'data/micro-brain.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     ...tours.filter(t => t.exam).map(t => ({
       key: t.key, title: t.exam, url: t.dataUrl,
       read: d => (d.tabs || []).flatMap(tab => (tab.quiz || []).map(f => [f, tab.title_tr || tab.key, tab.title_de || Tin('de', 'tab.' + tab.key) || tab.title_tr || tab.key])),

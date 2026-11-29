@@ -1,12 +1,12 @@
 // dist/lisanslar.txt metnini üretir (vite.config.js derlemenin sonunda yazar; Hakkında penceresinden bağlantılıdır).
 //  1. bölüm: 3B model dosyalarının kaynakları ve lisansları (hangi .glb dosyası hangi kaynaktan).
-//  1b. bölüm: kalp modunun Mikro sekmesindeki preparat fotoğrafları (public/data/heart-slides.json'dan: yazar, lisans,
-//     kaynak sayfası, yapılan değişiklik).
+//  1b. bölüm: Mikro (histoloji) görünümlerindeki preparat fotoğrafları (public/data/*-slides.json dosyalarının hepsinden:
+//     kalp, beyin, prostat; yazar, lisans, kaynak sayfası, yapılan değişiklik).
 //  2. bölüm: uygulama paketinin içindeki açık kaynak kütüphanelerin lisans metinleri. MIT lisansı telif ve izin notunun
 //     her kopyayla dağıtılmasını ister; küçültme (minify) lisans yorumlarını sildiği için metinler buraya konur.
 // Kaynak listesi değişirse (tools/sources.mjs) 1. bölüm, yeni bir kütüphane pakete girerse BUNDLED güncellenir;
 // aynı bilgiler README.md "Veri kaynağı ve lisans" bölümünde ve index.html Hakkında penceresinde de durur.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MODELS = `1. 3B MODELLER
@@ -77,16 +77,25 @@ const BUNDLED = [
   ['Capacitor App eklentisi (Android Geri tuşu; JavaScript kısmı yalnız uygulama kabuğunda yüklenen parçada, yerel kısmı mağaza paketinde)', '@capacitor/app', 'LICENSE', true],
 ];
 
-// Kalp modu > Mikro: gerçek preparat fotoğrafları (Wikimedia Commons). Atıf ve lisans her fotoğraf için ayrı yazılır;
-// CC BY ve CC BY-SA lisansları atfı, lisansın adını ve yapılan değişikliğin belirtilmesini ister.
+// Mikro (histoloji) görünümleri: gerçek preparat fotoğrafları (Wikimedia Commons). Organ başına bir veri dosyası
+// (public/data/<organ>-slides.json: kalp, beyin, prostat, ...); hepsi dolaşılır, kalp başta, ötekiler ada göre. Atıf ve
+// lisans her fotoğraf için ayrı yazılır; CC BY ve CC BY-SA lisansları atfı, lisansın adını ve yapılan değişikliğin
+// belirtilmesini ister. Aynı fotoğraf dosyası iki organda geçerse bir kez yazılır.
 function slidePhotos(root) {
-  let slides = [];
-  try { slides = JSON.parse(readFileSync(join(root, 'public', 'data', 'heart-slides.json'), 'utf8')).slides || []; } catch { return []; }
+  const dir = join(root, 'public', 'data');
+  let files = [];
+  try { files = readdirSync(dir).filter(f => f.endsWith('-slides.json')).sort((x, y) => (y === 'heart-slides.json') - (x === 'heart-slides.json') || x.localeCompare(y)); } catch { return []; }
+  const slides = [], seen = new Set();
+  for (const f of files) {
+    let list = [];
+    try { list = JSON.parse(readFileSync(join(dir, f), 'utf8')).slides || []; } catch { continue; }
+    for (const s of list) if (s && s.file && !seen.has(s.file)) { seen.add(s.file); slides.push(s); }
+  }
   if (!slides.length) return [];
   const out = ['1b. PREPARAT FOTOĞRAFLARI', '=========================', '',
-    'Kalp çalışma modunun "Mikro" sekmesindeki mikroskop fotoğrafları (models/histo/*.jpg) Wikimedia Commons kaynaklıdır.',
-    'Her dosya için yazar, lisans, kaynak sayfası ve yapılan değişiklik aşağıdadır. Fotoğrafların üzerindeki numaralı',
-    'işaretler ve açıklamalar Anatomi 3D için eklenmiştir (fotoğraf dosyasına işlenmez, uygulamada üstüne çizilir).',
+    'Çalışma modlarının "Mikro" (histoloji) görünümlerindeki mikroskop fotoğrafları (models/histo/*.jpg) Wikimedia Commons',
+    'kaynaklıdır. Her dosya için yazar, lisans, kaynak sayfası ve yapılan değişiklik aşağıdadır. Fotoğrafların üzerindeki',
+    'numaralı işaretler ve açıklamalar Anatomi 3D için eklenmiştir (fotoğraf dosyasına işlenmez, uygulamada üstüne çizilir).',
     'CC BY-SA lisanslı fotoğrafların buradaki küçültülmüş kopyaları da aynı lisansla (CC BY-SA) paylaşılır.', ''];
   for (const s of slides) out.push(`${s.file}`, `  Başlık : ${s.title_de}`, `  Yazar  : ${s.credit}`, `  Lisans : ${s.license}${s.license_url ? '  ' + s.license_url : ''}`, `  Kaynak : ${s.source}`, `  Değişiklik: ${s.changed || 'yok'}`, '');
   out.push('');

@@ -1,7 +1,8 @@
-// Şematik mikro sahnelerin ortak parçaları (kalp modunun "Mikro" ve "Kanallar" sekmeleri): model parçalarını gizleyen
-// malzeme, basit gövdeler, bantlı doku, sahne içi tıklama. Sahneler modelden değil koddan çizilir (şematik; ölçek gerçek
-// değildir), birimleri cm'dir ve kalbin yerine konur. Bir sahnenin tıklanabilir parçası userData.mk = <öğe anahtarı>
-// taşır (tag); userData.thru taşıyan saydam kabuklar tıklamada atlanır.
+// Şematik mikro sahnelerin ortak parçaları (Mikro görünümü: micro-view.js, kalp, beyin ve prostat sahneleri; kalp modunun
+// "Kanallar" sekmesi): model parçalarını gizleyen malzeme, basit gövdeler, bantlı doku, sahne içi tıklama, yer tutucu sahne.
+// Sahneler modelden değil koddan çizilir (şematik; ölçek gerçek değildir), birimleri cm'dir ve organın yerine konur. Bir
+// sahnenin tıklanabilir parçası userData.mk = <öğe anahtarı> taşır (tag); userData.thru taşıyan saydam kabuklar tıklamada
+// atlanır.
 import * as THREE from 'three';
 
 // model parçasını görünmez ve tıklanmaz yapan malzeme (mod izole görünümle yaşadığı için parçalar izolasyonda kalır)
@@ -80,4 +81,20 @@ export function meshesOf(group, key) {
 export function disposeGroup(g) {
   g.traverse(o => { o.geometry?.dispose?.(); const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) { m.map?.dispose?.(); m.dispose?.(); } });
   g.removeFromParent();
+}
+
+// YER TUTUCU sahne (gerçek sahne yazılana kadar; micro-scenes-*.js): her öğe için üst üste dizili, renkli, tıklanabilir bir
+// gövde (sırayla kutu ve elips) ve sağda bir etiket sütunu. Sahne sözleşmesine uyar ({ group, items, dir }), böylece panel,
+// etiketler, tıklama, parıltı ve sınamalar gerçek sahneler gelmeden çalışır. keys: basamağın öğe anahtarları (veri sırasıyla).
+const PLACEHOLDER_COLORS = [0xd9736b, 0x8e6bbf, 0xe9c95c, 0x5fa8d8, 0x7ccf9a, 0xe59a5a, 0xc98bb5, 0x9aa7b8, 0xb8d05a];
+export function placeholder(keys, { colors = PLACEHOLDER_COLORS } = {}) {
+  const g = new THREE.Group(), items = {};
+  const n = keys.length, W = 4.2, D = 2.4, H = Math.min(8.6, Math.max(3, n * 1.1)), h = H / n;
+  keys.forEach((key, i) => {
+    const y = H / 2 - (i + 0.5) * h, mat = std(colors[i % colors.length]), round = i % 2 === 1;
+    const part = round ? sphere(0.5, mat, 0, y, 0, W * 0.92, h * 0.84, D * 0.8) : box(W, h * 0.84, D, mat, 0, y, 0);
+    g.add(tag(part, key));
+    items[key] = { at: V(W / 2 * (round ? 0.9 : 1), y, D * 0.2), lp: V(W / 2 + 1.1, y, D * 0.2), align: 'start' };
+  });
+  return { group: g, items, dir: V(0.25, 0.22, 1) };
 }

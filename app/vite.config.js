@@ -22,7 +22,8 @@ const HOST_FILES = new Set(['_headers', '_redirects']);
 //  - aanki.json topics[].note : konu eşleştirme notları (İngilizce çalışma notu)
 //  - sections.json levels[].model_level : kesit seviyesinin modeldeki koordinat notu
 // aanki.json'daki "source" kalır: Fachschaft'ın herkese açık wiki ve tablosuna yapılan kaynak göstermedir.
-const BOOKKEEPING = ['brain', 'muscles', 'locomotor', 'situs', 'thorax', 'uro', 'head', 'vessels', 'lymph', 'heart-micro', 'heart-channels', 'heart-slides'];
+const BOOKKEEPING = ['brain', 'muscles', 'locomotor', 'situs', 'thorax', 'uro', 'head', 'vessels', 'lymph', 'heart-micro', 'heart-channels', 'heart-slides',
+  'micro-prostate', 'micro-brain', 'prostate-slides', 'brain-slides'];
 const INTERNAL = {
   ...Object.fromEntries(BOOKKEEPING.map(k => [`data/${k}.json`, d => { delete d.source; delete d.date; }])),
   'data/aanki.json': d => { for (const t of d.topics || []) delete t.note; },

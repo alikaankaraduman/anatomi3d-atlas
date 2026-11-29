@@ -1,18 +1,18 @@
-// Kalp modunun "Mikro" sekmesinde gerçek preparat fotoğrafları (heart-micro.js kullanır). Bir fotoğraf, şematik sahnenin
-// yerine 3B alanda düz bir levha olarak açılır: yakınlaştırma ve kaydırma mevcut kamera denetimleriyle yapılır, işaretli
-// yapılar etiketlerle gösterilir (geniş ekranda iki yanda adlı sütunlar, dar ekranda yalnız numaralar; adlar panelde).
-// "Adları gizle" açıkken etiketler yalnız numaradır; bir işarete tıklanınca adı açılır (Histo-Testat alıştırması).
-// Veri: data/heart-slides.json (tools/heart-slides-build.mjs): { slides: [{ key, level, file, w, h, tab_de, title_de,
-// stain_de, mag, tr, marks: [{ x, y (0..1, sol üstten), de, tr }], diag_de: [...], credit, license, license_url, source,
-// changed }] }. Fotoğraflar Wikimedia Commons'tan, açık lisanslıdır; yazar, lisans ve kaynak her fotoğrafın altında ve
+// "Mikro" görünümünde gerçek preparat fotoğrafları (micro-view.js kullanır; kalp, beyin ve prostat aynı kodu paylaşır). Bir
+// fotoğraf, şematik sahnenin yerine 3B alanda düz bir levha olarak açılır: yakınlaştırma ve kaydırma mevcut kamera
+// denetimleriyle yapılır, işaretli yapılar etiketlerle gösterilir (geniş ekranda iki yanda adlı sütunlar, dar ekranda yalnız
+// numaralar; adlar panelde). "Adları gizle" açıkken etiketler yalnız numaradır; bir işarete tıklanınca adı açılır
+// (Histo-Testat alıştırması).
+// Veri: organ başına bir dosya, data/<organ>-slides.json (url seçeneği; tools/micro-slides-build.mjs): { slides: [{ key,
+// level, file, w, h, tab_de, title_de, stain_de, mag, tr, marks: [{ x, y (0..1, sol üstten), de, tr }], diag_de: [...],
+// credit, license, license_url, source, changed }] }. Dosya yoksa ya da boşsa liste boş kalır: "Şema | Präparat" düğmeleri
+// çıkmaz. Fotoğraflar açık lisanslıdır (Wikimedia Commons); yazar, lisans ve kaynak her fotoğrafın altında ve
 // lisanslar.txt içinde yazar. Dosyalar models/histo/ altındadır: service worker onları modeller gibi ilk kullanımda
 // (ya da "Hepsini indir" ile) önbelleğe alır.
 import * as THREE from 'three';
 import { esc } from './text.js';
 
-const URL_DATA = 'data/heart-slides.json';
-
-export function createSlides({ stage, root, labels, refresh }) {
+export function createSlides({ stage, root, labels, refresh, url }) {
   let S = null, loading = null;
   const st = { key: null, sel: null, hide: false, shown: new Set(), state: '' };   // state: '' | 'loading' | 'error'
   let group = null, plane = null, ring = null, tex = null, texKey = null;
@@ -22,7 +22,7 @@ export function createSlides({ stage, root, labels, refresh }) {
 
   function load() {
     if (S) return Promise.resolve(S);
-    loading ||= fetch(URL_DATA).then(r => (r.ok ? r.json() : { slides: [] })).catch(() => ({ slides: [] })).then(d => (S = d && Array.isArray(d.slides) ? d : { slides: [] }));
+    loading ||= (url ? fetch(url).then(r => (r.ok ? r.json() : { slides: [] })) : Promise.resolve({ slides: [] })).catch(() => ({ slides: [] })).then(d => (S = d && Array.isArray(d.slides) ? d : { slides: [] }));
     return loading;
   }
   const list = lv => (S?.slides || []).filter(s => [].concat(s.level).includes(lv));
@@ -41,7 +41,7 @@ export function createSlides({ stage, root, labels, refresh }) {
   }
   // işaretin levha üzerindeki yeri (yerel)
   const local = mk => new THREE.Vector3((mk.x - 0.5) * dims.W, (0.5 - mk.y) * dims.H, 0.03);
-  // sahneye koy: levha boyutu, doku, etiketler. origin: kalbin ortası (dünya)
+  // sahneye koy: levha boyutu, doku, etiketler. origin: organın ortası (dünya)
   function apply(origin) {
     const s = cur(); if (!s) return;
     build();
@@ -135,7 +135,7 @@ export function createSlides({ stage, root, labels, refresh }) {
       <label class="hc-toggle"><input type="checkbox" data-slh="1" ${st.hide ? 'checked' : ''}> Adları gizle <small>(kendini sına: numaraya tıkla, adı açılır)</small></label>
       <ol class="sl-marks">${s.marks.map((mk, i) => { const open = !st.hide || st.shown.has(i) || st.sel === i; return `<li data-slm="${i}" class="${st.sel === i ? 'on' : ''}">${open ? `<b lang="de">${esc(mk.de)}</b>${mk.tr && st.sel === i ? `<p>${esc(mk.tr)}</p>` : ''}` : '<span class="dim">?</span>'}</li>`; }).join('')}</ol>
       ${s.diag_de?.length ? `<details class="mk-more"><summary lang="de">Erkennungsmerkmale und Differenzialdiagnose</summary>${ul(s.diag_de)}</details>` : ''}
-      <p class="sl-credit">Foto: ${esc(s.credit)} · <a href="${esc(s.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(s.license)}</a> · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>${s.changed ? ` · ${esc(s.changed)}` : ''}</p>
+      <p class="sl-credit">Foto: ${esc(s.credit)} · <a href="${esc(s.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(s.license)}</a> · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${/commons\.wikimedia\.org/.test(s.source || '') ? 'Wikimedia Commons' : 'Kaynak'}</a>${s.changed ? ` · ${esc(s.changed)}` : ''}</p>
     </div>`;
   }
   // panel tıklaması; dönen: 'view' (görünüm değişti: çağıran yeniden kurar ve kadrajlar), true (işlendi), false

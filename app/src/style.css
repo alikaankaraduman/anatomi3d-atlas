@@ -1189,7 +1189,19 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 /* Mikro sekmesinin klinik ve enfarktüs tabloları: ilk sütunda uzun Almanca terimler satır kırar (panel taşmasın) */
 .cnfacts.mk-clin td:first-child { white-space: normal; width: 36%; overflow-wrap: anywhere; hyphens: auto; }
 .mk-cmp td, .mk-cmp th { overflow-wrap: anywhere; }
-/* --- Mikro sekmesi: gerçek preparat fotoğrafları (heart-slides.js) --- */
+/* verideki ek tablolar (extras): Almanca sözcükler hecesinden bölünür; dörtten çok sütunlu tablo kendi kutusunda
+   (.mk-scroll) yatay kayar */
+.mk-cmp.mk-x td, .mk-cmp.mk-x th { hyphens: auto; }
+.mk-cmp.mk-wide { min-width: 600px; }
+.mk-cmp.mk-wide td, .mk-cmp.mk-wide th { overflow-wrap: break-word; }
+/* --- Mikro görünümü başka organlarda (micro-view.js): beyin modunun beş sekmesi tek satır; organ histolojisi modu (micro-mode.js) --- */
+.seg.small.htabs.bk { display: grid; grid-template-columns: 1.25fr 1.1fr 1.1fr 0.9fr 0.8fr; }
+.seg.small.htabs.bk button { flex: 1 1 auto; min-width: 0; padding: 5px 2px; font-size: 12px; white-space: nowrap; }
+.chip.micro { background: rgba(190, 120, 220, 0.2); color: #e8cdf7; }
+.mm-organ { margin: 8px 0 0; font-size: 15px; }
+.mm-organ small { color: var(--dim); font-size: 12px; margin-left: 4px; }
+.mm-organs { margin: 8px 0 0; flex-wrap: wrap; }
+/* --- Mikro görünümü: gerçek preparat fotoğrafları (micro-slides.js) --- */
 .sl-switch { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
 .sl-switch button { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); border-radius: 7px; padding: 4px 9px; font-size: 12px; }
 .sl-switch button.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
