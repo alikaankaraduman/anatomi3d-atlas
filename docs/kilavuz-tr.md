@@ -158,7 +158,11 @@ Sol paneldeki **Araçlar** bölümü:
   mitokondri), ileti dokusu (sinüs düğümü hücresi, Purkinje lifi) ve kapak ile kalp iskeleti. Her basamak koddan çizilen
   şematik bir 3B sahnedir (ölçek gerçek değildir); parçaya, etikete ya da listedeki ada tıklayınca açıklaması, Almanca
   sınav maddeleri ve ipucu açılır. İlk basamakta saydam kalp yanında durur, sol karıncık duvarından sahneye bir büyüteç
-  çizgisi gider. Kas türleri karşılaştırma tablosu ve enfarktüsün histolojik zaman çizelgesi de buradadır.
+  çizgisi gider. Kas türleri karşılaştırma tablosu ve enfarktüsün histolojik zaman çizelgesi de buradadır. Fotoğrafı olan basamaklarda **Şema | Präparat** düğmeleriyle
+  gerçek mikroskop fotoğrafları açılır (13 fotoğraf, Wikimedia Commons, açık lisanslı): kalp kası (HE ve demir hematoksilin),
+  karşılaştırma için iskelet kası ve düz kas, Glanzstreifen, sarkomerin elektron mikroskobu görüntüsü, Lipofuszin, Purkinje
+  lifleri, sinüs düğümü ve enfarktüsün dört evresi. Numaralı işaretlere tıklayınca yapının adı ve açıklaması gelir; **Adları
+  gizle** ile Testat'taki gibi kendini sınayabilirsin; her fotoğrafın altında tanıma ölçütleri, yazar, lisans ve kaynak yazar.
   **Kanallar**: kalp kası hücresinin iyon kanalları ve fizyolojisi. Şematik bir zar parçasında kanallar (I_Na, I_to,
   I_Ca,L, I_Kr, I_Ks, I_K1; sinüs düğümünde I_f, I_Ca,T, I_K,ACh), pompalar ve değiştiriciler, T-tübül, SR ve sarkomer
   çizilir. **Potenzial**: aksiyon potansiyeli (çalışma miyokardı ya da sinüs düğümü) yavaşlatılmış oynatılır; eğrinin

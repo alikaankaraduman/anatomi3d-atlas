@@ -293,7 +293,7 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
   // spec: 'sekme[:alt görünüm]' (ör. 'micro:tissue', 'channels:ecc')
   function enter(spec = 'flow') {
     if (!model.loaded.vessel) { defer('vessel', () => enter(spec)); return; }
-    const [tab, part] = String(spec).split(':');
+    const [tab, ...rest] = String(spec).split(':'), part = rest.join(':');
     build();
     endStudy?.('heart');   // başka bir çalışma modu açıksa renklerini ve etiketlerini şimdi kaldırsın
     active = true; h.tab = TABS.some(([k]) => k === tab) ? tab : 'flow'; h.picked = null; if (part) sub()?.setPart(part); root.visible = true; wasExploded = null;   // parçalarına ayırma durumu ilk karede yeniden okunur

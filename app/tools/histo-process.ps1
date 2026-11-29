@@ -1,0 +1,70 @@
+# Ham preparat fotoğraflarını (data\histo; tools\histo-download.mjs indirir) uygulama için hazırlar: gerekirse kırpar,
+# uzun kenarı en çok 1600 px olacak biçimde küçültür, JPEG (kalite 82) olarak app\public\models\histo altına yazar.
+# Ayrıca işaret yerlerini okumak için her resmin %10 aralıklı koordinat ızgaralı bir kopyasını
+# data\work\heart-micro\grid altına yazar. Yalnız Windows (System.Drawing); kurulum gerektirmez.
+# Çalıştırma (depo kökünde): powershell -ExecutionPolicy Bypass -File app\tools\histo-process.ps1
+Add-Type -AssemblyName System.Drawing
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$src = Join-Path $root 'data\histo'
+$dst = Join-Path $root 'app\public\models\histo'
+$grid = Join-Path $root 'data\work\heart-micro\grid'
+New-Item -ItemType Directory -Force $dst, $grid | Out-Null
+# ad = @(kaynak, kırpma x, y, genişlik, yükseklik) ; kırpma 0,0,0,0: bütün resim
+$jobs = [ordered]@{
+  'myo-he'        = @('myo-cross.jpg', 0, 0, 0, 0)
+  'myo-eh'        = @('myo-long.jpg', 0, 0, 0, 0)
+  'skeletal'      = @('skeletal.jpg', 0, 0, 0, 0)
+  'smooth'        = @('smooth.jpg', 0, 0, 0, 0)
+  'glanzstreifen' = @('glanzstreifen.jpg', 0, 0, 0, 0)
+  'purkinje'      = @('purkinje.jpg', 226, 908, 1296, 796)
+  'sa-node'       = @('sa-node.jpg', 0, 0, 0, 0)
+  'lipofuscin'    = @('lipofuscin.jpg', 231, 683, 1436, 1065)
+  'sarcomere-tem' = @('sarcomere-tem.jpg', 0, 0, 0, 0)
+  'mi-necrosis'   = @('mi-necrosis.jpg', 0, 0, 0, 0)
+  'mi-neutrophils'= @('mi-neutrophils.jpg', 0, 0, 0, 0)
+  'mi-granulation'= @('mi-granulation.jpg', 0, 0, 0, 0)
+  'mi-scar'       = @('mi-scar.jpg', 0, 0, 0, 0)
+}
+$enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+function Save-Jpeg($bmp, $path, $q) {
+  $p = New-Object System.Drawing.Imaging.EncoderParameters 1
+  $p.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]$q)
+  $bmp.Save($path, $enc, $p)
+}
+foreach ($k in $jobs.Keys) {
+  $j = $jobs[$k]
+  $img = [System.Drawing.Image]::FromFile((Join-Path $src $j[0]))
+  $cx = $j[1]; $cy = $j[2]; $cw = $j[3]; $ch = $j[4]
+  if ($cw -eq 0) { $cx = 0; $cy = 0; $cw = $img.Width; $ch = $img.Height }
+  $scale = [Math]::Min(1.0, 1600.0 / [Math]::Max($cw, $ch))
+  $w = [int][Math]::Round($cw * $scale); $h = [int][Math]::Round($ch * $scale)
+  $bmp = New-Object System.Drawing.Bitmap $w, $h
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  $g.DrawImage($img, (New-Object System.Drawing.Rectangle 0, 0, $w, $h), (New-Object System.Drawing.Rectangle $cx, $cy, $cw, $ch), [System.Drawing.GraphicsUnit]::Pixel)
+  $g.Dispose()
+  $out = Join-Path $dst ($k + '.jpg')
+  Save-Jpeg $bmp $out 82
+  # ızgaralı kopya
+  $g2 = [System.Drawing.Graphics]::FromImage($bmp)
+  $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(170, 0, 255, 255)), 1
+  $pen5 = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(220, 255, 255, 0)), 2
+  $font = New-Object System.Drawing.Font 'Arial', ([Math]::Max(10, $w / 110)), ([System.Drawing.FontStyle]::Bold)
+  $bg = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(190, 0, 0, 0))
+  $fg = [System.Drawing.Brushes]::White
+  for ($i = 1; $i -lt 10; $i++) {
+    $x = [int]($w * $i / 10); $y = [int]($h * $i / 10)
+    $pn = $pen; if ($i -eq 5) { $pn = $pen5 }
+    $g2.DrawLine($pn, $x, 0, $x, $h); $g2.DrawLine($pn, 0, $y, $w, $y)
+    $t = '.' + $i
+    $sz = $g2.MeasureString($t, $font)
+    $g2.FillRectangle($bg, $x + 2, 2, $sz.Width, $sz.Height); $g2.DrawString($t, $font, $fg, $x + 2, 2)
+    $g2.FillRectangle($bg, 2, $y + 2, $sz.Width, $sz.Height); $g2.DrawString($t, $font, $fg, 2, $y + 2)
+  }
+  $g2.Dispose()
+  Save-Jpeg $bmp (Join-Path $grid ($k + '.jpg')) 80
+  $bmp.Dispose(); $img.Dispose()
+  '{0,-16} {1}x{2}  {3} KB' -f $k, $w, $h, [int]((Get-Item $out).Length / 1024)
+}
+'toplam: {0} KB' -f [int]((Get-ChildItem $dst -Filter *.jpg | Measure-Object Length -Sum).Sum / 1024)

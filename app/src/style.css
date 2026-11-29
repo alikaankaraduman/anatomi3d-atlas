@@ -1189,3 +1189,19 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 /* Mikro sekmesinin klinik ve enfarktüs tabloları: ilk sütunda uzun Almanca terimler satır kırar (panel taşmasın) */
 .cnfacts.mk-clin td:first-child { white-space: normal; width: 36%; overflow-wrap: anywhere; hyphens: auto; }
 .mk-cmp td, .mk-cmp th { overflow-wrap: anywhere; }
+/* --- Mikro sekmesi: gerçek preparat fotoğrafları (heart-slides.js) --- */
+.sl-switch { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
+.sl-switch button { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); border-radius: 7px; padding: 4px 9px; font-size: 12px; }
+.sl-switch button.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.chip.sl-real { background: rgba(124, 240, 168, 0.16); color: #c9f5da; }
+.sl-marks { margin: 8px 0; padding-left: 26px; font-size: 12.5px; line-height: 1.5; }
+.sl-marks li { cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.sl-marks li:hover { background: rgba(255, 255, 255, 0.04); }
+.sl-marks li.on { background: rgba(25, 200, 245, 0.1); }
+.sl-marks li::marker { color: #ffd479; font-weight: 700; }
+.sl-marks li p { margin: 2px 0 4px; color: #d5d9e1; font-size: 12.5px; line-height: 1.45; }
+.sl-credit { font-size: 11px; color: var(--dim); line-height: 1.4; margin: 8px 0 2px; overflow-wrap: anywhere; }
+.sl-credit a { color: #9fdcf0; }
+#labels .lbl.sl.num { padding: 1px 6px; }
+.sl-box .hc-toggle { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12.5px; margin: 6px 0; }
+.sl-box .hc-toggle small { color: var(--dim); }

@@ -2,12 +2,14 @@
 // Her basamak koddan çizilen ŞEMATİK bir 3B sahnedir (heart-micro-scenes.js; ölçek gerçek değildir), metinler
 // data/heart-micro.json'dan gelir (tools/heart-micro-build.mjs; anahtarlar sahnelerle aynıdır). İlk basamakta (duvar
 // katmanları) kalp saydam olarak yanında durur ve sol karıncık duvarından sahneye bir büyüteç çizgisi gider; öbür
-// basamaklarda kalp gizlenir. Sahnedeki parçalar, etiketler ve paneldeki liste aynı öğeyi seçer.
+// basamaklarda kalp gizlenir. Sahnedeki parçalar, etiketler ve paneldeki liste aynı öğeyi seçer. Basamakların gerçek
+// preparat fotoğrafları varsa (heart-slides.js) "Şema | Präparat" düğmeleriyle şemanın yerine açılır.
 import * as THREE from 'three';
 import { esc } from './text.js';
 import { tint, centerOf, anchorOf } from './study.js';
 import { hiddenMat, createPicker, meshesOf } from './micro-kit.js';
 import { SCENES } from './heart-micro-scenes.js';
+import { createSlides } from './heart-slides.js';
 
 const URL_DATA = 'data/heart-micro.json';
 // sahnenin neyi çizdiğine dair kısa not (basamak anahtarı -> metin): çizim verideki genel anlatımdan dar olduğunda
@@ -27,7 +29,8 @@ const LAB = {
 
 export function createMicro({ stage, model, state, recs, root, labels, ui, refresh, isOn, reapply, sets, facts }) {
   let D = null, loading = null, ctrl = null, failed = false;
-  const m = { lv: 0, sel: null, want: null };   // want: veri gelmeden istenen basamak (derin bağlantı)
+  const m = { lv: 0, sel: null, want: null, wantSlide: null };   // want / wantSlide: veri gelmeden istenen basamak ve preparat (derin bağlantı)
+  const slides = createSlides({ stage, root, labels, refresh });
   const built = new Map();                      // basamak anahtarı -> { group, items, tick, box }
   const pick = createPicker(stage);
   let hide = null, ghost = null, lens = null, origin = null, lastWide = null;
@@ -38,7 +41,12 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
     failed = false; ctrl = new AbortController();
     loading = fetch(URL_DATA, { signal: ctrl.signal })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(d => { D = d; facts.push(...(d.quiz || [])); setPart(m.want); m.want = null; return d; })
+      .then(d => {
+        D = d; facts.push(...(d.quiz || [])); setPart(m.want); m.want = null;
+        // preparat fotoğraflarının listesi ayrı dosyada: gelince düğmeler görünür (gelmezse yalnız şema kalır)
+        slides.load().then(() => { if (m.wantSlide) { openSlide(m.wantSlide); m.wantSlide = null; } if (isOn()) { if (slides.active()) { reapply(); frame(); } else refresh(); } });
+        return d;
+      })
       .catch(e => {
         loading = null;
         if (e?.name !== 'AbortError') { failed = true; console.warn('kalp histolojisi verisi yüklenemedi:', e); ui?.notify?.('Mikro sekmesinin verisi yüklenemedi'); }
@@ -48,7 +56,14 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
   }
   function cancel() { if (loading && !D) { ctrl?.abort(); loading = null; } }
 
-  function setPart(k) { if (!k) return; if (!D) { m.want = k; return; } const i = D.levels.findIndex(l => l.key === k); if (i >= 0 && i !== m.lv) { m.lv = i; m.sel = null; } }
+  // k: 'basamak[:preparat]'
+  function setPart(k) {
+    if (!k) return; if (!D) { m.want = k; return; }
+    const [lv, sl] = String(k).split(':'), i = D.levels.findIndex(l => l.key === lv);
+    if (i >= 0 && i !== m.lv) { m.lv = i; m.sel = null; slides.close(); }
+    if (sl) { if (slides.data) openSlide(sl); else m.wantSlide = sl; }
+  }
+  function openSlide(key) { if (slides.list(level().key).some(x => x.key === key)) slides.open(key); }
   const level = () => D.levels[m.lv];
   const itemOf = k => level().items.find(i => i.key === k) || null;
   // geniş ekranda ilk basamak kalbin yanında durur; dar ekranda (telefon) sahne tek başına ortada
@@ -100,14 +115,16 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
     for (const s of built.values()) s.group.visible = false;
     if (lens) lens.visible = false;
     if (!D) { labels.set([]); if (!failed) load().then(() => { if (isOn()) { reapply(); frame(); } }, () => { if (isOn()) refresh(); }); return; }
+    if (slides.active()) { origin ||= centerOf(set.core); slides.apply(origin); lastWide = wide(); return; }
+    slides.detach();
     if (withHeart()) for (const r of set.chambers) ov.set(r.id, ghost);
     const s = scene(); if (!s) { labels.set([]); return; }
     place(s); s.group.visible = true; lastWide = wide();
     buildLens(s);
     setLabels();
   }
-  function detach() { for (const s of built.values()) s.group.visible = false; if (lens) lens.visible = false; }
-  function leave() { detach(); cancel(); }
+  function detach() { for (const s of built.values()) s.group.visible = false; if (lens) lens.visible = false; slides.detach(); }
+  function leave() { detach(); slides.dispose(); cancel(); }
 
   function setLabels() {
     const s = built.get(level().key); if (!s) { labels.set([]); return; }
@@ -125,6 +142,7 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
 
   function frame() {
     if (!D) return;
+    if (slides.active()) return slides.frame();
     const s = built.get(level().key); if (!s?.box) return;
     const b = s.box.clone();
     // etiket sütunu da kadraja girsin (etiketin genişliği için pay): yoksa dar ekranda etiketler sahnenin üstüne biner
@@ -134,7 +152,7 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
     stage.frameBox(b, s.dir ? s.dir.clone() : new THREE.Vector3(0.25, 0.22, 1));
   }
   function go(i) {
-    const n = D.levels.length; m.lv = ((i % n) + n) % n; m.sel = null;
+    const n = D.levels.length; m.lv = ((i % n) + n) % n; m.sel = null; slides.close();
     reapply(); frame();
   }
   function select(k, scroll = true) {
@@ -146,13 +164,14 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
   // 3B sahnede tıklama (main.js: model parçasına rastlamayan tıklama; heart.js yönlendirir)
   function pickAt(x, y) {
     if (!D) return false;
+    if (slides.active()) return slides.pickAt(x, y);
     const s = built.get(level().key); if (!s) return false;
     const h = pick(s.group, x, y); if (!h) return false;
     if (itemOf(h.key)) select(h.key);
     return true;
   }
   function highlight() {
-    if (!D || !m.sel) return [];
+    if (!D || !m.sel || slides.active()) return [];
     const s = built.get(level().key);
     return s ? meshesOf(s.group, m.sel) : [];
   }
@@ -160,6 +179,7 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
   function tick(now) {
     if (!D) return false;
     if (lastWide !== null && lastWide !== wide()) { reapply(); frame(); return true; }
+    if (slides.active()) return false;
     const s = built.get(level().key);
     if (lens?.visible && lens.userData.ring) lens.userData.ring.quaternion.copy(stage.camera.quaternion);
     if (s?.tick) { s.tick(now / 1000); return true; }
@@ -193,14 +213,17 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
       <ol class="flowlist mk-ladder">${D.levels.map((l, i) => `<li class="${i === m.lv ? 'on' : ''}" data-ml="${i}"><span lang="de">${esc(l.title_de)}</span>${l.scale ? ` <small>${esc(l.scale)}</small>` : ''}</li>`).join('')}</ol>
       <h1 class="name" lang="de">${esc(L.title_de)}</h1>
       <div class="name-de">${esc(L.title_tr || '')}</div>
+      ${slides.switchHTML(L.key)}
+      ${slides.active() ? slides.html() : `
       <div class="chips"><span class="chip">Şematik çizim: ölçek gerçek değil</span>${L.scale ? `<span class="chip">${esc(L.scale)}</span>` : ''}</div>
       ${L.intro_tr ? `<p class="htext">${esc(L.intro_tr)}</p>` : ''}
       ${DRAWN[L.key] ? `<p class="ch-note">${esc(DRAWN[L.key])}</p>` : ''}
       <div class="mk-list">${L.items.map(itemHTML).join('')}</div>
       ${L.clinic?.length ? `<table class="cnfacts mk-clin">${L.clinic.map(c => `<tr><td lang="de">${esc(c.de)}</td><td>${esc(c.tr)}</td></tr>`).join('')}</table>` : ''}
-      ${L.key === 'tissue' ? compareHTML() + infarctHTML() : ''}`;
+      ${L.key === 'tissue' ? compareHTML() + infarctHTML() : ''}`}`;
   }
   function click(e) {
+    if (D) { const r = slides.click(e); if (r === 'view') { m.sel = null; reapply(); frame(); return true; } if (r) return true; }
     const t = e.target.closest('[data-ma],[data-ml],[data-mi]'); if (!t) return false;
     if (t.dataset.ma === 'retry') { failed = false; reapply(); refresh(); return true; }
     if (!D) return true;
@@ -212,12 +235,13 @@ export function createMicro({ stage, model, state, recs, root, labels, ui, refre
   // etiket tıklaması (etiket katmanı ortak: yalnız bu sekme açıkken)
   document.querySelector('#labels')?.addEventListener('click', e => {
     if (!isOn() || !D) return;
+    if (slides.active()) { slides.labelClick(e); return; }
     const k = e.target.closest('.lbl')?.querySelector('[data-mk]')?.dataset.mk;
     if (k && itemOf(k)) select(k);
   });
 
   return {
-    load, apply, detach, leave, frame, tick, pickAt, highlight, html, click, spec: () => (D ? level().key : m.want || ''), setPart,
+    load, apply, detach, leave, frame, tick, pickAt, highlight, html, click, spec: () => (D ? level().key + (slides.key() ? ':' + slides.key() : '') : m.want || ''), setPart, slides,
     // test ve hata ayıklama için (window.__anatomi.heart.micro): veri, durum, ekran noktasındaki öğe anahtarı (seçmeden)
     get data() { return D; }, get state() { return m; },
     probe(x, y) { const s = D && built.get(level().key); return s ? pick(s.group, x, y)?.key || null : null; },

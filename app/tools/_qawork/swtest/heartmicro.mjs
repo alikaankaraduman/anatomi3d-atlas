@@ -52,6 +52,39 @@ for (const [i, L] of levels.entries()) {
     if (on === k) pickOk++; else bad(`mikro ${L.key}: 3B tıklama ${k} yerine ${on}`);
   }
   out.micro.push({ level: L.key, items: L.items.length, labels: labels.length, labelOk, pickable: Object.keys(hit).filter(k => L.items.includes(k)).length, pickOk });
+  // gerçek preparat fotoğrafları (heart-slides.js): her fotoğraf yükleniyor mu, işaret sayısı kadar etiket var mı, etikete ve
+  // fotoğraftaki işarete (gerçek fare) tıklamak o işareti seçiyor mu, "Adları gizle" adları saklayıp tıklanınca açıyor mu
+  const slideKeys = await ev(`[...document.querySelectorAll('#info .sl-switch [data-slv]')].map(b => b.dataset.slv).filter(Boolean)`);
+  for (const sk of slideKeys) {
+    await ev(`(() => { document.querySelector('#info .sl-switch [data-slv="${sk}"]')?.click(); return 1; })()`);
+    let st = null;
+    for (let t = 0; t < 40; t++) { await c.sleep(500); st = await ev(`(() => { const S = window.__anatomi.heart.micro.slides; return { key: S.key(), state: S.state.state, n: S.cur()?.marks.length || 0 }; })()`); if (st.key === sk && st.state === '') break; }
+    if (st.key !== sk || st.state !== '') { bad(`preparat ${sk}: açılmadı ya da fotoğraf yüklenmedi (${JSON.stringify(st)})`); continue; }
+    await c.sleep(1800);
+    const nLab = await ev(`document.querySelectorAll('#labels .lbl [data-slm]').length`);
+    if (nLab !== st.n) bad(`preparat ${sk}: ${st.n} işaret, ${nLab} etiket`);
+    let lOk = 0, pOk = 0;
+    for (let i = 0; i < st.n; i++) {
+      await ev(`(() => { window.__anatomi.heart.micro.slides.state.sel = null; return 1; })()`);
+      const a = await ev(`(() => { const l = [...document.querySelectorAll('#labels .lbl')].find(x => x.querySelector('[data-slm="${i}"]')); l?.click(); return document.querySelector('#info .sl-marks li.on')?.dataset.slm ?? null; })()`);
+      if (a === String(i)) lOk++; else bad(`preparat ${sk}: etiket ${i + 1} seçmedi (${a})`);
+      await ev(`(() => { const S = window.__anatomi.heart.micro.slides; S.state.sel = null; S.setLabels(); return 1; })()`); await c.sleep(120);
+      const p = await ev(`(() => { const A = window.__anatomi, p = A.heart.micro.slides.markScreen(${i}); return p && document.elementFromPoint(p[0], p[1]) === A.stage.canvas ? p : null; })()`);
+      if (!p) { pOk++; continue; }   // işaretin üstünde bir etiket var (dar ekranda numara etiketi işaretin üstündedir): etiket sınaması yeter
+      await click(p[0], p[1]); await c.sleep(300);
+      const b = await ev(`document.querySelector('#info .sl-marks li.on')?.dataset.slm ?? null`);
+      if (b === String(i)) pOk++; else bad(`preparat ${sk}: işaret ${i + 1} tıklaması ${b} seçti`);
+    }
+    // adları gizle
+    await ev(`(() => { const cb = document.querySelector('#info [data-slh]'); if (!cb.checked) cb.click(); return 1; })()`); await c.sleep(300);
+    const hid = await ev(`({ names: [...document.querySelectorAll('#labels .lbl [data-slm]')].filter(e => e.textContent.trim().length > 2).length, q: document.querySelectorAll('#info .sl-marks li .dim').length })`);
+    await ev(`(() => { [...document.querySelectorAll('#labels .lbl')].find(x => x.querySelector('[data-slm="0"]'))?.click(); return 1; })()`); await c.sleep(200);
+    const rev = await ev(`!!document.querySelector('#info .sl-marks li.on b')`);
+    if (hid.names !== 0 || hid.q !== st.n || !rev) bad(`preparat ${sk}: adları gizle çalışmadı ${JSON.stringify(hid)} açıldı=${rev}`);
+    await ev(`(() => { const cb = document.querySelector('#info [data-slh]'); if (cb.checked) cb.click(); return 1; })()`); await c.sleep(150);
+    (out.slides ||= []).push({ level: L.key, slide: sk, marks: st.n, labelOk: lOk, clickOk: pOk, credit: await ev(`!!document.querySelector('#info .sl-credit a[href^="https://commons.wikimedia.org/"]')`) });
+  }
+  if (slideKeys.length) { await ev(`(() => { document.querySelector('#info .sl-switch [data-slv=""]')?.click(); return 1; })()`); await c.sleep(800); }
 }
 
 // --- Kanallar ---

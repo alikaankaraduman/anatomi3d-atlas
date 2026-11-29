@@ -22,6 +22,17 @@ for (const [i, L] of levels.entries()) {
     await ev(`(() => { const e = document.querySelector('#info .mk-item[data-mi="${k}"]'); if (!e.classList.contains('on')) e.click(); return 1; })()`); await c.sleep(120);
     note(`mikro ${L.key}.${k}`, await ev(OV)); n++;
   }
+  // preparat fotoğrafları: her biri açık, her işaret seçili, tanıma ölçütleri açık
+  for (const sk of await ev(`[...document.querySelectorAll('#info .sl-switch [data-slv]')].map(b => b.dataset.slv).filter(Boolean)`)) {
+    await ev(`(() => { document.querySelector('#info .sl-switch [data-slv="${sk}"]')?.click(); return 1; })()`); await c.sleep(700);
+    await ev(`(() => { document.querySelectorAll('#info details').forEach(d => { d.open = true; }); return 1; })()`);
+    note(`preparat ${L.key}.${sk}`, await ev(OV)); n++;
+    for (const i of await ev(`[...document.querySelectorAll('#info .sl-marks li')].map(e => e.dataset.slm)`)) {
+      await ev(`(() => { const e = document.querySelector('#info .sl-marks li[data-slm="${i}"]'); if (!e.classList.contains('on')) e.click(); return 1; })()`); await c.sleep(100);
+      note(`preparat ${L.key}.${sk}.${i}`, await ev(OV)); n++;
+    }
+  }
+  await ev(`(() => { document.querySelector('#info .sl-switch [data-slv=""]')?.click(); return 1; })()`); await c.sleep(300);
 }
 await ev(`(() => { document.querySelector('#info [data-ht="channels"]')?.click(); return 1; })()`);
 for (let i = 0; i < 60; i++) { await c.sleep(500); if (await ev(`!!window.__anatomi.heart.channels.data && !!window.__anatomi.heart.channels.group`).catch(() => false)) break; }
