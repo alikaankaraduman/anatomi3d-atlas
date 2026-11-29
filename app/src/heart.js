@@ -7,12 +7,17 @@
 //  - Koroner arterler: dallar ayrı renklerde, beslenme alanları ve enfarktüs yerleri.
 //  - İleti: uyarı oluşturma ve iletme sistemi (heart-conduction.js): şematik düğümler ve demetler, EKG ile eş zamanlı
 //    ilerleyen uyarı, kalbin sinirleri.
+//  - Mikro: kalbin mikroskobik anatomisi, duvardan sarkomere inen şematik 3B basamaklar (heart-micro.js).
+//  - Kanallar: kalp kası hücresinin iyon kanalları, aksiyon potansiyeli, uyarılma-kasılma eşleşmesi, otonom etki,
+//    ilaçlar (heart-channels.js): şematik zar sahnesi ve zamanla ilerleyen potansiyel eğrisi.
 //  - Test: parlayan yapının adı (dört şık) ya da adı verilen yapıyı 3B görünümde bulma; ileti sisteminin bilgi soruları
 //    (data/conduction.json gelince "Bilgi" türü açılır; dosya yüklenemezse yalnız yapı soruları kalır).
 // Mod izole görünümle yaşar: izolasyondan çıkılınca (Esc, "Çık") renkler, çizgiler ve etiketler kaldırılır (sync).
 import * as THREE from 'three';
 import { titleName, subtitleName, esc } from './text.js';
 import { createConduction } from './heart-conduction.js';
+import { createMicro } from './heart-micro.js';
+import { createChannels } from './heart-channels.js';
 import { tint, solid, nameIndex, centerOf, anchorOf, isExploded, createLabels, flowLines, animateFlow, createStudyQuiz } from './study.js';
 
 const VEN = 0x3f7fe0, ART = 0xe0473f;
@@ -99,7 +104,8 @@ const QUIZ = [
 ];
 
 const ORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
-const TABS = [['flow', 'Kanın yolu'], ['valves', 'Kapaklar'], ['coronary', 'Koronerler'], ['conduction', 'İleti'], ['quiz', 'Test']];
+const TABS = [['flow', 'Kanın yolu'], ['valves', 'Kapaklar'], ['coronary', 'Koronerler'], ['conduction', 'İleti'], ['micro', 'Mikro'], ['channels', 'Kanallar'], ['quiz', 'Test']];
+const SCHEMA = new Set(['micro', 'channels']);   // modelin yerine şematik sahne çizen sekmeler
 
 export function createHeart({ stage, model, state, refresh, defer, ui, glow, viewLayers, endStudy }) {
   let built = false, active = false;
@@ -117,6 +123,12 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     isOn: () => active && h.tab === 'conduction',
     reapply: () => { applyTab(); refresh(); },
   });
+  // Mikro ve Kanallar sekmeleri: şematik sahneler bu modun grubunda; bilgi soruları ileti sistemininkilerle aynı havuzda
+  const subSets = () => ({ all: set.quiz, core: set.core, chambers: [...set.chambersR, ...set.chambersL] });
+  const subOpts = k => ({ stage, model, state, recs, root, labels, ui, refresh, sets: subSets, facts: cond.facts,
+    isOn: () => active && h.tab === k, reapply: () => { applyTab(); refresh(); } });
+  const micro = createMicro(subOpts('micro')), chan = createChannels(subOpts('channels'));
+  const sub = () => (h.tab === 'micro' ? micro : h.tab === 'channels' ? chan : null);
   let flowObj = null, markObj = null;
   let mats = null;                       // sekmelere göre hazırlanan malzemeler
   let set = null;                        // yapı kümeleri (kimlikler)
@@ -223,6 +235,8 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     const put = (rs, m) => { for (const r of rs) ov.set(r.id, m); };
     if (flowObj) flowObj.group.visible = h.tab === 'flow';
     if (h.tab !== 'conduction') cond.detach();
+    if (h.tab !== 'micro') micro.detach();
+    if (h.tab !== 'channels') chan.detach();
     if (markObj) markObj.group.visible = h.tab === 'valves';
     state.isoGhost = null;
     if (h.tab === 'flow') {
@@ -250,6 +264,8 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
       CORONARY.forEach((c, i) => put(c.group ? groupRecs(c.group) : recs(c.n), mats.cor[i]));
       state.isolate = new Set(set.coronary);
       labels.set(CORONARY.map(c => { const rs = c.group ? recs(['Coronary sinus']) : recs([c.n[0]]); return { text: esc(c.la.split(' (')[0]), p: anchor(rs), cls: 'cor' }; }));
+    } else if (sub()) {
+      sub().apply();   // kalp gizlenir (ilk mikro basamağında saydam), şematik sahne ve etiketleri gelir
     } else if (h.tab === 'conduction') {
       cond.apply();   // odacıklar dalga malzemesiyle, ileti sistemi yardımcı nesnelerle, etiketler (heart-conduction.js)
     } else {
@@ -258,11 +274,12 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
       labels.set([]);
       test.ensure();
       // ileti sisteminin bilgi soruları: dosya gelince panel yenilenir (gelmezse yapı soruları yeter)
-      cond.load().then(() => { if (active && h.tab === 'quiz') refresh(); }, () => {});
+      for (const x of [cond, micro, chan]) x.load().then(() => { if (active && h.tab === 'quiz') refresh(); }, () => {});
     }
   }
   // Kalbi belli bir yönden, panellerin örtmediği alana sığdır (kapaklar sekmesinde göğüs noktaları da girsin)
   function frame(dirFront) {
+    if (sub()) return sub().frame();
     const b = new THREE.Box3(); for (const r of set.core) b.union(r.box);
     if (dirFront && markObj) for (const { p } of markObj.pts) b.expandByPoint(p);
     stage.frameBox(b, dirFront ? new THREE.Vector3(0, 0.05, 1) : new THREE.Vector3(-0.45, 0.25, 1));
@@ -271,13 +288,15 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
   // --- test (study.js) ---
   // facts: ileti sisteminin soruları (cond.facts, veri gelince dolar); visible: yalnız sahnede çizilen yapılar sorulur ve
   // odaklanılır (bilgi sorusunun gösterdiği sinir modda çizilmiyorsa ona gidilmez)
-  const test = createStudyQuiz({ recs, items: QUIZ, facts: cond.facts, refresh, stage, model, visible: r => !state.isolate || state.isolate.has(r.id) });
+  const test = createStudyQuiz({ recs, items: QUIZ, facts: cond.facts, cats: [['cond', 'cat.cond'], ['micro', 'cat.micro'], ['chan', 'cat.chan']], refresh, stage, model, visible: r => !state.isolate || state.isolate.has(r.id) });
 
-  function enter(tab = 'flow') {
-    if (!model.loaded.vessel) { defer('vessel', () => enter(tab)); return; }
+  // spec: 'sekme[:alt görünüm]' (ör. 'micro:tissue', 'channels:ecc')
+  function enter(spec = 'flow') {
+    if (!model.loaded.vessel) { defer('vessel', () => enter(spec)); return; }
+    const [tab, part] = String(spec).split(':');
     build();
     endStudy?.('heart');   // başka bir çalışma modu açıksa renklerini ve etiketlerini şimdi kaldırsın
-    active = true; h.tab = TABS.some(([k]) => k === tab) ? tab : 'flow'; h.picked = null; root.visible = true; wasExploded = null;   // parçalarına ayırma durumu ilk karede yeniden okunur
+    active = true; h.tab = TABS.some(([k]) => k === tab) ? tab : 'flow'; h.picked = null; if (part) sub()?.setPart(part); root.visible = true; wasExploded = null;   // parçalarına ayırma durumu ilk karede yeniden okunur
     state.selected = new Set(); state.primary = { type: 'heart' };
     viewLayers({ vessel: 'show' });   // kalp damar sisteminde; göğüs iskeleti bağlam olarak her durumda saydam (isoGhost)
     applyTab();
@@ -285,7 +304,7 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     frame(h.tab === 'valves');
   }
   function cleanup() {
-    active = false; h.playing = false; test.clear(); cond.leave();   // ileti sistemi: yardımcılar kaldırılır, süren indirme iptal
+    active = false; h.playing = false; test.clear(); cond.leave(); micro.leave(); chan.leave();   // ileti sistemi: yardımcılar kaldırılır, süren indirme iptal
     model.overrides.clear(); if (state.isoGhost === set?.thorax) state.isoGhost = null;   // başka görünümün bağlamına dokunma
     root.visible = false; labels.set([]);
   }
@@ -297,18 +316,22 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     let rs = [];
     if (h.tab === 'flow') rs = recs(FLOW[h.step].n);
     if (h.tab === 'quiz') rs = test.asked();
+    if (sub()) return sub().highlight();
     if (h.picked && h.tab !== 'quiz') rs = rs.concat(recs([h.picked]));
     return rs.filter(r => r.vis).map(r => r.mesh);
   }
   // 3B görünümde tıklanan yapı: modda kalınır; testin "bul" sorusunda cevap sayılır
   function onPick(id, x, y) {
     if (!active) return false;
+    if (sub()) { sub().pickAt(x, y); return true; }   // saydam kalbin önündeki ya da yanındaki şematik parça
     const r = model.items.get(id); if (!r) return true;
     if (h.tab === 'quiz') { if (test.pick(r, x, y)) refresh(); return true; }
     h.picked = r.n;
     refresh();
     return true;
   }
+  // model parçasına rastlamayan tıklama (main.js): şematik sahnenin parçası
+  function pickAt(x, y) { return active && sub() ? sub().pickAt(x, y) : false; }
   let playT = 0;
   let wasExploded = false;
   stage.onFrame(now => {
@@ -320,6 +343,7 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     if (h.playing && now - playT > 2600) { playT = now; h.step = (h.step + 1) % FLOW.length; applyTab(); refresh(); }
     if (h.tab === 'flow' && flowObj) { animateFlow(flowObj, now, 4.5); return true; }
     if (h.tab === 'conduction') return cond.tick(now);
+    if (sub()) return sub().tick(now);
     return false;
   });
 
@@ -352,17 +376,19 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
     } else if (h.tab === 'coronary') {
       body = `<div class="corlist">${CORONARY.map(c => `<div class="cor"><span class="sw" style="background:#${c.color.toString(16).padStart(6, '0')}"></span><div><b lang="la">${esc(c.la)}</b><br><small lang="de">${esc(c.de)}</small><p>${esc(c.area)}</p></div></div>`).join('')}</div>`;
     } else if (h.tab === 'conduction') body = cond.html();
+    else if (sub()) body = sub().html();
     else body = test.html();
     return `
       <div class="chips"><span class="chip heart">♥ Kalp çalışma modu</span></div>
       ${tabsHTML()}
       ${body}
-      ${h.tab !== 'quiz' ? pickedHTML() : ''}
+      ${h.tab !== 'quiz' && !SCHEMA.has(h.tab) ? pickedHTML() : ''}
       <div class="btns"><button data-ha="exit" title="Kalp modundan çık (Esc)">Kalp modundan çık</button></div>`;
   }
   function click(e) {
     if (test.click(e)) return;
     if (h.tab === 'conduction' && cond.click(e)) return;
+    if (sub()?.click(e)) return;
     const t = e.target.closest('[data-ht],[data-ha],[data-step]'); if (!t) return;
     if (t.dataset.ht) { const tab = t.dataset.ht; if (tab !== h.tab) { h.tab = tab; h.picked = null; h.playing = false; applyTab(); refresh(); frame(tab === 'valves'); } return; }
     if (t.dataset.step) { h.step = +t.dataset.step; h.playing = false; applyTab(); refresh(); return; }
@@ -373,5 +399,5 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
   }
 
   // spec: adres çubuğundaki bağlantı için açık bölüm (main.js, #m=heart:<bölüm>)
-  return { conduction: cond, enter, sync, highlight, onPick, panelHTML, click, isActive: () => active, hideTips: () => active && h.tab === 'quiz', spec: () => h.tab };
+  return { conduction: cond, micro, channels: chan, enter, sync, highlight, onPick, pickAt, panelHTML, click, isActive: () => active, hideTips: () => active && h.tab === 'quiz', spec: () => (sub()?.spec() ? h.tab + ':' + sub().spec() : h.tab) };
 }

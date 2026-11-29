@@ -29,7 +29,7 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node run.mjs first|reload|state|eval [adres] [...]`: tek tek adımlar (ilk açılış, yeniden yükleme, durum, sayfada JS).
 - `node locsweep.mjs [adres]` (`SEX=f`: kadın model): patoloji vakalarının hepsinde 3B lezyon bulma görevini
   (`../patho-loc-sweep.js`) çalıştırır; doğru noktaya tıklamanın doğru sayılmasını ve vakanın açılmasını denetler.
-- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 14 modu açar; yatay taşma ve konsol hatası arar,
+- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 18 modu açar; yatay taşma ve konsol hatası arar,
   her mod için `mobile-<n>.png` yazar.
 - `node quizflow.mjs [adres]`: modların ve turların testlerinde çoktan seçmeli soruları cevaplar (her birinde 6 soru);
   ilerlemenin kaydedildiğini ve konsol hatası olmadığını denetler.
@@ -42,6 +42,15 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node brainlp.mjs [adres]`: düşük bellekli telefon taklidiyle (sistemler gerektiğinde yüklenir) beyin modunun lomber
   ponksiyon adımı; kas ve eklem sistemi istenmeli, iğne noktaları yüklemeden sonra yeniden hesaplanmalı.
 - `node loadfail.mjs [adres]`: kas modeli engellenir, hareket sistemi moduna girilir; "… yüklenemedi" bildirimi beklenir.
+- `node heartmicro.mjs [adres] [genişlik yükseklik]`: kalp modunun Mikro ve Kanallar sekmeleri. Her basamakta bütün
+  öğelerin etiketi var mı, etiket öğeyi seçiyor mu, her öğenin 3B parçası gerçek fareyle tıklanabiliyor mu (tuval
+  ızgarayla taranır; parçanın iç noktasına ve etiketle örtülmeyen bir yere tıklanır); Kanallar'da iki hücre, sekiz
+  eşleşme adımı ve bütün etkiler. `problems` boş olmalı. Kaynak dosya düzenlenirken çalıştırma: geliştirme sunucusu
+  sayfayı yeniler ve test yarıda düşer.
+- `node heartoverflow.mjs [adres]`: aynı iki sekmede 375 px genişlikte panel taşması; her öğe, kanal, adım ve etki
+  kartı açıkken ölçer (`bad` boş olmalı).
+- `node shot.mjs <adres#karma> <çıktı.png> [bekleme sn] [genişlik] [yükseklik] [sayfada JS]`: bir derin bağlantının
+  ekran görüntüsü, panel metni ve konsol hataları (sahneleri gözle denetlemek için).
 
 Bu betikler sayfayı önce `about:blank` ile boşaltır: aynı adreste yalnız karma değişirse sayfa yenilenmez ve önceki
 sınamanın durumu (engellenen dosya, taklit edilen bellek) sürer.

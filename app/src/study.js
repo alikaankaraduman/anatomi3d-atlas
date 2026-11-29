@@ -70,7 +70,7 @@ export const isExploded = rs => rs.some(r => { const e = r.mesh.matrixWorld.elem
 
 // Ekrandaki etiketler (#labels): 3B bir noktaya bağlı küçük HTML etiketleri, her karede yeniden yerleştirilir.
 // items: [{ text, p (etiketin yeri), cls ('on': etkin), at (isteğe bağlı: gösterilen gerçek nokta; etiketten oraya ince
-// çizgi ve nokta), align: 'end' (etiketin sağ kenarı p'de: sola doğru sütun) }]
+// çizgi ve nokta), align: 'end' (etiketin sağ kenarı p'de: sola doğru sütun) | 'start' (sol kenarı p'de: sağa doğru sütun) }]
 // Yerleşim: etiketler panellerin örtmediği alanda kalır; birbirinin üstüne binen etiket dikeyde kaydırılır (önce etkin
 // olanlar yerleşir), kaydırılan etiketten kendi noktasına çizgi çekilir. hide(true): parçalarına ayırma gibi durumlarda
 // gizli kalır, yeni etiket listesi de gizli başlar.
@@ -98,7 +98,7 @@ export function createLabels(stage, el = document.querySelector('#labels')) {
       svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('class', 'lbl-lines'); el.appendChild(svg);
       list = items.map(({ text, p, cls = '', at = null, align = '', nudge = false }) => {
         const d = document.createElement('div'); d.className = 'lbl ' + cls; d.innerHTML = text; el.appendChild(d);
-        return { el: d, p, at, nudge, end: align === 'end', on: /\bon\b/.test(cls), line: null, dot: null, w: 0, h: 0 };
+        return { el: d, p, at, nudge, end: align === 'end', start: align === 'start', on: /\bon\b/.test(cls), line: null, dot: null, w: 0, h: 0 };
       });
       el.hidden = off || !list.length;
     },
@@ -120,7 +120,7 @@ export function createLabels(stage, el = document.querySelector('#labels')) {
         // bir çizgiyle bağlanır (çizgi yapıya değmeden biter, uç noktası çizilmez); yapı görünür ve tıklanır kalır
         if (l.nudge) { x += (s[0] < (L + R) / 2 ? -1 : 1) * (l.w / 2 + 9); y -= 9; }
         if (l.w) {
-          const x0 = () => x - (l.end ? l.w : l.w / 2);
+          const x0 = () => x - (l.end ? l.w : l.start ? 0 : l.w / 2);
           if (x0() < L) x += L - x0(); else if (x0() + l.w > R) x -= x0() + l.w - R;
           y = Math.min(Math.max(y, T + l.h / 2), B - l.h / 2);
           const box = yy => [x0(), yy - l.h / 2, x0() + l.w, yy + l.h / 2];
@@ -128,7 +128,7 @@ export function createLabels(stage, el = document.querySelector('#labels')) {
           for (let k = 1; overlaps(box(yy)) && k <= 30; k++) yy = Math.min(Math.max(y + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (l.h + 2), T + l.h / 2), B - l.h / 2);
           y = yy; placed.push(box(y));
         }
-        l.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${l.end ? '-100%' : '-50%'}, -50%)`;
+        l.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${l.end ? '-100%' : l.start ? '0' : '-50%'}, -50%)`;
         // çizgi: gerçek noktaya (at) ya da etiket kendi noktasından kaydırıldıysa oraya
         let t = l.at ? screen(l.at, rect, cam) : Math.hypot(x - s[0], y - s[1]) > 3 ? s : null;
         if (t && l.nudge) { const dx = x - t[0], dy = y - t[1], d = Math.hypot(dx, dy); t = d > 6 ? [t[0] + dx * 5 / d, t[1] + dy * 5 / d] : null; }

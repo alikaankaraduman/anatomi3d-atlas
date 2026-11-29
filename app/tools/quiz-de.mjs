@@ -63,7 +63,9 @@ export function collect(dataDir = DATA) {
   };
   for (const file of readdirSync(dataDir).filter(f => f.endsWith('.json') && !SKIP.has(f)).sort()) {
     const d = JSON.parse(readFileSync(join(dataDir, file), 'utf8'));
-    for (const f of Array.isArray(d.quiz) ? d.quiz : []) addFact(f, file, f.cat || '');
+    // Almancası kendi `de` alanında gelen sorular (kalp modunun Mikro ve Kanallar soruları; testlang factText onu doğrudan
+    // okur) quiz-de.json'da aranmaz
+    for (const f of Array.isArray(d.quiz) ? d.quiz : []) if (!(f?.de && typeof f.de === 'object' && typeof f.de.q === 'string')) addFact(f, file, f.cat || '');
     for (const t of Array.isArray(d.tabs) ? d.tabs : []) for (const f of t.quiz || []) addFact(f, file, t.key);
     for (const r of Array.isArray(d.regions) ? d.regions : []) for (const l of r.levels || []) {
       for (const f of l.facts || []) addFact(f, file, r.key);

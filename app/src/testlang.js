@@ -71,6 +71,7 @@ const STR = {
     // kategoriler ve bölgeler
     'cat.csf': 'Liquor', 'cat.cn': 'Hirnnerven', 'cat.art': 'Arterien',
     'cat.nerve': 'Nerven', 'cat.passage': 'Durchtrittsstellen', 'cat.joint': 'Gelenke', 'cat.muscle': 'Muskeln',
+    'cat.cond': 'Erregungsleitung', 'cat.micro': 'Histologie', 'cat.chan': 'Ionenkanäle',
     'reg.arm': 'Arm', 'reg.leg': 'Bein', 'reg.other': 'Rumpf, Kopf',
     // kesit testi
     'sx.find': 'Struktur finden', 'sx.name': 'Was ist das?', 'sx.level': 'Welche Höhe?', 'sx.facts': 'Wissen',
@@ -129,7 +130,7 @@ const STR = {
     'ex.noWrong': 'Keine falschen oder offenen Fragen, Glückwunsch!', 'ex.noFlag': 'Du hast keine Frage markiert.',
     'ex.retry': 'Fehler wiederholen', 'ex.retry.title': 'Neue Klausur aus den falschen und offenen Fragen', 'ex.new': 'Neue Klausur',
     'ex.back': 'Zurück zum Ergebnis',
-    'subj.brain': 'Gehirn und Nervensystem', 'subj.loco': 'Bewegungsapparat', 'subj.muscles': 'Muskeln', 'subj.heart': 'Herz',
+    'subj.brain': 'Gehirn und Nervensystem', 'subj.loco': 'Bewegungsapparat', 'subj.muscles': 'Muskeln', 'subj.heart': 'Herz', 'subj.heartmicro': 'Herz: Histologie', 'subj.heartchan': 'Herz: Ionenkanäle und Physiologie',
     'subj.situs': 'Bauchsitus', 'subj.thorax': 'Thorax und Atmung', 'subj.uro': 'Urogenitalsystem und Becken', 'subj.head': 'Kopf und Hals',
     'subj.vessels': 'Gefäße der Extremitäten', 'subj.lymph': 'Lymphsystem', 'subj.sect': 'Schnittanatomie', 'subj.patho': 'Topographische Pathologie',
     // veride title_de'si olmayan tur sekmeleri (sınavın alt konusu, sahne düğmesinin title'ı)
@@ -168,6 +169,7 @@ const STR = {
     'sys.bone': 'İskelet sistemi', 'sys.muscle': 'Kas sistemi', 'sys.nerve': 'Sinir sistemi', 'sys.vessel': 'Dolaşım sistemi', 'sys.organ': 'İç organlar', 'sys.joint': 'Eklemler ve bağlar',
     'cat.csf': 'BOS', 'cat.cn': 'Sinirler', 'cat.art': 'Arterler',
     'cat.nerve': 'Sinir', 'cat.passage': 'Geçit', 'cat.joint': 'Eklem', 'cat.muscle': 'Kas',
+    'cat.cond': 'İleti', 'cat.micro': 'Histoloji', 'cat.chan': 'Kanallar',
     'reg.arm': 'Kol', 'reg.leg': 'Bacak', 'reg.other': 'Gövde, baş',
     'sx.find': 'Yapıyı bul', 'sx.name': 'Bu ne?', 'sx.level': 'Hangi seviye?', 'sx.facts': 'Bilgi',
     'sx.noQ': 'Bu seçimde soru yok.',
@@ -224,7 +226,7 @@ const STR = {
     'ex.noWrong': 'Yanlış ya da boş soru yok, tebrikler!', 'ex.noFlag': 'İşaretlediğin soru yok.',
     'ex.retry': 'Yanlışları tekrar çöz', 'ex.retry.title': 'Yanlış ve boş sorulardan yeni bir sınav', 'ex.new': 'Yeni sınav',
     'ex.back': 'Sonuca dön',
-    'subj.brain': 'Beyin ve sinir sistemi', 'subj.loco': 'Hareket sistemi', 'subj.muscles': 'Kaslar', 'subj.heart': 'Kalp',
+    'subj.brain': 'Beyin ve sinir sistemi', 'subj.loco': 'Hareket sistemi', 'subj.muscles': 'Kaslar', 'subj.heart': 'Kalp', 'subj.heartmicro': 'Kalp histolojisi', 'subj.heartchan': 'Kalp fizyolojisi: iyon kanalları',
     'subj.situs': 'Karın - Situs', 'subj.thorax': 'Göğüs ve solunum', 'subj.uro': 'Ürogenital ve pelvis', 'subj.head': 'Baş-boyun',
     'subj.vessels': 'Ekstremite damarları', 'subj.lymph': 'Lenf sistemi', 'subj.sect': 'Kesit anatomisi', 'subj.patho': 'Topografik patoloji',
     'tab.liver': 'Karaciğer, safra yolları, pankreas',

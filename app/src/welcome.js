@@ -274,9 +274,14 @@ export function daysSince(since, now = new Date()) {
 export function sinceParts(since, now = new Date()) {
   if (!isSince(since) || since.length !== 16) return null;
   const [y, mo, d] = since.slice(0, 10).split('-').map(Number), h = +since.slice(11, 13), mi = +since.slice(14, 16);
-  const ms = now - new Date(y, mo - 1, d, h, mi);
-  if (!(ms >= 0)) return null;
-  return { days: Math.floor(ms / 86400000), hours: Math.floor((ms % 86400000) / 3600000) };
+  if (!(now - new Date(y, mo - 1, d, h, mi) >= 0)) return null;
+  // Takvime göre sayılır (duvar saati): gün, başlangıç saatinde döner. Milisaniye farkı yaz / kış saati geçişinden sonra
+  // bir saat kayar (Almanya'da kışın gün 21:00 yerine 20:00'de dönerdi).
+  let days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, mo - 1, d)) / 86400000);
+  if (new Date(y, mo - 1, d + days, h, mi) > now) days--;
+  const wall = t => Date.UTC(t.getFullYear(), t.getMonth(), t.getDate(), t.getHours(), t.getMinutes());   // duvar saati, dilimden bağımsız
+  const hours = Math.floor((wall(now) - Date.UTC(y, mo - 1, d + days, h, mi)) / 3600000);
+  return { days, hours: Math.max(0, Math.min(23, hours)) };
 }
 // Saatsiz: "Birlikte 412. gün" (since günü 1. gündür). Saatli: "Birlikte 44 gün 15 saat" (başlangıç anından beri)
 export function counterText(since, now = new Date()) {

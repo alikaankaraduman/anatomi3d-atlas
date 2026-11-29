@@ -133,7 +133,7 @@ export function createConduction({ stage, model, state, recs, groupRecs, sets, r
     failed = false; ctrl = new AbortController();
     loading = fetch('data/conduction.json', { signal: ctrl.signal })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(d => { D = d; steps = d.steps || []; segs = d.ecg?.segments || []; ecgY = ecgShape(segs); facts.push(...(d.quiz || [])); return d; })
+      .then(d => { D = d; steps = d.steps || []; segs = d.ecg?.segments || []; ecgY = ecgShape(segs); facts.push(...(d.quiz || []).map(q => (q.cat ? q : { ...q, cat: 'cond' }))); return d; })
       .catch(e => {
         loading = null;
         if (e?.name !== 'AbortError') { failed = true; console.warn('ileti sistemi verisi yüklenemedi:', e); ui?.notify?.('İleti sistemi verisi yüklenemedi'); }

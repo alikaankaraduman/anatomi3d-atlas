@@ -152,9 +152,25 @@ Sol paneldeki **Araçlar** bölümü:
   kulakçıklar sinüs düğümünden dışa, karıncıklar apeksten tabana doğru parlar, repolarizasyonda söner. Paneldeki küçük
   EKG (D II) aynı zaman ekseninden çizilir; imleç animasyonla yürür, o anki bölüm (P, PQ, QRS, ST, T) adıyla ve normal
   değeriyle gösterilir; eğriye tıklamak ya da sürüklemek animasyonu o ana getirir, listedeki bir adıma tıklamak o adıma
-  atlar ve durdurur. "Sinirler" kutusu sempatik zinciri, N. vagus'u ve vagus çekirdeklerini renkli ekler (kutu kapanınca ya da moddan çıkınca sinir katmanı eski hâline döner). Sekme her açılışta oynatmaya başlar. **Test**:
-  parlayan yapının adı (dört şık), adı verilen yapıyı 3B görünümde bulma ve ileti sisteminin bilgi soruları ("Bilgi");
-  puan tutulur. Deneme sınavında bu sorular "Kalp" konusudur.
+  atlar ve durdurur. "Sinirler" kutusu sempatik zinciri, N. vagus'u ve vagus çekirdeklerini renkli ekler (kutu kapanınca ya da moddan çıkınca sinir katmanı eski hâline döner). Sekme her açılışta oynatmaya başlar. **Mikro**: kalbin mikroskobik
+  anatomisi (Histologie), duvardan sarkomere inen altı basamak: duvar katmanları (Endokard'dan Pericardium fibrosum'a),
+  kalp kası dokusu, Glanzstreifen yakın planı (Fascia adhaerens, Desmosom, Nexus), hücrenin içi (sarkomer, T-tübül, Diade,
+  mitokondri), ileti dokusu (sinüs düğümü hücresi, Purkinje lifi) ve kapak ile kalp iskeleti. Her basamak koddan çizilen
+  şematik bir 3B sahnedir (ölçek gerçek değildir); parçaya, etikete ya da listedeki ada tıklayınca açıklaması, Almanca
+  sınav maddeleri ve ipucu açılır. İlk basamakta saydam kalp yanında durur, sol karıncık duvarından sahneye bir büyüteç
+  çizgisi gider. Kas türleri karşılaştırma tablosu ve enfarktüsün histolojik zaman çizelgesi de buradadır.
+  **Kanallar**: kalp kası hücresinin iyon kanalları ve fizyolojisi. Şematik bir zar parçasında kanallar (I_Na, I_to,
+  I_Ca,L, I_Kr, I_Ks, I_K1; sinüs düğümünde I_f, I_Ca,T, I_K,ACh), pompalar ve değiştiriciler, T-tübül, SR ve sarkomer
+  çizilir. **Potenzial**: aksiyon potansiyeli (çalışma miyokardı ya da sinüs düğümü) yavaşlatılmış oynatılır; eğrinin
+  altında hangi akımın ne zaman aktığı görünür, sahnede o an açık olan kanallar parlar ve içlerinden iyonlar geçer.
+  **Kopplung**: uyarılma-kasılma eşleşmesi sekiz adımda (L-tipi kanal, RyR2, troponin, kasılma, SERCA, NCX); eğride
+  potansiyel, hücre içi Ca²⁺ ve kuvvet birlikte. **Einflüsse**: sempatik ve parasempatik etki, antiaritmik sınıfları
+  (Ia-IV), Digitalis, Ivabradin, Adenosin, hiper- ve hipokalemi, hiperkalsemi, LQT1-3, Brugada, CPVT ve QT uzatan ilaçlar:
+  seçilen etkinin eğrisi normal eğriyle (kesik çizgi) karşılaştırılır, hedef kanal sahnede işaretlenir (✕ engellenir, ▲
+  artar). Eğriler ders kitabı biçimidir, ölçüm değildir. **Test**:
+  parlayan yapının adı (dört şık), adı verilen yapıyı 3B görünümde bulma ve bilgi soruları ("Bilgi": ileti sistemi, histoloji,
+  iyon kanalları; konuya göre süzülür); puan tutulur. Deneme sınavında bunlar "Kalp", "Kalp histolojisi" ve "Kalp
+  fizyolojisi: iyon kanalları" konularıdır.
 - **Beyin çalışma modu** (Araçlar › Beyin çalışma modu; Aanki'deki nöro derslerinin ve göz, kulak, kafatası derslerinin
   kartında da düğmesi var, ders uygun bölüm ve görünümle açılır): BOS, kranial sinirler ve beyin arterleri için görsel tekrar.
   **Kraniyal sinirleri hızlı görmek** için: Araçlar › Çalışma modları › **Kraniyal sinirler**, aramada "kraniyal sinirler" /
@@ -327,8 +343,9 @@ yere gönderilmez. 5 yanlış denemeden sonra 30 sn beklenir. Unutulan şifre ku
 Uygulamayla hiçbir kullanıcı gelmez. **İlerlemeyi sıfırla** yalnız açık kullanıcının (ya da Misafir'in) ilerlemesini siler.
 
 **Deneme sınavı** (Araçlar'da "Deneme sınavı" düğmesi ya da `#m=exam` bağlantısı): bütün çalışma modlarının bilgi
-sorularından (beyin, hareket sistemi, kaslar, kalp, Situs, göğüs, ürogenital, baş-boyun, ekstremite damarları, lenf sistemi, kesit
-anatomisi ve topografik patoloji; 12 konu; patoloji konusunda her soru vakanın klinik tablosu ve sorusudur, 75 soru)
+sorularından (beyin, hareket sistemi, kaslar, kalp, kalp histolojisi, kalp fizyolojisi: iyon kanalları, Situs, göğüs, ürogenital,
+baş-boyun, ekstremite damarları, lenf sistemi, kesit anatomisi ve topografik patoloji; 14 konu; patoloji konusunda her soru vakanın
+klinik tablosu ve sorusudur)
 karışık, süreli bir test. Başlarken konuları seç (hepsi seçili gelir; "Tümü / Hiçbiri"), soru sayısını (10, 20, 40, 60),
 soru başına süreyi (süresiz, 45, 60, 90 sn; tek toplam geri sayım), soru kaynağını (tüm sorular ya da yalnız yanlışların ve
 hiç sorulmamış sorular, önce yanlışlar) ve modu seç: **Sınav** modunda sonuçlar sonda gösterilir ve cevap bitene kadar
