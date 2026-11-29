@@ -1,6 +1,6 @@
 # Bir preparat fotoğrafının bir bölgesini büyütür (işaret yerlerini yakından görmek için); ızgara çizgileri resmin bütünündeki
-# oranlarla (0..1) etiketlenir. Kullanım: powershell -File histo-zoom.ps1 <ad> <x0> <y0> <x1> <y1> [işaretler: "x,y;x,y"]
-param([string]$name, [double]$x0, [double]$y0, [double]$x1, [double]$y1, [string]$marks = '')
+# oranlarla (0..1) etiketlenir. Kullanım: powershell -File histo-zoom.ps1 <ad> <x0> <y0> <x1> <y1> [işaretler: "x,y;x,y"] [-Grid <klasör>] [-As <ad>]
+param([string]$name, [double]$x0, [double]$y0, [double]$x1, [double]$y1, [string]$marks = '', [string]$Grid = 'data\work\heart-micro\grid', [string]$As = '')
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $img = [System.Drawing.Image]::FromFile((Join-Path $root "app\public\models\histo\$name.jpg"))
@@ -22,6 +22,7 @@ if ($marks) {
   foreach ($m in $marks.Split(';')) { $p = $m.Split(','); $mx = [int](([double]$p[0] - $x0) / ($x1 - $x0) * $w); $my = [int](([double]$p[1] - $y0) / ($y1 - $y0) * $h); $g.DrawEllipse($red, $mx - 14, $my - 14, 28, 28); $g.DrawString([string]$n, $font, [System.Drawing.Brushes]::Yellow, $mx + 15, $my - 22); $n++ }
 }
 $g.Dispose()
-$out = Join-Path $root "data\work\heart-micro\grid\zoom-$name.jpg"
+if (-not $As) { $As = "zoom-$name" }
+$out = Join-Path (Join-Path $root $Grid) "$As.jpg"
 $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Jpeg); $bmp.Dispose(); $img.Dispose()
 "$out  ${w}x${h}"

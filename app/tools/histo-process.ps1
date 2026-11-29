@@ -2,12 +2,15 @@
 # uzun kenarı en çok 1600 px olacak biçimde küçültür, JPEG (kalite 82) olarak app\public\models\histo altına yazar.
 # Ayrıca işaret yerlerini okumak için her resmin %10 aralıklı koordinat ızgaralı bir kopyasını
 # data\work\heart-micro\grid altına yazar. Yalnız Windows (System.Drawing); kurulum gerektirmez.
-# Çalıştırma (depo kökünde): powershell -ExecutionPolicy Bypass -File app\tools\histo-process.ps1
+# Çalıştırma (depo kökünde): powershell -ExecutionPolicy Bypass -File app\tools\histo-process.ps1 [-Only <ön ekler>] [-Grid <klasör>]
+#   -Only 'pro-,br-'              yalnız adı bu ön eklerle başlayan işler (öteki fotoğraflar yeniden yazılmaz)
+#   -Grid data\work\micro\grid    ızgaralı kopyaların klasörü (varsayılan: data\work\heart-micro\grid)
+param([string]$Only = '', [string]$Grid = 'data\work\heart-micro\grid')
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $src = Join-Path $root 'data\histo'
 $dst = Join-Path $root 'app\public\models\histo'
-$grid = Join-Path $root 'data\work\heart-micro\grid'
+$grid = Join-Path $root $Grid
 New-Item -ItemType Directory -Force $dst, $grid | Out-Null
 # ad = @(kaynak, kırpma x, y, genişlik, yükseklik) ; kırpma 0,0,0,0: bütün resim
 $jobs = [ordered]@{
@@ -24,6 +27,23 @@ $jobs = [ordered]@{
   'mi-neutrophils'= @('mi-neutrophils.jpg', 0, 0, 0, 0)
   'mi-granulation'= @('mi-granulation.jpg', 0, 0, 0, 0)
   'mi-scar'       = @('mi-scar.jpg', 0, 0, 0, 0)
+  # prostat (mikro modu)
+  'pro-normal'    = @('pro-normal.jpg', 0, 0, 0, 0)
+  'pro-epithel'   = @('pro-epithel.jpg', 0, 0, 0, 0)
+  'pro-amylacea'  = @('pro-amylacea.jpg', 0, 0, 0, 0)
+  'pro-bph'       = @('pro-bph.jpg', 0, 0, 0, 0)
+  'pro-ca'        = @('pro-ca.jpg', 0, 0, 0, 0)
+  'pro-ihc'       = @('pro-ihc.jpg', 0, 0, 0, 0)
+  # beyin (Mikro sekmesi)
+  'br-cortex'     = @('br-cortex.jpg', 0, 0, 0, 0)
+  'br-pyramidal'  = @('br-pyramidal.jpg', 0, 0, 0, 0)
+  'br-astro'      = @('br-astro.jpg', 0, 0, 0, 0)
+  'br-myelin'     = @('br-myelin.jpg', 0, 0, 0, 0)
+  'br-microglia'  = @('br-microglia-2.jpg', 0, 0, 0, 0)
+  'br-cerebellum' = @('br-cerebellum.jpg', 0, 0, 0, 0)
+  'br-purkinje'   = @('br-purkinje.jpg', 0, 0, 0, 0)
+  'br-synapse'    = @('br-synapse.png', 0, 0, 0, 0)
+  'br-choroid'    = @('br-choroid.jpg', 0, 0, 0, 0)
 }
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 function Save-Jpeg($bmp, $path, $q) {
@@ -31,7 +51,9 @@ function Save-Jpeg($bmp, $path, $q) {
   $p.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]$q)
   $bmp.Save($path, $enc, $p)
 }
+$prefixes = @($Only.Split(',') | Where-Object { $_ })
 foreach ($k in $jobs.Keys) {
+  if ($prefixes.Count -and -not ($prefixes | Where-Object { $k.StartsWith($_) })) { continue }
   $j = $jobs[$k]
   $img = [System.Drawing.Image]::FromFile((Join-Path $src $j[0]))
   $cx = $j[1]; $cy = $j[2]; $cw = $j[3]; $ch = $j[4]

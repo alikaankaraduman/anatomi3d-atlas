@@ -1,5 +1,5 @@
 // Onaylanan preparat fotoğraflarını Wikimedia Commons'tan data/histo/ altına indirir (sahibin onayı:
-// 2026-11-29, "indir ama d ye indir"). Büyük dosyalarda Commons'ın 1920 px küçültülmüş sürümü alınır. Her dosyanın
+// 2026-11-29, kalp: "indir ama d ye indir"; prostat ve beyin: "Evet, indir"). Büyük dosyalarda Commons'ın 1920 px küçültülmüş sürümü alınır. Her dosyanın
 // yazarı, lisansı ve kaynak sayfası meta.json'a yazılır. İstekler aralıklıdır (Wikimedia hız sınırı).
 // Çalıştırma (app/ içinde): node tools/histo-download.mjs   (var olan dosyalar yeniden indirilmez)
 import fs from 'node:fs';
@@ -23,6 +23,24 @@ const FILES = [
   ['mi-neutrophils', 'Histopathology of neutrophil infiltration in myocardial infarction.jpg'],
   ['mi-granulation', 'Histopathology of granulation tissue with formation of microvessels in myocardial infarction.jpg'],
   ['mi-scar', 'Histopathology of dense fibrous scar replacing myocyte loss in myocardial infarction.jpg'],
+  // prostat (adaylar ve gerekçeler: data/work/micro/photo-candidates.md)
+  ['pro-normal', 'Histology of normal prostate.jpg'],
+  ['pro-epithel', 'Prostate gland microanatomy, original.jpg'],
+  ['pro-amylacea', 'Histology of a multilayered corpus amylaceous of the prostate, intermediate mag.jpg'],
+  ['pro-bph', 'Nodular hyperplasia of the prostate.jpg'],
+  ['pro-ca', 'Prostate cancer (1).jpg'],
+  ['pro-ihc', 'PIN-4 staining of benign prostate gland and adenocarcinoma.jpg'],
+  // beyin
+  ['br-cortex', 'Visual (striate) cortex.jpg'],
+  ['br-pyramidal', 'Pyramidal hippocampal neuron 40x.jpg'],
+  ['br-astro', 'NP astrocyte GFAP.jpg'],
+  ['br-myelin', 'LFB CNS cortex grey-white matter junction.jpg'],
+  ['br-microglia-2', 'Microglial cells.tif'],   // ilk aday (NIH, kültür görüntüsü) indirilip bakıldı, kullanılmadı
+  ['br-cerebellum', 'Cerebellum Cross Section (42040992062).jpg'],
+  ['br-purkinje', 'Cerebellum Cross Section Purkinje Cells (42040995732).jpg'],
+  ['br-synapse', 'Sinapsis Pre-Post.png'],
+  ['br-choroid', 'Choroid plexus (human).jpg'],
+  ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });
 const metaFile = path.join(OUT, 'meta.json');
@@ -37,8 +55,7 @@ async function get(url, tries = 5) {
   return null;
 }
 for (const [key, title] of FILES) {
-  const dest = path.join(OUT, key + '.jpg');
-  if (fs.existsSync(dest) && meta[key]) { console.log(key, ': zaten var'); continue; }
+  if (meta[key] && fs.existsSync(path.join(OUT, meta[key].file || key + '.jpg'))) { console.log(key, ': zaten var'); continue; }
   const api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|size|mime|sha1|extmetadata&iiurlwidth=1920&titles=' + encodeURIComponent('File:' + title);
   const r = await get(api); if (!r) { console.log(key, ': meta veri alınamadı'); continue; }
   const page = Object.values((await r.json()).query.pages)[0], i = page.imageinfo?.[0];
@@ -49,8 +66,10 @@ for (const [key, title] of FILES) {
   await sleep(4000);
   const f = await get(url); if (!f) { console.log(key, ': indirilemedi', url); continue; }
   const buf = Buffer.from(await f.arrayBuffer());
-  fs.writeFileSync(dest, buf);
-  meta[key] = { title: 'File:' + title, page: i.descriptionurl, original: { w: i.width, h: i.height, bytes: i.size, sha1: i.sha1 }, downloaded: { url, bytes: buf.length, thumb: url !== i.url },
+  // uzantı içeriğe göre (PNG imzası 89 50 4E 47); histo-process.ps1 ikisini de okur
+  const file = key + (buf[0] === 0x89 && buf[1] === 0x50 ? '.png' : '.jpg');
+  fs.writeFileSync(path.join(OUT, file), buf);
+  meta[key] = { file, title: 'File:' + title, page: i.descriptionurl, original: { w: i.width, h: i.height, bytes: i.size, sha1: i.sha1 }, downloaded: { url, bytes: buf.length, thumb: url !== i.url },
     author: strip(m.Artist?.value), credit: strip(m.Credit?.value), license: strip(m.LicenseShortName?.value), license_url: strip(m.LicenseUrl?.value), description: strip(m.ImageDescription?.value).slice(0, 600), date: new Date().toISOString().slice(0, 10) };
   fs.writeFileSync(metaFile, JSON.stringify(meta, null, 1));
   console.log(key, ':', (buf.length / 1024).toFixed(0), 'KB', url !== i.url ? '(1920 px sürümü)' : '(özgün)', '|', meta[key].license, '|', meta[key].author.slice(0, 50));

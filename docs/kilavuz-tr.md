@@ -193,9 +193,23 @@ Sol paneldeki **Araçlar** bölümü:
   kodlamalar ("Onkel Otto orgelt …"). **Arterler**: alttan bakışta Willis halkası, arterler ayrı renklerde (modelde yanlış
   yerde duran A. communicans anterior ve ICA'ya değmeyen A. communicans posterior şematik tüple tamamlanır). Dış ve iç
   yüz görünümünde sol yarımküre ACA (yeşil), MCA (mavi) ve PCA (sarı) beslenme alanlarına göre boyalı, beyincik SCA,
-  AICA ve PICA alanlarıyla. **Test**: yapının adı, yapıyı 3B görünümde bulma ve 90 bilgi sorusu (BOS, sinirler, arterler;
-  konuya göre süzülebilir). Noktalar ve eğriler modelin kendi
+  AICA ve PICA alanlarıyla. **Mikro**: sinir dokusunun histolojisi altı basamakta (korteksin altı katmanı, sinir hücresi,
+  glia hücreleri ve kan-beyin bariyeri, kimyasal sinaps, beyincik korteksi, beyin zarları ve BOS aralıkları). Her basamakta
+  şematik bir 3B sahne, tıklanabilir öğeler ve sınav maddeleri vardır; **Şema | Präparat** düğmeleriyle gerçek mikroskop
+  fotoğrafları açılır (9 fotoğraf, Wikimedia Commons, açık lisanslı): görme korteksinin katmanları, miyelin boyaması, Golgi
+  boyalı piramidal nöron, Purkinje hücreleri, astrositler, mikroglia, sinapsın elektron mikroskobu görüntüsü, beyincik
+  korteksi ve pleksus koroideus. Numaralı işarete tıklayınca yapının adı ve açıklaması gelir; **Adları gizle** ile kendini
+  sınayabilirsin. Bazı fotoğrafların üzerindeki yazı ve numaralar kaynağın kendi etiketleridir.
+  **Test**: yapının adı, yapıyı 3B görünümde bulma ve bilgi soruları (90 soru: BOS, sinirler, arterler; ayrıca Mikro
+  sekmesinin histoloji soruları; konuya göre süzülebilir). Noktalar ve eğriler modelin kendi
   geometrisinden hesaplanır (her sekmenin ilk açılışında 0,2–0,8 saniye).
+- **Prostat (mikro)** (Araçlar › Çalışma modları › Prostat (mikro); prostatın bilgi kartındaki **Mikro (histoloji)**
+  düğmesi; bağlantı `#m=micro:prostate`): prostatın mikroskobik anatomisi dört basamakta: McNeal bölgeleri, bezler ve
+  Stroma, bez epiteli, BPH ile karsinomun karşılaştırması. Düzen kalbin ve beynin Mikro sekmesiyle aynıdır; iki sekme
+  vardır: **Mikro** ve **Test**. Üç basamakta gerçek mikroskop fotoğrafları açılır (6 fotoğraf): normal bez ve Stroma,
+  Corpus amylaceum, epitelin yakın planı, bazal hücre immün boyaması (PIN-4), BPH ve Adenokarzinom. Prostat yalnız erkek
+  modelde vardır: kadın beden seçiliyken moda girilirse erkek modele geçilir. Sahneler şematiktir; metinleri ve
+  fotoğraflardaki işaretleri bir hekim denetlemedi.
 - **Kol hareketi modu** (Araçlar › Çalışma modları › Kol hareketi; bağlantı `#m=move:<hareket>`): sol kolun kemikleri
   eklem eksenlerinde hareket eder. Turuncu topu (dirsek) sürükle: omuz hareket eder, skapula ve klavikula eşlik eder. Mavi
   topu (el) sürükle: dirsek bükülür. Her hareketin sürgüsü ve ▶ düğmesi vardır; "Nötr duruş" Neutral-Null sıfırına, "Model
