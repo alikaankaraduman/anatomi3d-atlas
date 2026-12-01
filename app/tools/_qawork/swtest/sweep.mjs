@@ -23,10 +23,12 @@ out.start = await c.evalJs(snap);
 const PROBE = '<img src=x onerror=window.__xss=1>';
 const HASHES = ['#t=abp-01', '#m=heart:flow', '#m=heart:valves', '#m=heart:conduction', '#m=heart:micro', '#m=heart:micro:cell', '#m=heart:micro:tissue:myo-he', '#m=heart:micro:conduct:sa-node', '#m=heart:channels', '#m=heart:channels:ecc', '#m=heart:channels:mod', '#m=brain', '#m=brain:micro', '#m=brain:micro:synapse', '#m=micro:prostate', '#m=micro:prostate:gland', '#m=micro:prostate:quiz', '#m=loco', '#m=sect:head-sag', '#m=sect:thx-heart',
   '#m=micro:kidney', '#m=micro:kidney:corpuscle', '#m=micro:kidney:micro:nephron', '#m=micro:kidney:nephron', '#m=micro:kidney:nephron:conc', '#m=micro:kidney:nephron:mod:loop', '#m=micro:kidney:quiz',
+  '#m=micro:lung', '#m=micro:lung:alveolus', '#m=micro:lung:micro:barrier', '#m=micro:lung:resp', '#m=micro:lung:resp:gas:diffuse', '#m=micro:lung:resp:mod:asthma', '#m=micro:lung:quiz',
   '#m=situs:arteries', '#m=situs:quiz', '#m=thorax:lung', '#m=uro:male', '#m=uro:female', '#m=head:ear', '#m=vessels:armart', '#m=lymph:organs',
   '#m=patho:mca-links', '#m=patho:fremdkoerperaspiration-rechts', '#m=patho:brown-sequard', '#m=patho:erb-obere-plexuslaesion', '#m=move:', '#m=move:leg.hFlex', '#m=move:spine.cRot',
   '#m=constructor', '#m=' + PROBE, '#m=patho:' + PROBE, '#m=move:' + PROBE, '#t=' + PROBE, '#s=' + PROBE, '#m=situs:' + PROBE, '#m=sect:' + PROBE, '#m=heart:' + PROBE, '#m=heart:micro:' + PROBE, '#m=heart:micro:tissue:' + PROBE, '#m=heart:channels:' + PROBE, '#m=brain:micro:' + PROBE, '#m=brain:micro:cortex:' + PROBE, '#m=micro:' + PROBE, '#m=micro:prostate:' + PROBE, '#m=micro:prostate:zones:' + PROBE,
-  '#m=micro:kidney:' + PROBE, '#m=micro:kidney:overview:' + PROBE, '#m=micro:kidney:micro:' + PROBE, '#m=micro:kidney:nephron:' + PROBE, '#m=micro:kidney:nephron:seg:' + PROBE, '#m=micro:kidney:nephron:mod:' + PROBE, '#m=exam'];
+  '#m=micro:kidney:' + PROBE, '#m=micro:kidney:overview:' + PROBE, '#m=micro:kidney:micro:' + PROBE, '#m=micro:kidney:nephron:' + PROBE, '#m=micro:kidney:nephron:seg:' + PROBE, '#m=micro:kidney:nephron:mod:' + PROBE,
+  '#m=micro:lung:' + PROBE, '#m=micro:lung:overview:' + PROBE, '#m=micro:lung:micro:' + PROBE, '#m=micro:lung:resp:' + PROBE, '#m=micro:lung:resp:mech:' + PROBE, '#m=micro:lung:resp:mod:' + PROBE, '#m=exam'];
 for (const h of HASHES) {
   await c.evalJs('location.hash = ' + JSON.stringify(h) + '; 1');
   await c.sleep(2600);

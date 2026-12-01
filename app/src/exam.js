@@ -53,6 +53,9 @@ function baseBanks(tours) {
     // böbrek (Mikro modu): Mikro sekmesinin histoloji soruları ve "Nefron" sekmesinin fizyoloji soruları (aynı kurallar)
     { key: 'microkidney', title: 'Böbrek histolojisi', url: 'data/micro-kidney.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     { key: 'kidneyphys', title: 'Böbrek fizyolojisi', url: 'data/kidney-nephron.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    // akciğer (Mikro modu): Mikro sekmesinin histoloji soruları ve "Solunum" sekmesinin fizyoloji soruları (aynı kurallar)
+    { key: 'microlung', title: 'Akciğer histolojisi', url: 'data/micro-lung.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    { key: 'lungphys', title: 'Akciğer fizyolojisi', url: 'data/lung-breath.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     ...tours.filter(t => t.exam).map(t => ({
       key: t.key, title: t.exam, url: t.dataUrl,
       read: d => (d.tabs || []).flatMap(tab => (tab.quiz || []).map(f => [f, tab.title_tr || tab.key, tab.title_de || Tin('de', 'tab.' + tab.key) || tab.title_tr || tab.key])),

@@ -212,7 +212,7 @@ Sol paneldeki **Araçlar** bölümü:
   fotoğraflardaki işaretleri bir hekim denetlemedi.
 - **Böbrek (mikro)** (Araçlar › Çalışma modları › Böbrek (mikro); sol ya da sağ böbreğin bilgi kartındaki **Mikro
   (histoloji)** düğmesi; aramada "Böbrek histolojisi" ya da "Nefron fizyolojisi"; bağlantı `#m=micro:kidney`; panelin
-  üstündeki **Prostat | Böbrek** seçicisiyle organ değişir). Mod sol böbreği gösterir. Üç sekme:
+  üstündeki **Prostat | Böbrek | Akciğer** seçicisiyle organ değişir). Mod sol böbreği gösterir. Üç sekme:
   **Mikro**: altı basamak (korteks ve medulla, nefron ve toplayıcı kanal, böbrek cisimciği, kan-idrar bariyeri, tübül
   kesitlerinin karşılaştırması, jukstaglomerüler aygıt); her basamakta şematik 3B sahne, tıklanabilir öğeler, sınav maddeleri
   ve açılır karşılaştırma tabloları. Her basamakta **Şema | Präparat** düğmeleriyle gerçek mikroskop fotoğrafları açılır
@@ -226,6 +226,19 @@ Sol paneldeki **Araçlar** bölümü:
   çizgili normal eğriyle karşılaştırılır, kartta idrar ve kan bulguları yazar.
   **Test**: iki konu (Histologie, Nephron), Almanca / Türkçe. Sorular deneme sınavına da girer ("Böbrek histolojisi",
   "Böbrek fizyolojisi"). Sahneler ve eğriler şematiktir (ders kitabı biçimi, ölçüm değil); metinleri bir hekim denetlemedi.
+- **Akciğer (mikro)** (Araçlar › Çalışma modları › Akciğer (mikro); beş akciğer lobunun bilgi kartındaki **Mikro
+  (histoloji)** düğmesi; aramada "Akciğer histolojisi" ya da "Solunum fizyolojisi"; bağlantı `#m=micro:lung`; panelin
+  üstündeki organ seçicisiyle organ değişir). Mod sol akciğeri gösterir. Üç sekme:
+  **Mikro**: altı basamak (loblar, segmentler ve bronş ağacı; trakea ve bronş duvarı; bronşiol ve asinus; alveol;
+  kan-hava bariyeri; akciğer hastalıklarının karşılaştırması: amfizem, fibroz, ödem, pnömoni, IRDS, astım, kronik bronşit);
+  her basamakta şematik 3B sahne, tıklanabilir öğeler ve sınav maddeleri.
+  **Solunum**: akciğerin fizyolojisi. **Mechanik**: nefes döngüsü (diyafram, plevra ve alveol basıncı), akciğer hacimleri
+  ve spirogram. **Gasaustausch**: oksijenin ve karbondioksitin yolu adım adım, her adımda kısmi basınçlar; kapiller boyunca
+  PO₂ ve O₂ bağlanma eğrisi. **Einflüsse**: klinik tablolar (astım, KOAH, amfizem, fibroz, pnömotoraks, emboli, ödem, IRDS),
+  bağlanma eğrisinin kaymaları ve durumlar (yükseklik, hiper- ve hipoventilasyon, egzersiz, şant): seçtiğin etkinin hedefi
+  sahnede işaretlenir, eğri kesik çizgili normal eğriyle karşılaştırılır.
+  **Test**: iki konu (Histologie, Atmung), Almanca / Türkçe. Sorular deneme sınavına da girer ("Akciğer histolojisi",
+  "Akciğer fizyolojisi"). Sahneler ve eğriler şematiktir; metinleri bir hekim denetlemedi.
 - **Kol hareketi modu** (Araçlar › Çalışma modları › Kol hareketi; bağlantı `#m=move:<hareket>`): sol kolun kemikleri
   eklem eksenlerinde hareket eder. Turuncu topu (dirsek) sürükle: omuz hareket eder, skapula ve klavikula eşlik eder. Mavi
   topu (el) sürükle: dirsek bükülür. Her hareketin sürgüsü ve ▶ düğmesi vardır; "Nötr duruş" Neutral-Null sıfırına, "Model

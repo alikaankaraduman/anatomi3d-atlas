@@ -1270,3 +1270,55 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 .kn-legend .l-po { border-top-color: #5aa9ff; } .kn-legend .l-pb { border-top: 2px dashed #f2c14e; } .kn-legend .l-pe { height: 8px; border: 0; background: rgba(125, 255, 138, 0.35); }
 .kn-legend sub { font-size: 0.75em; }
 #kn-press .t-pe { fill: #7dff8a; }
+/* --- Akciğerin "Solunum" sekmesi (lung-breath.js): spirogram, basınçlar, Ruhedehnungskurve, zorlu ekspirasyon, akım-hacim,
+   kapiller PO₂, O₂ bağlanma eğrisi; köşeli ayraçlar tıklanır; renkler lung-breath.js CUR / COL ile aynı --- */
+.br-plot { display: block; width: 100%; height: auto; user-select: none; }
+.br-plot.br-scrub { cursor: ew-resize; touch-action: none; }
+.br-plot text { fill: #9aa2af; font-size: 10px; }
+.br-plot .br-k { fill: #d5dbe4; }
+.br-plot .br-ph { fill: #7f8896; font-size: 9px; }
+.br-plot .br-u { font-size: 8.5px; }
+.br-plot .br-grid { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; stroke-dasharray: 2 3; }
+.br-plot .br-zero { stroke: rgba(255, 255, 255, 0.32); stroke-width: 1; }
+.br-plot .br-lvl { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; stroke-dasharray: 1 3; }
+.br-plot .br-lvl.br-nl { stroke: #9aa3b2; stroke-dasharray: 3 3; }
+.br-plot .br-alv { stroke: rgba(255, 106, 77, 0.55); stroke-width: 1; stroke-dasharray: 4 3; }
+.br-plot polyline { fill: none; stroke-linejoin: round; stroke-width: 1.8; }
+.br-plot .br-v { stroke: #7cc6ff; }
+.br-plot .br-palv { stroke: #ffd479; }
+.br-plot .br-ppl { stroke: #ff8a65; }
+.br-plot .br-st { stroke: #ff8a65; stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.6; }
+.br-plot .br-lung { stroke: #ff8fa3; } .br-plot .t-lung { fill: #ff8fa3; }
+.br-plot .br-cw { stroke: #9fd0ee; } .br-plot .t-cw { fill: #9fd0ee; }
+.br-plot .br-rs { stroke: #e9ecf2; } .br-plot .t-rs { fill: #e9ecf2; }
+.br-plot .br-salt { stroke-dasharray: 5 3; stroke-width: 1.3; opacity: 0.8; }
+.br-plot .br-fe { stroke: #4fd1c5; }
+.br-plot .br-o2, .br-plot .br-sat { stroke: #ff6a4d; } .br-plot .t-o2 { fill: #ff9a80; }
+.br-plot .br-co2 { stroke: #4ab0ff; } .br-plot .t-co2 { fill: #7cc6ff; }
+.br-plot .br-cont { stroke: #ffd479; } .br-plot .t-cont { fill: #ffd479; }
+.br-plot polyline.br-norm { stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.6; }
+.br-plot .br-band { opacity: 0.16; }
+.br-plot .br-ins { fill: rgba(124, 198, 255, 0.07); }
+.br-plot .br-eq { fill: rgba(125, 255, 138, 0.12); }
+.br-plot .br-tri { fill: #ff6a4d; }
+.br-plot .br-br { cursor: pointer; }
+.br-plot .br-br line { stroke-width: 1.6; }
+.br-plot .br-br text { font-size: 9px; font-weight: 700; }
+.br-plot .br-br:hover line, .br-plot .br-br.on line { stroke-width: 3; }
+.br-plot .br-br.on text { text-decoration: underline; }
+.br-plot .br-br.tx line { stroke: #ff5a4d !important; } .br-plot .br-br.tu line { stroke: #7dff8a !important; }
+.br-plot .br-cur { stroke: #e9ecf2; stroke-width: 1.2; opacity: 0.8; }
+.br-plot .br-dot { fill: #fff; }
+.br-plot .br-pt { fill: #fff; stroke: #10151c; stroke-width: 1; }
+.br-plot .br-pt.br-np { fill: #9aa3b2; }
+.br-legend { flex-wrap: wrap; gap: 4px 6px; }
+.br-legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid #9aa3b2; margin-left: 4px; }
+.br-legend i.n, .br-legend i.dash { border-top-style: dashed; } .br-legend i.st { border-top: 1px dashed #ff8a65; }
+.br-legend .dim { color: var(--dim); }
+.ch-plotbox.br-hl { border-color: rgba(25, 200, 245, 0.65); box-shadow: 0 0 0 1px rgba(25, 200, 245, 0.25); }
+.ch-chip.br-chip.on { border-color: var(--accent); background: rgba(25, 200, 245, 0.16); }
+.ch-chip.br-chip .sw { width: 9px; height: 9px; }
+.ch-chip.br-chip small { color: var(--dim); }
+#labels .lbl.br-tg { border-color: rgba(255, 138, 101, 0.85); }
+#labels .lbl.br-num { font-variant-numeric: tabular-nums; color: #ffd9c9; opacity: 0.92; }
+#labels .lbl .br-lv { font-variant-numeric: tabular-nums; }

@@ -1,5 +1,5 @@
-// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek; böbreğin "Nefron" ek sekmesi ve iki konulu
-// testi dahil) telefon genişliğinde (375x812) panel taşması:
+// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek, akciğer; böbreğin "Nefron" ve akciğerin
+// "Solunum" ek sekmesi ve iki konulu testleri dahil) telefon genişliğinde (375x812) panel taşması:
 // heartoverflow.mjs'in genel hâli (microlib.mjs checkOverflow). Her basamakta her öğe kartı açıkken, açılır tablolar
 // açıkken, varsa her preparat ve her işareti seçiliyken, Test sekmesinde (soru ve cevaplanmış soru) panelin yatay taşması
 // ölçülür; sekme satırında kırpılan yazı da aranır. `bad` boş olmalı.
@@ -10,7 +10,8 @@ const ORIGIN = process.argv[2] || 'http://localhost:5173/';
 const TARGETS = [
   { name: 'beyin', hash: '#m=brain:micro', view: 'window.__anatomi.brain.micro', prim: 'brain', tab: 'data-bt' },
   { name: 'prostat', hash: '#m=micro:prostate', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt' },
-  { name: 'böbrek', hash: '#m=micro:kidney', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['neph', 'micro'], physio: '#m=micro:kidney:nephron' },
+  { name: 'böbrek', hash: '#m=micro:kidney', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['neph', 'micro'], physio: '#m=micro:kidney:nephron', views: ['', ':conc', ':mod'] },
+  { name: 'akciğer', hash: '#m=micro:lung', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['resp', 'micro'], physio: '#m=micro:lung:resp', views: ['', ':gas', ':mod'] },
 ];
 const c = await connect();
 const T = tools(c, 375), { ev } = T;
@@ -28,17 +29,18 @@ for (const t of TARGETS) {
   note(`${t.name} test`, await ev(OVERFLOW)); n++;
   await ev(`(() => { document.querySelector('#info .qopt')?.click(); return 1; })()`); await c.sleep(300);
   note(`${t.name} test (cevaplı)`, await ev(OVERFLOW)); n++;
-  // iki soru havuzlu test (böbrek): her konu süzgeciyle soru ve cevaplanmış soru
+  // iki soru havuzlu test (böbrek, akciğer): her konu süzgeciyle soru ve cevaplanmış soru
   for (const cat of t.cats || []) {
     await ev(`(() => { document.querySelector('#info [data-zc="${cat}"]')?.click(); return 1; })()`); await c.sleep(400);
     note(`${t.name} test ${cat}`, await ev(OVERFLOW)); n++;
     await ev(`(() => { document.querySelector('#info .qopt')?.click(); return 1; })()`); await c.sleep(300);
     note(`${t.name} test ${cat} (cevaplı)`, await ev(OVERFLOW)); n++;
   }
-  // organa özel ek sekme (böbrek: Nefron): her görünüm (derin bağlantıyla), açılır kutular açık; sonra görünümdeki liste
-  // öğeleri tek tek açılır (sınıf adları heart-channels.js ve yer tutucu kidney-nephron.js ile ortak: .mk-item, içindeki
-  // .ch-chip düğmeleri, .ch-steps li, .ch-mods button). Sekmenin gerçek hâli başka sınıflar kullanırsa yalnız görünümlerin
-  // ilk durumu ölçülür; ayrıntılı ölçüm o zaman nephroncheck.mjs'in işidir.
+  // organa özel ek sekme (böbrek: Nefron, akciğer: Solunum): her görünüm (derin bağlantıyla; ilki varsayılan görünüm),
+  // açılır kutular açık; sonra görünümdeki liste öğeleri tek tek açılır (sınıf adları heart-channels.js, kidney-nephron.js
+  // ve yer tutucu lung-breath.js ile ortak: .mk-item, içindeki .ch-chip düğmeleri, .ch-steps li, .ch-mods button). Sekmenin
+  // gerçek hâli başka sınıflar kullanırsa yalnız görünümlerin ilk durumu ölçülür; ayrıntılı ölçüm o zaman nephroncheck.mjs'in
+  // (akciğerde breathcheck.mjs'in) işidir.
   if (t.physio) {
     const openAll = () => ev(`(() => { document.querySelectorAll('#info details').forEach(d => { d.open = true; }); return 1; })()`);
     const each = async (sel, where, inner) => {
@@ -49,11 +51,11 @@ for (const t of TARGETS) {
         if (inner) await inner(`${where} ${i + 1}`);
       }
     };
-    for (const v of ['', ':conc', ':mod']) {
+    for (const v of t.views) {
       await ev(`location.hash = ${JSON.stringify(t.physio + v)}; 1`);
       for (let i = 0; i < 40; i++) { await c.sleep(500); if (await ev(`!!window.__anatomi.micro.physio?.data && window.__anatomi.micro.tab() !== 'micro'`).catch(() => false)) break; }
       await c.sleep(700); await openAll();
-      const where = `${t.name} ek sekme${v || ':seg'}`;
+      const where = `${t.name} ek sekme${v || ':varsayılan'}`;
       note(where, await ev(OVERFLOW)); n++;
       await each('#info .mk-list > .mk-item', where, w => each('#info .mk-item.on button.ch-chip', w + ' parça'));
       await each('#info .ch-steps li', where + ' adım');

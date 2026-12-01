@@ -1,5 +1,5 @@
-// "Mikro" (histoloji) içeriklerinin SABİT anahtarları: organ -> basamaklar -> öğeler (data/work/micro/SPEC.md ve böbrek
-// için SPEC-KIDNEY.md ile aynı sıra). Sahne kodu (src/micro-scenes-<organ>.js) ve veri derleyicileri (micro-build.mjs, micro-slides-build.mjs) bu
+// "Mikro" (histoloji) içeriklerinin SABİT anahtarları: organ -> basamaklar -> öğeler (data/work/micro/SPEC.md, böbrek
+// için SPEC-KIDNEY.md, akciğer için SPEC-LUNG.md ile aynı sıra). Sahne kodu (src/micro-scenes-<organ>.js) ve veri derleyicileri (micro-build.mjs, micro-slides-build.mjs) bu
 // anahtarlara göre çalışır. Adlar (ikinci alan) yalnız yer tutucu veri içindir (micro-build.mjs, içerik dosyası henüz
 // yokken); gerçek metinler içerik dosyasından gelir.
 // Yeni bir organ: buraya bir kayıt, src/micro-scenes-<organ>.js, src/micro-mode.js ORGANS tablosuna bir satır (ya da
@@ -73,6 +73,33 @@ export const ORGANS = {
       ['jga', 'Juxtaglomerulärer Apparat', 'Jukstaglomerüler aygıt', 'ca. 100 µm', [
         ['macula', 'Macula densa'], ['granular', 'Granulierte (juxtaglomeruläre) Zellen'], ['lacis', 'Extraglomeruläres Mesangium'], ['jafferent', 'Vas afferens'],
         ['jefferent', 'Vas efferens'], ['sympathetic', 'Sympathische Nervenendigungen'], ['tgf', 'Tubuloglomeruläres Feedback'], ['raas', 'Renin-Angiotensin-Aldosteron-System']]],
+    ],
+  },
+  // Akciğer (data/work/micro/SPEC-LUNG.md "Dosya 1"). Fizyoloji sekmesinin ("Solunum") anahtarları ayrı dosyada:
+  // tools/breath-keys.mjs (breath-build.mjs).
+  lung: {
+    title_de: 'Lunge: mikroskopische Anatomie', title_tr: 'Akciğer: mikroskobik anatomi',
+    extras: ['airway', 'alveolus'],
+    quiz: [26, 30],
+    levels: [
+      ['overview', 'Lappen, Segmente, Bronchialbaum', 'Loblar, segmentler, bronş ağacı', 'ca. 25 cm', [
+        ['trachea', 'Trachea, Bifurcatio, Carina'], ['main', 'Hauptbronchien'], ['lobar', 'Lappenbronchien'], ['segment', 'Segmentbronchien und bronchopulmonale Segmente'],
+        ['lobule', 'Lobulus pulmonis'], ['pleura', 'Pleura visceralis und parietalis'], ['publica', 'Vasa publica'], ['privata', 'Vasa privata']]],
+      ['airway', 'Wandbau von Trachea und Bronchus', 'Trakea ve bronş duvarı', 'ca. 2 mm', [
+        ['respepi', 'Respiratorisches Epithel'], ['goblet', 'Becherzellen'], ['basal', 'Basalzellen'], ['cilia', 'Kinozilien und mukoziliäre Clearance'],
+        ['lamina', 'Lamina propria mit BALT'], ['glands', 'Glandulae tracheales und bronchiales'], ['cartilage', 'Hyaliner Knorpel'], ['smooth', 'Glatte Muskulatur']]],
+      ['bronchiole', 'Bronchiolus und Azinus', 'Bronşiyol ve asinus', 'ca. 1 mm', [
+        ['terminal', 'Bronchiolus terminalis'], ['club', 'Club-Zellen'], ['muscle', 'Glatte Muskulatur des Bronchiolus'], ['resp', 'Bronchiolus respiratorius'], ['duct', 'Ductus alveolaris'],
+        ['sac', 'Sacculus alveolaris'], ['artery', 'Ast der A. pulmonalis'], ['septum', 'Interlobuläres Septum'], ['zones', 'Konduktive und respiratorische Zone']]],
+      ['alveolus', 'Alveole', 'Alveol', 'ca. 250 µm', [
+        ['type1', 'Typ-I-Pneumozyt'], ['type2', 'Typ-II-Pneumozyt'], ['surfactant', 'Surfactant'], ['macrophage', 'Alveolarmakrophage'],
+        ['capillary', 'Kapillarnetz im Alveolarseptum'], ['interstitium', 'Septuminterstitium'], ['kohn', 'Kohn-Poren']]],
+      ['barrier', 'Blut-Luft-Schranke', 'Kan-hava bariyeri', 'ca. 1 µm', [
+        ['film', 'Flüssigkeitsfilm mit Surfactant'], ['epi', 'Zytoplasma des Typ-I-Pneumozyten'], ['bm', 'Verschmolzene Basalmembran'], ['endo', 'Kontinuierliches Kapillarendothel'],
+        ['ery', 'Erythrozyt im Kapillarlumen'], ['thin', 'Dünne und dicke Seite'], ['diffusion', 'Diffusion nach Fick']]],
+      ['disease', 'Lungenerkrankungen im Vergleich', 'Akciğer hastalıklarının karşılaştırması', 'ca. 1 mm', [
+        ['emphysema', 'Lungenemphysem'], ['asthma', 'Asthma bronchiale'], ['bronchitis', 'Chronische Bronchitis / COPD'], ['fibrosis', 'Lungenfibrose'],
+        ['pneumonia', 'Lobärpneumonie'], ['edema', 'Lungenödem'], ['irds', 'Atemnotsyndrom des Frühgeborenen']]],
     ],
   },
 };

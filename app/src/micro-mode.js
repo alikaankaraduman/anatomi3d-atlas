@@ -1,19 +1,21 @@
-// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat ve böbrek;
-// ileride akciğer, karaciğer gibi organlar ORGANS tablosuna birer satır ve birer sahne dosyasıyla eklenir (kalbin ve
+// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat, böbrek ve
+// akciğer; ileride karaciğer gibi organlar ORGANS tablosuna birer satır ve birer sahne dosyasıyla eklenir (kalbin ve
 // beynin Mikro sekmeleri kendi modlarındadır: heart-micro.js, brain.js). Görünümün kendisi micro-view.js'tir: şematik 3B
 // basamaklar, metinler, sorular, gerçek preparat fotoğrafları.
 // Sağ panel: "Mikro (histoloji)" çipi, organ seçici (birden çok organ varsa), organ başlığı, sekmeler:
 //  - Mikro: basamaklar (micro-view.js). İlk basamakta, geniş ekranda organ ve yakın komşuları saydam olarak sahnenin
 //    yanında durur, organın üstündeki büyüteç halkasından sahneye iki çizgi gider.
-//  - organa özel ek sekme (ORGANS satırında `physio`; böbrekte "Nefron": kidney-nephron.js): organın fizyolojisi, kalp
+//  - organa özel ek sekme (ORGANS satırında `physio`; böbrekte "Nefron": kidney-nephron.js, akciğerde "Solunum":
+//    lung-breath.js): organın fizyolojisi, kalp
 //    modunun "Kanallar" sekmesi gibi kendi şematik sahnesi ve paneliyle. Mikro ile Test arasında durur.
 //  - Test: yalnız bilgi soruları (study.js createStudyQuiz, factsOnly); ek sekmesi olan organda iki soru havuzu tek
 //    testte, konu süzgeciyle (Histologie | ek sekmenin konusu). 3B görünümde organ ve komşuları saydam bağlam.
 // Mod izole görünümle yaşar (state.primary = { type: 'micro' }): izolasyondan çıkılınca (Esc, "Çık") sahneler ve etiketler
 // kaldırılır (sync). Organ yalnız bir bedende varsa (prostat: erkek) moda girilirken o bedene geçilir ve bildirilir; iki
-// bedende de olan organda (böbrek) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre yenilenir.
+// bedende de olan organda (böbrek, akciğer) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre yenilenir.
 // Derin bağlantı: #m=micro:<organ>[:basamak[:preparat]], #m=micro:<organ>:quiz, ek sekme için
-// #m=micro:<organ>:<ek sekme anahtarı>[:<sekmenin kendi alt adresi>] (böbrek: #m=micro:kidney:nephron[:görünüm[:anahtar]]).
+// #m=micro:<organ>:<ek sekme anahtarı>[:<sekmenin kendi alt adresi>] (böbrek: #m=micro:kidney:nephron[:görünüm[:anahtar]],
+// akciğer: #m=micro:lung:resp[:görünüm[:anahtar]]).
 // Bir basamak anahtarı bir sekme anahtarıyla aynıysa (böbreğin `nephron` basamağı ve "Nefron" sekmesi) yalın bağlantı
 // SEKMEYİ açar; basamağın adresi açık biçimdedir: #m=micro:<organ>:micro:<basamak>[:preparat] (her basamak için geçerli,
 // mod yalnız çakışmada bu biçimi yazar).
@@ -24,6 +26,8 @@ import { createMicroView } from './micro-view.js';
 import * as PROSTATE from './micro-scenes-prostate.js';
 import * as KIDNEY from './micro-scenes-kidney.js';
 import { createNephron } from './kidney-nephron.js';
+import * as LUNG from './micro-scenes-lung.js';
+import { createBreath } from './lung-breath.js';
 
 // Organlar. Bir organ:
 //  - title (Türkçe), la, short (Araçlar > Çalışma modları düğmesi), hint (düğmenin ve kart düğmesinin ipucu)
@@ -32,20 +36,32 @@ import { createNephron } from './kidney-nephron.js';
 //    yalnız bu yandaki (ve yansız) kayıtları alınır; büyüteç, kadraj ve saydam bağlam tek organa göre hesaplanır. Bilgi
 //    kartındaki "Mikro" düğmesi iki yanın kartında da çıkar.
 //  - parts: organın kendisi (model adları): büyüteç halkası bunun üstüne konur, bilgi kartında "Mikro" düğmesi çıkar
+//  - card: bilgi kartında "Mikro" düğmesinin çıktığı model adları (verilmezse parts; akciğerde iki akciğerin beş lobu: mod
+//    yine kendi yanını gösterir)
 //  - near: ilk basamakta organla birlikte saydam görünen ve kadraja giren yakın komşular
 //  - far: saydam görünen ama kadraja girmeyen uzun komşular (ör. üretra, üreter)
 //  - dataUrl, slidesUrl (dosya yoksa preparat düğmeleri çıkmaz), scenes: sahne dosyası ({ SCENES, LAB, DRAWN })
-//  - lens: büyüteç halkasının yeri, organın ortasından şu yöndeki en yakın yüzey noktası (cm; model: +x bedenin solu)
+//  - lens: büyüteç halkasının yeri, organın ortasından şu yöndeki en yakın yüzey noktası (cm; model: +x bedenin solu);
+//    lensR: halkanın yarıçapı (cm; varsayılan 0,55); beside: ilk basamağın organın yanındaki yerleşimi { gap, scale, dx }
+//    (micro-view.js; varsayılan gap 3 cm, scale 1,35; büyük organda (akciğer) sahne daha çok büyütülür)
 //  - physio: organa özel ek sekme { key (sekme ve adres anahtarı), label (sekme yazısı), cat (sorularının kategorisi;
 //    testlang 'cat.<cat>'), create(opts) }. create şu nesneyi döndürür (heart-channels.js createChannels ile aynı biçim;
 //    mod bu yöntemleri micro-view örneğiyle aynı yerlerde çağırır): { data (getter), load(): Promise, apply(), detach(),
 //    leave(), frame(), tick(now): boolean, html(): string, click(e): boolean, pickAt(x, y): boolean, highlight(): Mesh[],
 //    setPart(spec), spec(): string }. opts = { stage, model, state, root, labels, ui, refresh, isOn, reapply, facts, ctx }
 //    (ctx: micro-view'a verilenle aynı nesne; facts: Test sekmesinin soru dizisi, veri gelince sorular buna eklenir).
-//    Ayrıntılı sözleşme: kidney-nephron.js başında.
+//    Ayrıntılı sözleşme: kidney-nephron.js ve lung-breath.js başında.
 // Prostatın komşuları: mesane, üretra, vesiculae seminales, ductus ejaculatorii (rektum modelde yok).
 // Böbrek: mod yalnız SOL böbreği kullanır (sol renal pelvis ve sol böbrek üstü bezi yakın, sol üreter uzak komşu); damar
 // sistemi gerekmez. Büyüteç böbreğin yan (lateral) yüzündedir, sahne böbreğin solunda (ekranda sağında) durur.
+// Akciğer: mod yalnız SOL akciğeri kullanır: modelde "Superior / Inferior lobe of left lung" (adlar zaten sol, kayıtların
+// yan alanı yok; side: 'l' paneldeki "Sol" çipi içindir), yakın komşular sol ana bronş, sol lob bronşları ve sol segment
+// bronşları, uzak komşu trakea; yalnız organ sistemi. Büyüteç akciğerin yan (kostal, +x) yüzündedir, sahne akciğerin
+// +x yanında durur ve organın boyuna göre 2 kat büyütülür. Bilgi kartındaki düğme iki akciğerin beş lobunda da çıkar.
+const LEFT_SEGMENTAL = ['Apicoposterior segmental bronchus of left lung (BI+BII)', 'Anterior segmental bronchus of left lung (BIII)',
+  'Superior lingular segmental bronchus of left lung (BIV)', 'Inferior lingular segmental bronchus of left lung (BV)', 'Superior segmental bronchus of left lung (BVI)',
+  'Anteromedial basal segmental bronchus of left lung', 'Medial basal segmental bronchus of left lung (BVII)', 'Anterior basal segmental bronchus of left lung (BVIII)',
+  'Lateral basal segmental bronchus of left lung (BIX)', 'Posterior basal segmental bronchus of left lung (BX)'];
 export const ORGANS = {
   prostate: {
     title: 'Prostat', la: 'Prostata', short: 'Prostat (mikro)',
@@ -63,6 +79,17 @@ export const ORGANS = {
     dataUrl: 'data/micro-kidney.json', slidesUrl: 'data/kidney-slides.json', scenes: KIDNEY,
     lens: [4, 0, 1], color: 0xc9705f, nearColor: 0xd9b9a8,
     physio: { key: 'nephron', label: 'Nefron', cat: 'neph', create: createNephron },
+  },
+  lung: {
+    title: 'Akciğer', la: 'Pulmo', short: 'Akciğer (mikro)',
+    hint: 'Akciğerin mikroskobik anatomisi: bronş ağacı, trakea ve bronş duvarı, bronşiyol ve asinus, alveol, kan-hava bariyeri, hastalıklar; Solunum sekmesi: solunum mekaniği ve akciğer hacimleri, gaz değişimi ve taşınması, klinik tablolar; test',
+    sys: ['organ'], side: 'l',
+    parts: ['Superior lobe of left lung', 'Inferior lobe of left lung'],
+    near: ['Left main bronchus', 'Left superior lobar bronchus', 'Left inferior lobar bronchus', ...LEFT_SEGMENTAL], far: ['Trachea'],
+    card: ['Superior lobe of left lung', 'Inferior lobe of left lung', 'Superior lobe of right lung', 'Middle lobe of right lung', 'Inferior lobe of right lung'],
+    dataUrl: 'data/micro-lung.json', slidesUrl: 'data/lung-slides.json', scenes: LUNG,
+    lens: [9, -2, 1], lensR: 1.1, beside: { gap: 3, scale: 2 }, color: 0xd98f95, nearColor: 0xd9b9a8,
+    physio: { key: 'resp', label: 'Solunum', cat: 'resp', create: createBreath },
   },
 };
 const FIRST = Object.keys(ORGANS)[0];
@@ -237,8 +264,9 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
   return {
     enter, sync, highlight, onPick, pickAt, panelHTML, click, spec,
     isActive: () => active, hideTips: () => active && o.tab === 'quiz',
-    // bilgi kartı: bu model parçasının (adı ve bedeni) Mikro modu olan organı; yoksa null (çift organda iki yan da)
-    forPart: r => Object.keys(ORGANS).find(k => ORGANS[k].parts.includes(r.n) && (!ORGANS[k].sex || !r.x || r.x === ORGANS[k].sex)) || null,
+    // bilgi kartı: bu model parçasının (adı ve bedeni) Mikro modu olan organı; yoksa null (çift organda iki yan da;
+    // akciğerde card listesindeki beş lob)
+    forPart: r => Object.keys(ORGANS).find(k => (ORGANS[k].card || ORGANS[k].parts).includes(r.n) && (!ORGANS[k].sex || !r.x || r.x === ORGANS[k].sex)) || null,
     // test ve hata ayıklama için (window.__anatomi.micro): açık organ, sekme, organın micro-view örneği, ek sekmesi
     // (yoksa null), testi ve modelde kullanılan kayıt kümeleri (parts, core, ghost, all)
     organ: () => o.organ, tab: () => o.tab, get view() { return cur().view; }, get physio() { return cur().physio; }, get test() { return cur().test; }, get set() { return cur().set; },

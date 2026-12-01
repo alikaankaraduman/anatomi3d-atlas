@@ -71,7 +71,7 @@ const STR = {
     // kategoriler ve bölgeler
     'cat.csf': 'Liquor', 'cat.cn': 'Hirnnerven', 'cat.art': 'Arterien',
     'cat.nerve': 'Nerven', 'cat.passage': 'Durchtrittsstellen', 'cat.joint': 'Gelenke', 'cat.muscle': 'Muskeln',
-    'cat.cond': 'Erregungsleitung', 'cat.micro': 'Histologie', 'cat.chan': 'Ionenkanäle', 'cat.neph': 'Nephron',
+    'cat.cond': 'Erregungsleitung', 'cat.micro': 'Histologie', 'cat.chan': 'Ionenkanäle', 'cat.neph': 'Nephron', 'cat.resp': 'Atmung',
     'reg.arm': 'Arm', 'reg.leg': 'Bein', 'reg.other': 'Rumpf, Kopf',
     // kesit testi
     'sx.find': 'Struktur finden', 'sx.name': 'Was ist das?', 'sx.level': 'Welche Höhe?', 'sx.facts': 'Wissen',
@@ -132,6 +132,7 @@ const STR = {
     'ex.back': 'Zurück zum Ergebnis',
     'subj.brain': 'Gehirn und Nervensystem', 'subj.loco': 'Bewegungsapparat', 'subj.muscles': 'Muskeln', 'subj.heart': 'Herz', 'subj.heartmicro': 'Herz: Histologie', 'subj.heartchan': 'Herz: Ionenkanäle und Physiologie',
     'subj.microprostate': 'Prostata: Histologie', 'subj.microbrain': 'Gehirn: Histologie', 'subj.microkidney': 'Niere: Histologie', 'subj.kidneyphys': 'Niere: Physiologie',
+    'subj.microlung': 'Lunge: Histologie', 'subj.lungphys': 'Lunge: Physiologie',
     'subj.situs': 'Bauchsitus', 'subj.thorax': 'Thorax und Atmung', 'subj.uro': 'Urogenitalsystem und Becken', 'subj.head': 'Kopf und Hals',
     'subj.vessels': 'Gefäße der Extremitäten', 'subj.lymph': 'Lymphsystem', 'subj.sect': 'Schnittanatomie', 'subj.patho': 'Topographische Pathologie',
     // veride title_de'si olmayan tur sekmeleri (sınavın alt konusu, sahne düğmesinin title'ı)
@@ -170,7 +171,7 @@ const STR = {
     'sys.bone': 'İskelet sistemi', 'sys.muscle': 'Kas sistemi', 'sys.nerve': 'Sinir sistemi', 'sys.vessel': 'Dolaşım sistemi', 'sys.organ': 'İç organlar', 'sys.joint': 'Eklemler ve bağlar',
     'cat.csf': 'BOS', 'cat.cn': 'Sinirler', 'cat.art': 'Arterler',
     'cat.nerve': 'Sinir', 'cat.passage': 'Geçit', 'cat.joint': 'Eklem', 'cat.muscle': 'Kas',
-    'cat.cond': 'İleti', 'cat.micro': 'Histoloji', 'cat.chan': 'Kanallar', 'cat.neph': 'Nefron',
+    'cat.cond': 'İleti', 'cat.micro': 'Histoloji', 'cat.chan': 'Kanallar', 'cat.neph': 'Nefron', 'cat.resp': 'Solunum',
     'reg.arm': 'Kol', 'reg.leg': 'Bacak', 'reg.other': 'Gövde, baş',
     'sx.find': 'Yapıyı bul', 'sx.name': 'Bu ne?', 'sx.level': 'Hangi seviye?', 'sx.facts': 'Bilgi',
     'sx.noQ': 'Bu seçimde soru yok.',
@@ -229,6 +230,7 @@ const STR = {
     'ex.back': 'Sonuca dön',
     'subj.brain': 'Beyin ve sinir sistemi', 'subj.loco': 'Hareket sistemi', 'subj.muscles': 'Kaslar', 'subj.heart': 'Kalp', 'subj.heartmicro': 'Kalp histolojisi', 'subj.heartchan': 'Kalp fizyolojisi: iyon kanalları',
     'subj.microprostate': 'Prostat histolojisi', 'subj.microbrain': 'Beyin histolojisi', 'subj.microkidney': 'Böbrek histolojisi', 'subj.kidneyphys': 'Böbrek fizyolojisi',
+    'subj.microlung': 'Akciğer histolojisi', 'subj.lungphys': 'Akciğer fizyolojisi',
     'subj.situs': 'Karın - Situs', 'subj.thorax': 'Göğüs ve solunum', 'subj.uro': 'Ürogenital ve pelvis', 'subj.head': 'Baş-boyun',
     'subj.vessels': 'Ekstremite damarları', 'subj.lymph': 'Lenf sistemi', 'subj.sect': 'Kesit anatomisi', 'subj.patho': 'Topografik patoloji',
     'tab.liver': 'Karaciğer, safra yolları, pankreas',
