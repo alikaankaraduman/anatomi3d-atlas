@@ -28,7 +28,7 @@ const HASHES = ['#t=abp-01', '#m=heart:flow', '#m=heart:valves', '#m=heart:condu
   '#m=patho:mca-links', '#m=patho:fremdkoerperaspiration-rechts', '#m=patho:brown-sequard', '#m=patho:erb-obere-plexuslaesion', '#m=move:', '#m=move:leg.hFlex', '#m=move:spine.cRot',
   '#m=constructor', '#m=' + PROBE, '#m=patho:' + PROBE, '#m=move:' + PROBE, '#t=' + PROBE, '#s=' + PROBE, '#m=situs:' + PROBE, '#m=sect:' + PROBE, '#m=heart:' + PROBE, '#m=heart:micro:' + PROBE, '#m=heart:micro:tissue:' + PROBE, '#m=heart:channels:' + PROBE, '#m=brain:micro:' + PROBE, '#m=brain:micro:cortex:' + PROBE, '#m=micro:' + PROBE, '#m=micro:prostate:' + PROBE, '#m=micro:prostate:zones:' + PROBE,
   '#m=micro:kidney:' + PROBE, '#m=micro:kidney:overview:' + PROBE, '#m=micro:kidney:micro:' + PROBE, '#m=micro:kidney:nephron:' + PROBE, '#m=micro:kidney:nephron:seg:' + PROBE, '#m=micro:kidney:nephron:mod:' + PROBE,
-  '#m=micro:lung:' + PROBE, '#m=micro:lung:overview:' + PROBE, '#m=micro:lung:micro:' + PROBE, '#m=micro:lung:resp:' + PROBE, '#m=micro:lung:resp:mech:' + PROBE, '#m=micro:lung:resp:mod:' + PROBE, '#m=exam'];
+  '#m=micro:lung:' + PROBE, '#m=micro:lung:overview:' + PROBE, '#m=micro:lung:micro:' + PROBE, '#m=micro:lung:resp:' + PROBE, '#m=micro:lung:resp:mech:' + PROBE, '#m=micro:lung:resp:mod:' + PROBE, '#m=exam', '#m=testat'];
 for (const h of HASHES) {
   await c.evalJs('location.hash = ' + JSON.stringify(h) + '; 1');
   await c.sleep(2600);

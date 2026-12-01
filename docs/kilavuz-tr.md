@@ -38,7 +38,7 @@ Uygulama telefonda da çalışır ve ana ekrana eklenebilir (PWA).
 - **Bağlantılar**: görünüm adres çubuğunda tutulur; bağlantıyı paylaşmak ya da bir Anki kartına koymak aynı görünümü
   açar. Biçim: `#t=<Aanki konusu>` (ör. `#t=abp-01`), `#s=<yapı kimliği>`, `#m=heart:<bölüm>` (flow, valves,
   coronary, conduction, quiz), turlar için `#m=situs|thorax|uro|head|vessels|lymph:<sekme>` (ör. `#m=situs:arteries`),
-  `#m=sect:<seviye>` ya da `#m=sect:test[:bölge]` (kesit atlası), `#m=exam` (deneme sınavı), `#m=brain:<bölüm[:görünüm[:sinir]]>` (ör. `#m=brain:nerves:skull:III`), `#m=loco:<bölüm[:anahtar]>`
+  `#m=sect:<seviye>` ya da `#m=sect:test[:bölge]` (kesit atlası), `#m=exam` (deneme sınavı), `#m=testat` (Präparat-Testat), `#m=brain:<bölüm[:görünüm[:sinir]]>` (ör. `#m=brain:nerves:skull:III`), `#m=loco:<bölüm[:anahtar]>`
   (ör. `#m=loco:joints:knie`, `#m=loco:nerves:radialis`). Tanınmayan bir bağlantı bir uyarı verir ve adres ekrandaki
   görünüme göre yeniden yazılır. Deneme sınavı açıkken tarayıcının Geri tuşu alttaki görünümü değiştirmez.
 
@@ -242,6 +242,13 @@ Sol paneldeki **Araçlar** bölümü:
   sahnede işaretlenir, eğri kesik çizgili normal eğriyle karşılaştırılır.
   **Test**: iki konu (Histologie, Atmung), Almanca / Türkçe. Sorular deneme sınavına da girer ("Akciğer histolojisi",
   "Akciğer fizyolojisi"). Sahneler ve eğriler şematiktir; metinleri bir hekim denetlemedi.
+- **Präparat-Testat** (Araçlar › Präparat-Testat, deneme sınavının altında; aramada "präparat"; bağlantı `#m=testat`):
+  Mikro modlarının gerçek fotoğraflarıyla Histoloji Testat çalışması. "Strukturen": sarı halkadaki yapı hangisi (şıklar aynı
+  fotoğrafın öteki yapıları); "Präparate": işaretsiz fotoğraf hangi preparat. Organları, soru türünü, sayıyı ve kaynağı
+  (tümü ya da yanlışlar ve yeniler) seç, **Start**. Şıka tıkla ya da 1–4 / A–D tuşla; doğrusu ve açıklaması hemen çıkar,
+  **Weiter** (Enter) sonraki soru. **Lupe** (ya da fotoğrafa tıkla, L) halkanın çevresini büyütür; **Im Atlas öffnen**
+  fotoğrafı bütün işaretleriyle kendi modunda açar. **Beenden** cevaplananlarla sonucu gösterir; sonuçta yanlışların listesi
+  ve **Fehler wiederholen**. Cevaplar ilerleme kaydına girer (kullanıcı başına).
 - **Kol hareketi modu** (Araçlar › Çalışma modları › Kol hareketi; bağlantı `#m=move:<hareket>`): sol kolun kemikleri
   eklem eksenlerinde hareket eder. Turuncu topu (dirsek) sürükle: omuz hareket eder, skapula ve klavikula eşlik eder. Mavi
   topu (el) sürükle: dirsek bükülür. Her hareketin sürgüsü ve ▶ düğmesi vardır; "Nötr duruş" Neutral-Null sıfırına, "Model

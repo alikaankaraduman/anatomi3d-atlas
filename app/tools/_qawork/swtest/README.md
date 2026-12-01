@@ -74,6 +74,12 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   hacim, mekanik ve gaz öğesi için etiket, etikete tıklama, kart, eğriler ve gerçek fareyle 3B tıklama; spirogramın
   ayraçları; O₂ / CO₂ yolunun sekiz adımı; Einflüsse'nin 19 etkisi; derin bağlantılar (XSS sondası dahil); canlı değerler
   ve model sayıları; 375 px'te panel taşması. Vite sayfayı yenilerse kendini yeniden başlatır. `problems` boş olmalı.
+- `node testatcheck.mjs [adres] [genişlik yükseklik]`: Präparat-Testat (`testat.js`, `#m=testat`): havuzdaki bütün sorular
+  (275) tek tek açılır; fotoğraf yüklendi mi (boyutu veriyle aynı), dört şık, yapı sorusunda halka işaretin yerinde (2,5 px),
+  yatay taşma, doğru şıka gerçek fare tıklaması ("Richtig" ve ilerleme kaydı; her 7. soruda yanlış şık ve doğru adın
+  gösterilmesi), ilk 12 yapı sorusunda büyüteç. Ek olarak başlangıç ekranı, sonuç ve "Fehler wiederholen", dil düğmesi, her
+  organdan bir "Im Atlas öffnen" (pencere kapanır, fotoğraf kendi modunda açılır), Araçlar düğmesi, Esc, adres ve arama.
+  2026-12-02: 1400x900 ve 375x812 üzerinde 275 / 275, `problems` boş. Soru havuzunun Node testi: `node tools/_qawork/testat-test.mjs`.
 - `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer) 375 px genişlikte panel taşması
   (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte ve akciğerde iki
   konuyla) ve ek sekmede (Nefron, Solunum: üç görünüm, listedeki her öğe, adım ve etki); `bad` boş olmalı.

@@ -18,6 +18,7 @@ import { createSections } from './sections.js';
 import { loadMuscles } from './muscles.js';
 import { createQuiz } from './quiz.js';
 import { createExam } from './exam.js';
+import { createTestat } from './testat.js';
 import * as testlang from './testlang.js';
 import * as progress from './progress.js';
 import { setupPWA } from './pwa.js';
@@ -68,6 +69,7 @@ fetch('data/patho-index.json').then(r => (r.ok ? r.json() : null)).then(d => { p
 let quiz = null;      // Aanki konu testi (quiz.js)
 let sect = null;      // kesit atlası ve kesit testi (sections.js)
 let exam = null;      // deneme sınavı (exam.js): bütün bilgi sorusu bankalarından süreli, karışık test
+let slideTest = null; // Präparat-Testat (testat.js): gerçek preparat fotoğraflarında yapı ve preparat tanıma
 // Veriyle sürülen çalışma turları (tour.js; veri tools/tour-build.mjs ile derlenir). Yeni bir tur buraya bir satır ve bir
 // veri dosyasıdır: düğme, panel, bağlantı (#m=<anahtar>:<spec>), eylem (actions.tour) ve ana yenilemedeki yeri döngülerle
 // kurulur. exam: deneme sınavındaki konu adı (turun bilgi soruları sınava bu adla girer; exam.js).
@@ -513,6 +515,8 @@ const actions = {
   },
   // Deneme sınavı penceresi (açık çalışma modu altında olduğu gibi kalır). opts.src: 'weak' kaynağı önceden seçer.
   exam(opts) { cancelDeferred(); setPanelOpen(false); setHover(null); ui.tooltip(null); exam.open(opts); },
+  // Präparat-Testat penceresi (deneme sınavı gibi açık çalışma modunun üstünde)
+  slideTest() { cancelDeferred(); setPanelOpen(false); setHover(null); ui.tooltip(null); slideTest.open(); },
   // Sınav sonucundaki "3B'de göster": sorunun yapıları (model adları) izole edilip seçilir ve kameraya alınır. Gereken
   // sistem henüz yüklenmediyse istek bekler (defer); açık çalışma modu biter. Yapılar yalnız öteki bedende varsa o bedene geçilir.
   showParts(names) {
@@ -588,12 +592,15 @@ ui.registerPanel('sect', { html: sect.panelHTML, click: sect.click });
 quiz = createQuiz({ stage, model, state, refresh, getTopic: id => aanki?.byId.get(id) });
 exam = createExam({ tours: TOURS, onShow: names => actions.showParts(names), onToggle: () => syncHash(), onData: () => syncWeakBtn() });
 document.getElementById('exam-btn').addEventListener('click', e => { e.currentTarget.blur(); actions.exam(); });
+// "Im Atlas öffnen": fotoğraf kendi modunda bütün işaretleriyle açılır (derin bağlantıyla aynı yol)
+slideTest = createTestat({ onToggle: () => syncHash(), onLink: m => { try { applyHash('#m=' + m); } catch (err) { console.error(err); ui.notify('Bağlantı açılamadı'); } } });
+document.getElementById('testat-btn').addEventListener('click', e => { e.currentTarget.blur(); actions.slideTest(); });
 ui.registerPanel('quiz', { html: quiz.panelHTML, click: quiz.click });
 // Test dili (testlang.js): test panelinin puan satırındaki "DE | TR" düğmesi. Paneli yakalama evresinde işler (panelin
 // kendi tıklaması çalışmaz); dil değişince ya da Almanca metinler gelince açık test paneli ve sınav penceresi aynı
 // durumla yeniden çizilir (soru, şık sırası, cevap, puan, kamera değişmez). Test açık değilse hiçbir şey çizilmez.
 const testOpen = () => state.primary?.type === 'quiz' || [heart, brain, loco, patho, micro, ...allTours(), sect].some(m => m?.isActive() && m.hideTips?.());
-testlang.onLang(() => { exam?.relang(); if (testOpen()) refresh(); });
+testlang.onLang(() => { exam?.relang(); slideTest?.relang(); if (testOpen()) refresh(); });
 document.getElementById('info').addEventListener('click', e => {
   const b = e.target.closest('[data-tlang]'); if (!b) return;
   e.stopPropagation();
@@ -802,6 +809,7 @@ function pump() {
 const enc = v => encodeURIComponent(v).replace(/%3A/gi, ':');
 function viewHash() {
   if (exam?.isOpen()) return 'm=exam';   // sınav penceresi açıkken adres onu gösterir
+  if (slideTest?.isOpen()) return 'm=testat';
   const p = state.primary; if (!p) return '';
   if (p.type === 'topic' || (p.type === 'quiz' && p.id != null)) return 't=' + enc(p.id);
   if (p.type === 'heart') return 'm=heart:' + enc(heart.spec());
@@ -844,6 +852,7 @@ function applyHash(raw) {
   if (m) {
     const i = m.indexOf(':'), kind = i < 0 ? m : m.slice(0, i), spec = i < 0 ? undefined : m.slice(i + 1) || undefined;
     if (kind === 'exam') actions.exam();
+    else if (kind === 'testat') actions.slideTest();
     else if (kind === 'heart') actions.heartMode(spec || 'flow');
     else if (kind === 'brain') actions.brainMode(spec || 'csf');
     else if (kind === 'loco') actions.locoMode(spec || 'nerves');
@@ -866,7 +875,7 @@ const welcomeUI = setupWelcome({ notify: t => ui.notify(t), onHash: () => syncHa
 function fullHash() { return viewHash() || welcomeUI?.hashParam() || ''; }
 // Sınav penceresi açıkken (Geri tuşu) alttaki görünüm değişmez; adres sınavı göstermeye devam eder
 // Uygulamanın kendi geçmiş girişlerine (taban ve bekçi, aşağıda) dönüşleri popstate işler: adresleri yeniden yazılır.
-window.addEventListener('hashchange', () => { if (navMark(history.state)) { syncHash(); return; } navCur = history.state; welcomeUI.onHashChange(location.hash); if (exam?.isOpen()) { syncHash(); return; } try { applyHash(location.hash); } catch (err) { console.error(err); ui.notify('Bağlantı açılamadı'); syncHash(); } });
+window.addEventListener('hashchange', () => { if (navMark(history.state)) { syncHash(); return; } navCur = history.state; welcomeUI.onHashChange(location.hash); if (exam?.isOpen() || slideTest?.isOpen()) { syncHash(); return; } try { applyHash(location.hash); } catch (err) { console.error(err); ui.notify('Bağlantı açılamadı'); syncHash(); } });
 // ---------- Geri tuşu / geri hareketi (telefon tarayıcısı, kurulu uygulama, Android WebView) ----------
 /* TASARIM
    Amaç: telefonda sistemin Geri tuşu ya da hareketi uygulamadan çıkmasın, en üstteki açık katmanı kapatsın (her
@@ -1006,4 +1015,4 @@ window.addEventListener('popstate', e => {
 }
 
 // hata ayıklama / test için
-window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get micro() { return micro; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, tools, users, usersUI };
+window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get micro() { return micro; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, get testat() { return slideTest; }, tools, users, usersUI };
