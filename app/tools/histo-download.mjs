@@ -55,6 +55,19 @@ const FILES = [
   ['kid-patho-crescent', 'Crescentic glomerulonephritis - high mag.jpg'],
   ['kid-patho-efface', 'Podocyte foot process effacement and podocyte loss resulting from adriamycin injury.jpg'],
   ['kid-papilla', 'Fetal kidney 23 weeks.jpg'],
+  // akciğer (sahibin onayı 2026-12-01: "Evet, indir"; adaylar: data/work/micro/lung/photo-candidates.md)
+  ['lung-overview', 'Normal lung (5414785258).jpg'],
+  ['lung-trachea-2', 'Trachea (mammal) histology cross-section low mag.png'],   // Jpogi Trachea.JPG bulanıktı: yedek aday
+  ['lung-epithel', 'Viacradový cylindrický epitel s riasinkami a pohárikovými bunkami, Respiratory epithelium.jpg'],
+  ['lung-bronchus-3', 'Normal lung; bronchus (3661495488).jpg'],   // Jpogi Bronchi.JPG bulanıktı: yedek aday
+  ['lung-bronchiole', 'Terminal bronchiole.JPG'],
+  ['lung-acinus', 'Alveolar sac.JPG'],
+  ['lung-alveoli', 'Normal lung Alveoli (3678762542).jpg'],
+  ['lung-tem', 'Alveolar sac region of the lung - TEM.jpg'],
+  ['lung-patho-emphysema', 'Histopathology of emphysema.jpg'],
+  ['lung-patho-asthma', 'Asthma.jpg'],
+  ['lung-patho-pneumonia', 'Lobar pneumonia, acute (3785988179).jpg'],
+  ['lung-patho-fibrosis', 'UIPlungbiopsy.jpg'],
   ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });

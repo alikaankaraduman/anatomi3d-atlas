@@ -231,7 +231,10 @@ Sol paneldeki **Araçlar** bölümü:
   üstündeki organ seçicisiyle organ değişir). Mod sol akciğeri gösterir. Üç sekme:
   **Mikro**: altı basamak (loblar, segmentler ve bronş ağacı; trakea ve bronş duvarı; bronşiol ve asinus; alveol;
   kan-hava bariyeri; akciğer hastalıklarının karşılaştırması: amfizem, fibroz, ödem, pnömoni, IRDS, astım, kronik bronşit);
-  her basamakta şematik 3B sahne, tıklanabilir öğeler ve sınav maddeleri.
+  her basamakta şematik 3B sahne, tıklanabilir öğeler ve sınav maddeleri. Her basamakta **Şema | Präparat** düğmeleriyle
+  gerçek mikroskop fotoğrafları açılır (12 fotoğraf: bronşiol ve alveoller, trakea, solunum epiteli, bronş, terminal
+  bronşiol, alveol keseciği, alveoller, tip II pnömositin elektron mikroskobu görüntüsü, amfizem, astım, lober pnömoni,
+  fibroz (UIP)).
   **Solunum**: akciğerin fizyolojisi. **Mechanik**: nefes döngüsü (diyafram, plevra ve alveol basıncı), akciğer hacimleri
   ve spirogram. **Gasaustausch**: oksijenin ve karbondioksitin yolu adım adım, her adımda kısmi basınçlar; kapiller boyunca
   PO₂ ve O₂ bağlanma eğrisi. **Einflüsse**: klinik tablolar (astım, KOAH, amfizem, fibroz, pnömotoraks, emboli, ödem, IRDS),

@@ -56,6 +56,19 @@ $jobs = [ordered]@{
   'kid-sem'       = @('kid-sem.gif', 0, 0, 0, 0)
   'kid-efface'    = @('kid-patho-efface.jpg', 5, 38, 1005, 362)
   'kid-jga'       = @('kid-jga-2.jpg', 0, 0, 0, 0)
+  # akciğer (mikro modu)
+  'lung-overview'   = @('lung-overview.jpg', 0, 0, 0, 0)
+  'lung-trachea'    = @('lung-trachea-2.png', 0, 0, 0, 0)
+  'lung-epithel'    = @('lung-epithel.jpg', 0, 0, 0, 0)
+  'lung-bronchus'   = @('lung-bronchus-3.jpg', 0, 0, 0, 0)
+  'lung-bronchiole' = @('lung-bronchiole.jpg', 0, 0, 0, 0)
+  'lung-acinus'     = @('lung-acinus.jpg', 0, 0, 0, 0)
+  'lung-alveoli'    = @('lung-alveoli.jpg', 0, 0, 0, 0)
+  'lung-tem'        = @('lung-tem.jpg', 0, 0, 0, 0)
+  'lung-emphysema'  = @('lung-patho-emphysema.jpg', 0, 0, 0, 0)
+  'lung-asthma'     = @('lung-patho-asthma.jpg', 0, 0, 0, 0)
+  'lung-pneumonia'  = @('lung-patho-pneumonia.jpg', 0, 0, 0, 0)
+  'lung-fibrosis'   = @('lung-patho-fibrosis.jpg', 0, 0, 0, 0)
 }
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 function Save-Jpeg($bmp, $path, $q) {

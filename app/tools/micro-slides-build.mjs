@@ -31,6 +31,7 @@ const CREDIT = {
   'Ed Uthman': 'Ed Uthman',
   'myself (Alex_brollo)': 'Alex Brollo',
   'Jpogi': 'Jpogi',
+  'Yale Rosen': 'Yale Rosen',
 };
 const LICENSE_URL = { 'Public domain': '' };
 // JPEG boyutu: SOF işaretinden (0xFFC0-0xFFCF; C4, C8, CC hariç)
