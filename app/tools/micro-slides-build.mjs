@@ -27,6 +27,9 @@ const CREDIT = {
   'Mikael Häggström': 'Mikael Häggström, M.D.',
   'Katarzyna Michaud': 'Katarzyna Michaud, Cristina Basso, Giulia d’Amati ve ark.',
   'Otis Brawley': 'Otis Brawley (National Cancer Institute)',
+  'Ed Uthman': 'Ed Uthman',
+  'myself (Alex_brollo)': 'Alex Brollo',
+  'Jpogi': 'Jpogi',
 };
 const LICENSE_URL = { 'Public domain': '' };
 // JPEG boyutu: SOF işaretinden (0xFFC0-0xFFCF; C4, C8, CC hariç)

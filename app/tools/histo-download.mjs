@@ -40,6 +40,21 @@ const FILES = [
   ['br-purkinje', 'Cerebellum Cross Section Purkinje Cells (42040995732).jpg'],
   ['br-synapse', 'Sinapsis Pre-Post.png'],
   ['br-choroid', 'Choroid plexus (human).jpg'],
+  // böbrek (sahibin onayı: 2026-11-29 "Evet, indir"; adaylar data/work/micro/kidney/photo-candidates.md)
+  // indirilip bakıldı, kullanılmadı: 'Lovely heart.jpg' (büyük olasılıkla gelişmekte olan böbrek), 'Kidney cortex (947 22)
+  // Human.jpg', 'Juxtaglomerular cells.JPG' (yapı seçilmiyor), 'Mikroskopische Aufnahme eines Glomerulus in der
+  // Schweineniere.jpg' (açıklamada kutup adı karışık), 'Kidney-medulla.JPG' (çok küçük büyütme)
+  ['kid-cortex', 'Kidney-Cortex.JPG'],
+  ['kid-corpuscle-3', 'Niere (1).jpg'],
+  ['kid-pas', 'Renal corpuscle.jpg'],
+  ['kid-tubules', 'Benign kidney -- intermed mag.jpg'],
+  ['kid-medulla-2', 'Renal medulla.jpg'],
+  ['kid-jga-2', 'Macula densa im Glomerulum einer Schweineniere.jpg'],
+  ['kid-tem', 'Podocyte morphology.jpg'],
+  ['kid-sem', 'Glomerulum of mouse kidney in Scanning Electron Microscope, magnification 5,000x.GIF'],
+  ['kid-patho-crescent', 'Crescentic glomerulonephritis - high mag.jpg'],
+  ['kid-patho-efface', 'Podocyte foot process effacement and podocyte loss resulting from adriamycin injury.jpg'],
+  ['kid-papilla', 'Fetal kidney 23 weeks.jpg'],
   ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });
@@ -67,7 +82,7 @@ for (const [key, title] of FILES) {
   const f = await get(url); if (!f) { console.log(key, ': indirilemedi', url); continue; }
   const buf = Buffer.from(await f.arrayBuffer());
   // uzantı içeriğe göre (PNG imzası 89 50 4E 47); histo-process.ps1 ikisini de okur
-  const file = key + (buf[0] === 0x89 && buf[1] === 0x50 ? '.png' : '.jpg');
+  const file = key + (buf[0] === 0x89 && buf[1] === 0x50 ? '.png' : buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 ? '.gif' : '.jpg');
   fs.writeFileSync(path.join(OUT, file), buf);
   meta[key] = { file, title: 'File:' + title, page: i.descriptionurl, original: { w: i.width, h: i.height, bytes: i.size, sha1: i.sha1 }, downloaded: { url, bytes: buf.length, thumb: url !== i.url },
     author: strip(m.Artist?.value), credit: strip(m.Credit?.value), license: strip(m.LicenseShortName?.value), license_url: strip(m.LicenseUrl?.value), description: strip(m.ImageDescription?.value).slice(0, 600), date: new Date().toISOString().slice(0, 10) };

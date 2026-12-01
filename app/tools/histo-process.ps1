@@ -44,6 +44,18 @@ $jobs = [ordered]@{
   'br-purkinje'   = @('br-purkinje.jpg', 0, 0, 0, 0)
   'br-synapse'    = @('br-synapse.png', 0, 0, 0, 0)
   'br-choroid'    = @('br-choroid.jpg', 0, 0, 0, 0)
+  # böbrek (mikro modu): beyaz kenarlar ve çok panelli şekillerin gereksiz panelleri kırpılır
+  'kid-cortex'    = @('kid-cortex.jpg', 0, 0, 0, 0)
+  'kid-papilla'   = @('kid-papilla.jpg', 60, 0, 1780, 1220)
+  'kid-pas'       = @('kid-pas.jpg', 0, 0, 0, 0)
+  'kid-nierenrinde' = @('kid-corpuscle-3.jpg', 0, 0, 0, 0)
+  'kid-crescent'  = @('kid-patho-crescent.jpg', 260, 0, 1460, 1280)
+  'kid-tubules'   = @('kid-tubules.jpg', 270, 0, 1530, 1280)
+  'kid-medulla'   = @('kid-medulla-2.jpg', 0, 0, 0, 0)
+  'kid-tem'       = @('kid-tem.jpg', 465, 12, 942, 772)
+  'kid-sem'       = @('kid-sem.gif', 0, 0, 0, 0)
+  'kid-efface'    = @('kid-patho-efface.jpg', 5, 38, 1005, 362)
+  'kid-jga'       = @('kid-jga-2.jpg', 0, 0, 0, 0)
 }
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 function Save-Jpeg($bmp, $path, $q) {

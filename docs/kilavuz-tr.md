@@ -215,7 +215,9 @@ Sol paneldeki **Araçlar** bölümü:
   üstündeki **Prostat | Böbrek** seçicisiyle organ değişir). Mod sol böbreği gösterir. Üç sekme:
   **Mikro**: altı basamak (korteks ve medulla, nefron ve toplayıcı kanal, böbrek cisimciği, kan-idrar bariyeri, tübül
   kesitlerinin karşılaştırması, jukstaglomerüler aygıt); her basamakta şematik 3B sahne, tıklanabilir öğeler, sınav maddeleri
-  ve açılır karşılaştırma tabloları.
+  ve açılır karşılaştırma tabloları. Her basamakta **Şema | Präparat** düğmeleriyle gerçek mikroskop fotoğrafları açılır
+  (11 fotoğraf: fetal böbrek, korteks, PAS boyalı böbrek cisimciği, RPGN'de hilaller, podositin elektron mikroskobu
+  görüntüleri, ayaksı uzantı silinmesi, tübüller, medulla, macula densa).
   **Nefron**: böbreğin fizyolojisi, kalbin Kanallar sekmesinin karşılığı. **Segmente**: bir segmente tıkla, hücresi yanında
   büyür; taşıyıcılara tıklayınca kartı açılır (taşıdığı iyonlar, ilaçlar, klinik). Eğri tübül boyunca kalan su ve Na⁺ payını
   ve ozmolaliteyi gösterir; eğrideki beyaz noktayı sürükleyebilirsin. **Konzentrierung**: karşı akım sistemi adım adım,
