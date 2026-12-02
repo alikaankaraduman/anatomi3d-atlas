@@ -242,6 +242,13 @@ Sol paneldeki **Araçlar** bölümü:
   sahnede işaretlenir, eğri kesik çizgili normal eğriyle karşılaştırılır.
   **Test**: iki konu (Histologie, Atmung), Almanca / Türkçe. Sorular deneme sınavına da girer ("Akciğer histolojisi",
   "Akciğer fizyolojisi"). Sahneler ve eğriler şematiktir; metinleri bir hekim denetlemedi.
+- **Karaciğer (mikro)** (Araçlar › Çalışma modları › Karaciğer (mikro); karaciğerin, segmentlerinin ya da safra kesesinin
+  bilgi kartındaki **Mikro (histoloji)** düğmesi; aramada "Karaciğer histolojisi"; bağlantı `#m=micro:liver`; panelin
+  üstündeki organ seçicisiyle organ değişir). Şimdilik yalnız histoloji, iki sekme: **Mikro** (altı basamak: karaciğerin
+  yapısı, damarları ve safra yolları; karaciğer lobülü ve asinus; sinüzoid ve Disse aralığı; hepatosit; safra yolları ve
+  safra kesesi; karaciğer hastalıklarının karşılaştırması) ve **Test** (deneme sınavında "Karaciğer histolojisi"). Bir
+  yapıya (etikete, listedeki satıra ya da sahnedeki parçaya) tıkla: açıklaması panelde açılır. Lobül basamağında kan
+  periportal alandan merkeze, safra ters yöne akar; asinus zonları renkli. Preparat fotoğrafı henüz yok.
 - **Präparat-Testat** (Araçlar › Präparat-Testat, deneme sınavının altında; aramada "präparat"; bağlantı `#m=testat`):
   Mikro modlarının gerçek fotoğraflarıyla Histoloji Testat çalışması. "Strukturen": sarı halkadaki yapı hangisi (şıklar aynı
   fotoğrafın öteki yapıları); "Präparate": işaretsiz fotoğraf hangi preparat. Organları, soru türünü, sayıyı ve kaynağı

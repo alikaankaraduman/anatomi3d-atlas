@@ -1,5 +1,5 @@
-// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat, böbrek ve
-// akciğer; ileride karaciğer gibi organlar ORGANS tablosuna birer satır ve birer sahne dosyasıyla eklenir (kalbin ve
+// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat, böbrek, akciğer
+// ve karaciğer; yeni bir organ ORGANS tablosuna bir satır ve bir sahne dosyasıyla eklenir (kalbin ve
 // beynin Mikro sekmeleri kendi modlarındadır: heart-micro.js, brain.js). Görünümün kendisi micro-view.js'tir: şematik 3B
 // basamaklar, metinler, sorular, gerçek preparat fotoğrafları.
 // Sağ panel: "Mikro (histoloji)" çipi, organ seçici (birden çok organ varsa), organ başlığı, sekmeler:
@@ -12,7 +12,8 @@
 //    testte, konu süzgeciyle (Histologie | ek sekmenin konusu). 3B görünümde organ ve komşuları saydam bağlam.
 // Mod izole görünümle yaşar (state.primary = { type: 'micro' }): izolasyondan çıkılınca (Esc, "Çık") sahneler ve etiketler
 // kaldırılır (sync). Organ yalnız bir bedende varsa (prostat: erkek) moda girilirken o bedene geçilir ve bildirilir; iki
-// bedende de olan organda (böbrek, akciğer) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre yenilenir.
+// bedende de olan organda (böbrek, akciğer, karaciğer) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre
+// yenilenir.
 // Derin bağlantı: #m=micro:<organ>[:basamak[:preparat]], #m=micro:<organ>:quiz, ek sekme için
 // #m=micro:<organ>:<ek sekme anahtarı>[:<sekmenin kendi alt adresi>] (böbrek: #m=micro:kidney:nephron[:görünüm[:anahtar]],
 // akciğer: #m=micro:lung:resp[:görünüm[:anahtar]]).
@@ -28,6 +29,7 @@ import * as KIDNEY from './micro-scenes-kidney.js';
 import { createNephron } from './kidney-nephron.js';
 import * as LUNG from './micro-scenes-lung.js';
 import { createBreath } from './lung-breath.js';
+import * as LIVER from './micro-scenes-liver.js';
 
 // Organlar. Bir organ:
 //  - title (Türkçe), la, short (Araçlar > Çalışma modları düğmesi), hint (düğmenin ve kart düğmesinin ipucu)
@@ -37,7 +39,7 @@ import { createBreath } from './lung-breath.js';
 //    kartındaki "Mikro" düğmesi iki yanın kartında da çıkar.
 //  - parts: organın kendisi (model adları): büyüteç halkası bunun üstüne konur, bilgi kartında "Mikro" düğmesi çıkar
 //  - card: bilgi kartında "Mikro" düğmesinin çıktığı model adları (verilmezse parts; akciğerde iki akciğerin beş lobu: mod
-//    yine kendi yanını gösterir)
+//    yine kendi yanını gösterir; karaciğerde "Liver", sekiz segment ve safra kesesi)
 //  - near: ilk basamakta organla birlikte saydam görünen ve kadraja giren yakın komşular
 //  - far: saydam görünen ama kadraja girmeyen uzun komşular (ör. üretra, üreter)
 //  - dataUrl, slidesUrl (dosya yoksa preparat düğmeleri çıkmaz), scenes: sahne dosyası ({ SCENES, LAB, DRAWN })
@@ -58,6 +60,16 @@ import { createBreath } from './lung-breath.js';
 // yan alanı yok; side: 'l' paneldeki "Sol" çipi içindir), yakın komşular sol ana bronş, sol lob bronşları ve sol segment
 // bronşları, uzak komşu trakea; yalnız organ sistemi. Büyüteç akciğerin yan (kostal, +x) yüzündedir, sahne akciğerin
 // +x yanında durur ve organın boyuna göre 2 kat büyütülür. Bilgi kartındaki düğme iki akciğerin beş lobunda da çıkar.
+// Karaciğer: tek organ (yan yok), iki bedende de; yalnız histoloji (ek sekme yok; ileride fizyoloji sekmesi `bili`).
+// Modelde "Liver" bütün organdır, sekiz segment ("… segment of liver (I)" … "(VIII)") onun yüzeyini paylaşan ayrı
+// parçalardır: mod yalnız "Liver"ı kullanır (segmentler izolasyonda gizli kalır, saydam iki kat yüzey olmasın); yakın
+// komşular safra kesesi ve koledok (organ sistemi). Damarlar (V. portae, A. hepatica propria, Vv. hepaticae) damar
+// sistemindedir: moda girmez (telefonda fazladan sistem yüklenmesin). Büyüteç karaciğerin ön-alt yüzünde (sol lobun ön
+// yüzü, III. segment, alt kenarın hemen üstü), sahne karaciğerin +x kenarının 3 cm ötesinde, 2 kat büyütülmüş. Bilgi
+// kartındaki düğme "Liver", sekiz segment ve safra kesesinin kartında çıkar.
+const LIVER_SEGMENTS = ['Posterior segment of liver (I)', 'Left posterior lateral segment of liver (II)', 'Left anterior lateral segment of liver (III)',
+  'Left medial segment of liver (IV)', 'Anterior medial segment of liver (V)', 'Anterior lateral segment of liver (VI)', 'Posterior lateral segment of liver (VII)',
+  'Posterior medial segment of liver (VIII)'];
 const LEFT_SEGMENTAL = ['Apicoposterior segmental bronchus of left lung (BI+BII)', 'Anterior segmental bronchus of left lung (BIII)',
   'Superior lingular segmental bronchus of left lung (BIV)', 'Inferior lingular segmental bronchus of left lung (BV)', 'Superior segmental bronchus of left lung (BVI)',
   'Anteromedial basal segmental bronchus of left lung', 'Medial basal segmental bronchus of left lung (BVII)', 'Anterior basal segmental bronchus of left lung (BVIII)',
@@ -90,6 +102,15 @@ export const ORGANS = {
     dataUrl: 'data/micro-lung.json', slidesUrl: 'data/lung-slides.json', scenes: LUNG,
     lens: [9, -2, 1], lensR: 1.1, beside: { gap: 3, scale: 2 }, color: 0xd98f95, nearColor: 0xd9b9a8,
     physio: { key: 'resp', label: 'Solunum', cat: 'resp', create: createBreath },
+  },
+  liver: {
+    title: 'Karaciğer', la: 'Hepar', short: 'Karaciğer (mikro)',
+    hint: 'Karaciğerin mikroskobik anatomisi: yapı, damarlar ve safra yolları, karaciğer lobülü ve asinus, sinüzoid ve Disse aralığı, hepatosit, safra yolları ve safra kesesi, hastalıklar; test',
+    sys: ['organ'],
+    parts: ['Liver'], near: ['Gallbladder', 'Bile duct'], far: [],
+    card: ['Liver', ...LIVER_SEGMENTS, 'Gallbladder'],
+    dataUrl: 'data/micro-liver.json', slidesUrl: 'data/liver-slides.json', scenes: LIVER,
+    lens: [4, -2, 9], lensR: 0.9, beside: { gap: 3, scale: 2 }, color: 0xb8684f, nearColor: 0xd9b9a8,
   },
 };
 const FIRST = Object.keys(ORGANS)[0];
@@ -265,7 +286,7 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     enter, sync, highlight, onPick, pickAt, panelHTML, click, spec,
     isActive: () => active, hideTips: () => active && o.tab === 'quiz',
     // bilgi kartı: bu model parçasının (adı ve bedeni) Mikro modu olan organı; yoksa null (çift organda iki yan da;
-    // akciğerde card listesindeki beş lob)
+    // akciğerde card listesindeki beş lob, karaciğerde segmentler ve safra kesesi)
     forPart: r => Object.keys(ORGANS).find(k => (ORGANS[k].card || ORGANS[k].parts).includes(r.n) && (!ORGANS[k].sex || !r.x || r.x === ORGANS[k].sex)) || null,
     // test ve hata ayıklama için (window.__anatomi.micro): açık organ, sekme, organın micro-view örneği, ek sekmesi
     // (yoksa null), testi ve modelde kullanılan kayıt kümeleri (parts, core, ghost, all)

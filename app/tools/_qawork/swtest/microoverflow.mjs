@@ -1,4 +1,4 @@
-// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek, akciğer; böbreğin "Nefron" ve akciğerin
+// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer; böbreğin "Nefron" ve akciğerin
 // "Solunum" ek sekmesi ve iki konulu testleri dahil) telefon genişliğinde (375x812) panel taşması:
 // heartoverflow.mjs'in genel hâli (microlib.mjs checkOverflow). Her basamakta her öğe kartı açıkken, açılır tablolar
 // açıkken, varsa her preparat ve her işareti seçiliyken, Test sekmesinde (soru ve cevaplanmış soru) panelin yatay taşması
@@ -12,6 +12,7 @@ const TARGETS = [
   { name: 'prostat', hash: '#m=micro:prostate', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt' },
   { name: 'böbrek', hash: '#m=micro:kidney', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['neph', 'micro'], physio: '#m=micro:kidney:nephron', views: ['', ':conc', ':mod'] },
   { name: 'akciğer', hash: '#m=micro:lung', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['resp', 'micro'], physio: '#m=micro:lung:resp', views: ['', ':gas', ':mod'] },
+  { name: 'karaciğer', hash: '#m=micro:liver', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt' },
 ];
 const c = await connect();
 const T = tools(c, 375), { ev } = T;
@@ -21,8 +22,8 @@ for (const t of TARGETS) {
   const ok = await start(c, ORIGIN + t.hash, `window.__anatomi?.state?.primary?.type === '${t.prim}' && !!${t.view}.data`, 375, 812, { settle: 2000 });
   if (!ok) { bad.push({ where: t.name, error: 'açılmadı' }); continue; }
   let n = await checkOverflow(c, T, t.view, t.name, note);
-  const clipped = await ev(`[...document.querySelectorAll('#info .htabs button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)`);
-  if (clipped.length) bad.push({ where: `${t.name} sekme satırı`, clipped });
+  const clipped = await ev(`[...document.querySelectorAll('#info .htabs button, #info .mm-organs button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)`);
+  if (clipped.length) bad.push({ where: `${t.name} sekme satırı / organ seçici`, clipped });
   // Test sekmesi: soru, cevaplanmış soru (açıklama kutusuyla)
   await ev(`(() => { document.querySelector('#info [${t.tab}="quiz"]')?.click(); return 1; })()`); await c.sleep(1200);
   if (t.prim === 'brain') { await ev(`(() => { document.querySelector('#info [data-zm="facts"]')?.click(); return 1; })()`); await c.sleep(300); await ev(`(() => { document.querySelector('#info [data-zc="micro"]')?.click(); return 1; })()`); await c.sleep(400); }

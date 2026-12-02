@@ -245,8 +245,9 @@ export function createUI({ state, model, actions }) {
     return null;
   }
   const cranialBtn = num => (num === null ? '' : `<div class="btns"><button data-act="cn" data-tab="${num}" title="Beyin çalışma modu, Sinirler: I–XII beyin sapından çıkış yerleriyle renkli ve etiketli; beyin ve kafatası saydam">Kraniyal sinirler görünümü${num ? ` (${num})` : ''}</button></div>`);
-  // organın mikroskobik anatomisi (micro-mode.js ORGANS: prostat, böbrek, akciğer): kartta "Mikro (histoloji)" düğmesi
-  // (çift organda iki yanın kartında da çıkar, akciğerde beş lobun kartında; mod kendi yanını gösterir)
+  // organın mikroskobik anatomisi (micro-mode.js ORGANS: prostat, böbrek, akciğer, karaciğer): kartta "Mikro (histoloji)"
+  // düğmesi (çift organda iki yanın kartında da çıkar, akciğerde beş lobun kartında, karaciğerde segmentlerin ve safra
+  // kesesinin kartında da; mod kendi yanını gösterir)
   const microBtn = r => { const m = actions.microFor?.(r); return m ? `<div class="btns"><button data-act="micro" data-tab="${esc(m.key)}" title="${esc(m.hint || '')}">Mikro (histoloji): ${esc(m.title)}</button></div>` : ''; };
 
   const BRAIN_TAB = {
@@ -531,6 +532,8 @@ export function createUI({ state, model, actions }) {
       words: 'akciğer histolojisi, akciğer, akciger, lunge, lung, pulmo, histoloji, histologie, mikro, mikroskobik, atmungsorgane, respiratorisches epithel, flimmerepithel, becherzellen, bronchus, bronş, bronchiolus, bronşiyol, club-zellen, clara-zellen, alveole, alveol, pneumozyt, pnömosit, surfactant, sürfaktan, alveolarmakrophage, blut-luft-schranke, kan-hava bariyeri, emphysem, amfizem' },
     { key: 'lresp', label: 'Solunum fizyolojisi (Akciğer)', sub: 'Mikro modu › Akciğer › Solunum: solunum mekaniği ve akciğer hacimleri, gaz değişimi ve taşınması, klinik tablolar', run: () => actions.microMode('lung:resp'),
       words: 'solunum fizyolojisi, solunum, atmung, respiration, akciğer fizyolojisi, lungenphysiologie, fizyoloji, physiologie, atemmechanik, solunum mekaniği, akciğer hacimleri, lungenvolumina, spirometrie, spirometri, vitalkapazität, vital kapasite, fev1, tiffeneau, compliance, kompliyans, gasaustausch, gaz değişimi, o2-bindungskurve, oksijen bağlanma eğrisi, bohr, haldane, partialdruck, kısmi basınç, obstruktiv, restriktiv, hipoksi, hypoxie' },
+    { key: 'hpmicro', label: 'Karaciğer histolojisi (Mikro)', sub: 'Mikro modu › Karaciğer: lobül ve asinus, sinüzoid ve Disse aralığı, hepatosit, safra yolları ve safra kesesi, hastalıklar', run: () => actions.microMode('liver'),
+      words: 'karaciğer histolojisi, karaciğer, karaciger, leber, liver, hepar, histoloji, histologie, mikro, mikroskobik, verdauungsorgane, leberläppchen, karaciğer lobülü, lobulus, zentralvene, vena centralis, periportalfeld, glisson-trias, portal triad, leberazinus, azinus, rappaport, hepatozyt, hepatosit, hepatocyte, sinusoid, sinüzoid, kupffer-zellen, kupffer, ito-zellen, ito, sternzellen, disse-raum, disse, gallenkanälchen, safra kanalikülü, gallenblase, safra kesesi, gallenwege, safra yolları, cholangiozyten, steatose, zirrhose, siroz, hepatitis, cholestase' },
     { key: 'bmicro', label: 'Beyin histolojisi (Mikro)', sub: 'Beyin modu › Mikro: korteks tabakaları, nöron, glia, sinaps, beyincik, beyin zarları', run: () => actions.brainMode('micro'),
       words: 'beyin histolojisi, sinir dokusu, nervengewebe, histoloji, histologie, mikro, mikroskobik, korteks, isocortex, nöron, neuron, nervenzelle, glia, gliazellen, astrozyt, oligodendrozyt, mikroglia, sinaps, synapse, purkinje, kleinhirnrinde, blut-hirn-schranke, kan beyin bariyeri, markscheide, miyelin, ranvier, nissl, meningen, hirnhäute' },
     { key: 'testat', label: 'Präparat-Testat (histoloji fotoğrafları)', sub: 'Araçlar › gerçek preparat fotoğraflarında işaretli yapıyı ve preparatı tanıma: kalp, prostat, beyin, böbrek, akciğer', run: () => actions.slideTest(),

@@ -132,7 +132,7 @@ const STR = {
     'ex.back': 'Zurück zum Ergebnis',
     'subj.brain': 'Gehirn und Nervensystem', 'subj.loco': 'Bewegungsapparat', 'subj.muscles': 'Muskeln', 'subj.heart': 'Herz', 'subj.heartmicro': 'Herz: Histologie', 'subj.heartchan': 'Herz: Ionenkanäle und Physiologie',
     'subj.microprostate': 'Prostata: Histologie', 'subj.microbrain': 'Gehirn: Histologie', 'subj.microkidney': 'Niere: Histologie', 'subj.kidneyphys': 'Niere: Physiologie',
-    'subj.microlung': 'Lunge: Histologie', 'subj.lungphys': 'Lunge: Physiologie',
+    'subj.microlung': 'Lunge: Histologie', 'subj.lungphys': 'Lunge: Physiologie', 'subj.microliver': 'Leber: Histologie',
     'subj.situs': 'Bauchsitus', 'subj.thorax': 'Thorax und Atmung', 'subj.uro': 'Urogenitalsystem und Becken', 'subj.head': 'Kopf und Hals',
     'subj.vessels': 'Gefäße der Extremitäten', 'subj.lymph': 'Lymphsystem', 'subj.sect': 'Schnittanatomie', 'subj.patho': 'Topographische Pathologie',
     // veride title_de'si olmayan tur sekmeleri (sınavın alt konusu, sahne düğmesinin title'ı)
@@ -230,7 +230,7 @@ const STR = {
     'ex.back': 'Sonuca dön',
     'subj.brain': 'Beyin ve sinir sistemi', 'subj.loco': 'Hareket sistemi', 'subj.muscles': 'Kaslar', 'subj.heart': 'Kalp', 'subj.heartmicro': 'Kalp histolojisi', 'subj.heartchan': 'Kalp fizyolojisi: iyon kanalları',
     'subj.microprostate': 'Prostat histolojisi', 'subj.microbrain': 'Beyin histolojisi', 'subj.microkidney': 'Böbrek histolojisi', 'subj.kidneyphys': 'Böbrek fizyolojisi',
-    'subj.microlung': 'Akciğer histolojisi', 'subj.lungphys': 'Akciğer fizyolojisi',
+    'subj.microlung': 'Akciğer histolojisi', 'subj.lungphys': 'Akciğer fizyolojisi', 'subj.microliver': 'Karaciğer histolojisi',
     'subj.situs': 'Karın - Situs', 'subj.thorax': 'Göğüs ve solunum', 'subj.uro': 'Ürogenital ve pelvis', 'subj.head': 'Baş-boyun',
     'subj.vessels': 'Ekstremite damarları', 'subj.lymph': 'Lenf sistemi', 'subj.sect': 'Kesit anatomisi', 'subj.patho': 'Topografik patoloji',
     'tab.liver': 'Karaciğer, safra yolları, pankreas',

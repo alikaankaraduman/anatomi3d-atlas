@@ -29,7 +29,7 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node run.mjs first|reload|state|eval [adres] [...]`: tek tek adımlar (ilk açılış, yeniden yükleme, durum, sayfada JS).
 - `node locsweep.mjs [adres]` (`SEX=f`: kadın model): patoloji vakalarının hepsinde 3B lezyon bulma görevini
   (`../patho-loc-sweep.js`) çalıştırır; doğru noktaya tıklamanın doğru sayılmasını ve vakanın açılmasını denetler.
-- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 24 modu açar; yatay taşma ve konsol hatası arar,
+- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 40 modu açar; yatay taşma ve konsol hatası arar,
   her mod için `mobile-<n>.png` yazar.
 - `node quizflow.mjs [adres]`: modların ve turların testlerinde çoktan seçmeli soruları cevaplar (her birinde 6 soru);
   ilerlemenin kaydedildiğini ve konsol hatası olmadığını denetler.
@@ -49,8 +49,8 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   sayfayı yeniler ve test yarıda düşer.
 - `node heartoverflow.mjs [adres]`: aynı iki sekmede 375 px genişlikte panel taşması; her öğe, kanal, adım ve etki
   kartı açıkken ölçer (`bad` boş olmalı).
-- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung]`: beyin modunun Mikro sekmesi
-  (`#m=brain:micro`) ve organ histolojisi modu (`#m=micro:prostate`, `#m=micro:kidney`, `#m=micro:lung`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
+- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung | liver]`: beyin modunun Mikro sekmesi
+  (`#m=brain:micro`) ve organ histolojisi modu (`#m=micro:prostate`, `#m=micro:kidney`, `#m=micro:lung`, `#m=micro:liver`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
   `microlib.mjs`): her basamakta bütün öğelerin etiketi, etiketin seçmesi, 3B parçanın gerçek fareyle tıklanması, varsa
   preparat fotoğrafları. Ek olarak ilk basamağın yerleşimi, derin bağlantıyla basamak, Test, sekme satırında kırpılan
   yazı, moddan çıkış; prostatta beden geçişi, bilgi kartındaki düğme, Araçlar düğmesi ve arama hızlı görünümleri.
@@ -63,7 +63,11 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   segment bronşları yakın, trakea uzak komşu; 16 kayıt), büyütecin yeri, basamağın açık adresi
   (`#m=micro:lung:micro:alveolus` yalın adrese döner), ek sekme "Solunum" sözleşme düzeyinde (`#m=micro:lung:resp[:mech |
   gas | mod]`), Test'te iki konu (Histologie | Atmung), beden değişimi, girişler (Araçlar düğmesi, beş lobun kartı, iki
-  arama hızlı görünümü). Organ seçicide üç organ beklenir.
+  arama hızlı görünümü). Karaciğerde aynı denetimler ek sekmesiz (`organChecks`, `x.physio: null`): kayıtlar yalnız "Liver",
+  safra kesesi ve koledok (sekiz segment parçası izolasyona girmez), yan çipi yok, büyüteç karaciğerin ön-alt yüzünde
+  (`x.lens: 'front'`), açık adres `#m=micro:liver:micro:sinusoid` yalın adrese döner, sekmeler Mikro | Test, Test'te tek
+  havuz (konu süzgeci yok), beden değişimi, Test'ten çıkış, girişler (Araçlar düğmesi, "Liver", sekiz segment ve safra
+  kesesinin kartı, arama hızlı görünümü). Organ seçicide dört organ beklenir (tek satırda, kırpılmadan).
   `problems` boş olmalı. Masaüstü (ör. `1400 900`) ve telefon (`375 812`) boyutunda çalıştır.
 - `node nephroncheck.mjs [adres] [genişlik yükseklik]`: böbreğin "Nefron" sekmesi (`kidney-nephron.js`): üç görünüm;
   her segment ve her segmentin her taşıyıcısı / filtrasyon öğesi için etiket, etikete tıklama, kart ve gerçek fareyle 3B
@@ -77,10 +81,12 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node testatcheck.mjs [adres] [genişlik yükseklik]`: Präparat-Testat (`testat.js`, `#m=testat`): havuzdaki bütün sorular
   (275) tek tek açılır; fotoğraf yüklendi mi (boyutu veriyle aynı), dört şık, yapı sorusunda halka işaretin yerinde (2,5 px),
   yatay taşma, doğru şıka gerçek fare tıklaması ("Richtig" ve ilerleme kaydı; her 7. soruda yanlış şık ve doğru adın
-  gösterilmesi), ilk 12 yapı sorusunda büyüteç. Ek olarak başlangıç ekranı, sonuç ve "Fehler wiederholen", dil düğmesi, her
-  organdan bir "Im Atlas öffnen" (pencere kapanır, fotoğraf kendi modunda açılır), Araçlar düğmesi, Esc, adres ve arama.
+  gösterilmesi), ilk 12 yapı sorusunda büyüteç. Ek olarak başlangıç ekranı (yalnız fotoğrafı olan organların çipi: karaciğerin
+  fotoğrafı yokken çipi çıkmaz; bir çipi kapatıp açınca kayıtlı seçim yine "hepsi"), sonuç ve "Fehler wiederholen", dil
+  düğmesi, sorusu olan her organdan bir "Im Atlas öffnen" (pencere kapanır, fotoğraf kendi modunda açılır), Araçlar
+  düğmesi, Esc, adres ve arama.
   2026-12-02: 1400x900 ve 375x812 üzerinde 275 / 275, `problems` boş. Soru havuzunun Node testi: `node tools/_qawork/testat-test.mjs`.
-- `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer) 375 px genişlikte panel taşması
+- `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer, karaciğer) 375 px genişlikte panel taşması
   (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte ve akciğerde iki
   konuyla) ve ek sekmede (Nefron, Solunum: üç görünüm, listedeki her öğe, adım ve etki); `bad` boş olmalı.
 - `microlib.mjs`: Mikro görünümlerinin ortak sınama parçaları (`start`, `tools`, `checkLevels`, `checkOverflow`);

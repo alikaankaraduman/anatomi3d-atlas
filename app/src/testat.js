@@ -1,6 +1,6 @@
-// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer;
-// public/data/<organ>-slides.json) karışık tanıma testi, Histoloji Testat'ı gibi. Soru havuzu src/testat-pool.js:
-// 's' işaretli yapı ("Welche Struktur ist markiert?"), 'p' preparatın kendisi ("Welches Präparat ist das?").
+// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer; karaciğer
+// fotoğrafları gelince o da; public/data/<organ>-slides.json) karışık tanıma testi, Histoloji Testat'ı gibi. Soru havuzu
+// src/testat-pool.js: 's' işaretli yapı ("Welche Struktur ist markiert?"), 'p' preparatın kendisi ("Welches Präparat ist das?").
 //  - Pencere deneme sınavı gibi 3B görünümün üstünde modal bir <dialog> (id testat); biçimleri sınavın .ex-* sınıflarıdır
 //    (style.css ':is(#exam, #testat)'), fotoğraf ve halka .tt-*. Araçlar düğmesi #testat-btn, arama, #m=testat.
 //  - Çalışma biçimi: her cevap hemen açıklanır (doğru şık, işaretin Türkçe açıklaması ya da preparatın tanıma ölçütleri),
@@ -18,13 +18,16 @@ import { shuffle } from './study.js';
 import { ukey } from './users.js';
 import { buildPool, distractors } from './testat-pool.js';
 
-// organlar: veri dosyası ve fotoğrafın atlas bağlantısı (#m=…; basamak = fotoğrafın ilk basamağı)
+// organlar: veri dosyası ve fotoğrafın atlas bağlantısı (#m=…; basamak = fotoğrafın ilk basamağı). Havuzda sorusu olmayan
+// organın (fotoğrafı henüz yok: karaciğer, liver-slides.json boş liste; ya da dosyası yüklenemedi) başlangıç ekranında
+// çipi çıkmaz; ayarlardaki organ listesi (S.org) bundan etkilenmez: fotoğraflar gelince organ kendiliğinden seçimdedir.
 export const ORGANS = [
   { key: 'heart', url: 'data/heart-slides.json', de: 'Herz', tr: 'Kalp', link: (lv, k) => `heart:micro:${lv}:${k}` },
   { key: 'prostate', url: 'data/prostate-slides.json', de: 'Prostata', tr: 'Prostat', link: (lv, k) => `micro:prostate:${lv}:${k}` },
   { key: 'brain', url: 'data/brain-slides.json', de: 'Gehirn', tr: 'Beyin', link: (lv, k) => `brain:micro:${lv}:${k}` },
   { key: 'kidney', url: 'data/kidney-slides.json', de: 'Niere', tr: 'Böbrek', link: (lv, k) => `micro:kidney:${lv}:${k}` },
   { key: 'lung', url: 'data/lung-slides.json', de: 'Lunge', tr: 'Akciğer', link: (lv, k) => `micro:lung:${lv}:${k}` },
+  { key: 'liver', url: 'data/liver-slides.json', de: 'Leber', tr: 'Karaciğer', link: (lv, k) => `micro:liver:${lv}:${k}` },
 ];
 const SET_KEY = ukey('anatomi3d.testat.v1');
 const HIST_KEY = ukey('anatomi3d.testatHistory.v1');
@@ -135,6 +138,8 @@ export function createTestat({ onToggle, onLink } = {}) {
 
   // ---------- soru seçimi ----------
   const chosenOrg = () => new Set(S.org || ORGANS.map(o => o.key));
+  // başlangıç ekranında çipi çıkan organlar: havuzda en az bir sorusu olanlar (soru türünden bağımsız)
+  const shownOrg = () => ORGANS.filter(o => pool.some(q => q.organ === o.key));
   const inPool = (q, org = chosenOrg()) => org.has(q.organ) && (S.type === 'mix' || q.type === S.type);
   function draw() {
     const org = chosenOrg(), list = pool.filter(q => inPool(q, org));
@@ -199,7 +204,7 @@ export function createTestat({ onToggle, onLink } = {}) {
         ${run ? `<div class="ex-resume" role="status"><span>${L('resume', run.cur + 1, run.qs.length)}</span><button class="ex-primary" data-a="resume">${L('continue')}</button></div>` : ''}
         ${fail.length ? `<div class="ex-err" role="alert">${L('failed', esc(fail.join(', ')))}</div>` : ''}
         <section><div class="ex-lbl">${L('organs')} <span class="ex-links"><button data-a="all">${L('all')}</button> / <button data-a="none">${L('none')}</button></span></div>
-          <div class="ex-chips">${ORGANS.map(o => `<button class="ex-chip${org.has(o.key) ? ' on' : ''}" data-org="${o.key}" aria-pressed="${org.has(o.key)}">${esc(orgName(o.key))} <small>${pool.filter(q => q.organ === o.key && byType(q)).length}</small></button>`).join('')}</div></section>
+          <div class="ex-chips">${shownOrg().map(o => `<button class="ex-chip${org.has(o.key) ? ' on' : ''}" data-org="${o.key}" aria-pressed="${org.has(o.key)}">${esc(orgName(o.key))} <small>${pool.filter(q => q.organ === o.key && byType(q)).length}</small></button>`).join('')}</div></section>
         <section><div class="ex-lbl">${L('type')}</div>${seg('type', TYPES.map(t => [t, L('t.' + t)]), S.type)}<div class="ex-note">${L('n.' + S.type)}</div></section>
         <section><div class="ex-lbl">${L('count')}</div>${seg('n', COUNTS.map(c => [c, c || L('countAll')]), S.n)}</section>
         <section><div class="ex-lbl">${L('src')}</div>${seg('src', [['all', L('src.all')], ['weak', L('src.weak')]], S.src)}
@@ -323,7 +328,8 @@ export function createTestat({ onToggle, onLink } = {}) {
     if (d.org) {
       const cur = chosenOrg();
       if (cur.has(d.org)) cur.delete(d.org); else cur.add(d.org);
-      S.org = cur.size === ORGANS.length ? null : [...cur]; saveSettings(); render(); return;
+      // çipi görünen bütün organlar seçiliyse "hepsi" (null): çipi gizli organ (fotoğrafı henüz yok) listeden düşmez
+      S.org = shownOrg().every(o => cur.has(o.key)) ? null : [...cur]; saveSettings(); render(); return;
     }
     if (d.opt != null) { answer(+d.opt); return; }
     switch (d.a) {

@@ -2,9 +2,11 @@
 // dört şık var mı, yapı sorusunda halka işaretin yerinde ve fotoğrafın içinde mi, pencerede yatay taşma var mı, doğru şıka
 // gerçek fareyle tıklayınca "Richtig" ve ilerleme kaydı geliyor mu. Her 7. soruda yanlış şık (Falsch + doğru adın
 // gösterilmesi), ilk 12 yapı sorusunda büyüteç (fotoğrafa tıklama: halka büyütülmüş fotoğrafta yerinde kalır).
-// Ek olarak: başlangıç ekranı (organ çipleri, sayılar), sonuç ekranı ve "Fehler wiederholen", dil düğmesi, her organdan
-// bir fotoğrafın "Im Atlas öffnen" bağlantısı (pencere kapanır, fotoğraf kendi modunda açılır), Araçlar düğmesi, Esc ve
-// adres (#m=testat), arama hızlı görünümü. `problems` boş olmalı.
+// Ek olarak: başlangıç ekranı (organ çipleri: yalnız fotoğrafı, yani sorusu olan organlar; karaciğerin fotoğrafı henüz yok,
+// liver-slides.json boş liste: çipi çıkmaz, fotoğraflar gelince kendiliğinden girer; bir çipi kapatıp açınca kayıtlı
+// organ seçimi yeniden "hepsi" olur ve kapalıyken çipi gizli organı da içerir), sonuç ekranı ve "Fehler wiederholen", dil
+// düğmesi, sorusu olan her organdan bir fotoğrafın "Im Atlas öffnen" bağlantısı (pencere kapanır, fotoğraf kendi modunda
+// açılır), Araçlar düğmesi, Esc ve adres (#m=testat), arama hızlı görünümü. `problems` boş olmalı.
 // Kullanım: node testatcheck.mjs [adres] [genişlik yükseklik]   (önce geliştirme sunucusu ve başsız Edge, README.md)
 import { connect } from './cdp.mjs';
 import { start, tools } from './microlib.mjs';
@@ -16,8 +18,23 @@ const bad = m => { if (out.problems.length < 60) out.problems.push(m); };
 const ok = await start(c, ORIGIN + '#m=testat', 'window.__anatomi?.testat?.pool?.length > 0 && window.__anatomi.testat.view === "start"', W, H);
 if (!ok) { bad('Testat açılmadı'); console.log(JSON.stringify(out, null, 1)); process.exit(1); }
 const TT = 'window.__anatomi.testat';
-out.start = await ev(`(() => { const d = document.getElementById('testat'); return { open: d.open, hash: location.hash, chips: [...d.querySelectorAll('[data-org]')].map(b => b.textContent.trim()), sum: d.querySelector('.ex-sum')?.textContent, pool: ${TT}.pool.length }; })()`);
-if (!out.start.open || out.start.hash !== '#m=testat' || out.start.chips.length !== 5) bad('başlangıç: ' + JSON.stringify(out.start));
+// src/testat.js ORGANS sırası; fotoğrafı olan (veri dosyasındaki liste boş olmayan) organların çipi çıkar
+const ORGS = ['heart', 'prostate', 'brain', 'kidney', 'lung', 'liver'];
+out.start = await ev(`(async () => { const d = document.getElementById('testat'), T = ${TT};
+  const withPhotos = []; for (const k of ${JSON.stringify(ORGS)}) { const r = await fetch('data/' + k + '-slides.json'); const j = r.ok ? await r.json() : null; if (j?.slides?.length) withPhotos.push(k); }
+  return { open: d.open, hash: location.hash, chips: [...d.querySelectorAll('[data-org]')].map(b => b.dataset.org), names: [...d.querySelectorAll('[data-org]')].map(b => b.textContent.trim()), withPhotos,
+    withQ: ${JSON.stringify(ORGS)}.filter(k => T.pool.some(q => q.organ === k)), sum: d.querySelector('.ex-sum')?.textContent, pool: T.pool.length }; })()`);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+if (!out.start.open || out.start.hash !== '#m=testat' || !same(out.start.chips, out.start.withQ) || !same(out.start.withQ, out.start.withPhotos) || out.start.chips.length < 5) bad('başlangıç: ' + JSON.stringify(out.start));
+// çipi gizli organ (fotoğrafı yok) kayıtlı seçimi bozmasın: bir çipi kapatınca liste gizli organı da içerir, yeniden
+// açınca seçim "hepsi" (null) olur
+out.start.toggle = await ev(`(async () => { const T = ${TT}, d = document.getElementById('testat'), w = ms => new Promise(r => setTimeout(r, ms)), s0 = T.settings.org;
+  T.settings.org = null; T.render(); await w(50); const k = d.querySelector('[data-org]').dataset.org;
+  d.querySelector('[data-org="' + k + '"]').click(); await w(50); const off = T.settings.org ? [...T.settings.org] : null;
+  d.querySelector('[data-org="' + k + '"]').click(); await w(50); const on = T.settings.org;
+  T.settings.org = s0; T.render(); return { k, off, on }; })()`);
+const hidden = ORGS.filter(k => !out.start.chips.includes(k));
+if (!out.start.toggle.off || out.start.toggle.off.includes(out.start.toggle.k) || hidden.some(k => !out.start.toggle.off.includes(k)) || out.start.toggle.on !== null) bad('organ seçimi: ' + JSON.stringify(out.start.toggle));
 
 // soruyu ekrana getir ve ölç
 const OPEN = i => `(async () => { const T = ${TT}; T.begin([T.pool[${i}]]); const d = document.getElementById('testat');
@@ -90,8 +107,8 @@ out.lang = await ev(`(async () => { const T = ${TT}, d = document.getElementById
   return { tr, de: d.querySelector('.ex-q').textContent, lang: d.lang }; })()`);
 if (out.lang.tr !== 'İşaretli yapı hangisi?' || out.lang.de !== 'Welche Struktur ist markiert?' || out.lang.lang !== 'de') bad('dil: ' + JSON.stringify(out.lang));
 
-// "Im Atlas öffnen": her organdan ilk fotoğraf
-for (const org of ['heart', 'prostate', 'brain', 'kidney', 'lung']) {
+// "Im Atlas öffnen": sorusu olan her organdan ilk fotoğraf
+for (const org of out.start.withQ) {
   await ev(`location.hash = '#m=testat'; 1`); await c.sleep(1500);
   const a = await ev(`(async () => { const T = ${TT}, d = document.getElementById('testat'), w = ms => new Promise(r => setTimeout(r, ms));
     if (!T.isOpen()) await T.open(); const q = T.pool.find(x => x.organ === '${org}' && x.type === 's'); T.begin([q]); T.answer(T.run.qs[0].ok); await w(50);

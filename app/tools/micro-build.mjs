@@ -1,16 +1,17 @@
-// "Mikro" (histoloji) görünümünün verisi: kendi modu olmayan organlar (prostat, böbrek, akciğer; src/micro-mode.js) ve
-// beyin modunun Mikro sekmesi (src/brain.js). Kalbinki ayrı derlenir (heart-micro-build.mjs: kanallar ve kalbe özgü
-// tablolar da orada); fizyoloji sekmelerinin verisi de ayrı: böbreğin "Nefron"u nephron-build.mjs, akciğerin "Solunum"u
-// breath-build.mjs.
+// "Mikro" (histoloji) görünümünün verisi: kendi modu olmayan organlar (prostat, böbrek, akciğer, karaciğer;
+// src/micro-mode.js) ve beyin modunun Mikro sekmesi (src/brain.js). Kalbinki ayrı derlenir (heart-micro-build.mjs: kanallar
+// ve kalbe özgü tablolar da orada); fizyoloji sekmelerinin verisi de ayrı: böbreğin "Nefron"u nephron-build.mjs, akciğerin
+// "Solunum"u breath-build.mjs.
 // Girdi: data/work/micro/<organ>/micro.json (yazan ve denetleyen ajanlar; kurallar data/work/micro/SPEC.md, böbrek için
-//        SPEC-KIDNEY.md, akciğer için SPEC-LUNG.md; kaynaklar dosyanın `sources` alanında kalır, uygulamaya gitmez).
+//        SPEC-KIDNEY.md, akciğer için SPEC-LUNG.md, karaciğer için SPEC-LIVER.md; kaynaklar dosyanın `sources` alanında
+//        kalır, uygulamaya gitmez).
 // Çıktı: public/data/micro-<organ>.json (src/micro-view.js okur).
 // Denetler: sabit anahtarlar (tools/micro-keys.mjs; sahne kodu onlara göre çizer: src/micro-scenes-<organ>.js), basamak
 // ve öğe metinleri, ek tablolar (extras), soru biçimi (dört şık, Almanca karşılığı aynı sayıda şık), şık uzunluğu (doğru
 // şık tek başına en uzun / en kısa olan soruların payı, iki dilde). Soruların `show` alanı (basamak anahtarı) `ref` olur:
 // study.js `show`u model parçası adı sayar.
 // Çalıştırma (app/ içinde):
-//   node tools/micro-build.mjs <organ>                derle ve yaz (organ: prostate | brain | kidney | lung)
+//   node tools/micro-build.mjs <organ>                derle ve yaz (organ: prostate | brain | kidney | lung | liver)
 //   node tools/micro-build.mjs <organ> --check        yalnız denetle, yazma
 //   node tools/micro-build.mjs <organ> --placeholder  YER TUTUCU veri yaz (içerik hazır değilken geliştirme için: anahtarlar
 //                                                     gerçek, metinler "geçici metin"; uygulama "Geçici içerik" çipi gösterir,
@@ -88,7 +89,10 @@ for (const L of M.levels || []) {
 // ek tablolar
 const extras = M.extras || [];
 need(Array.isArray(extras), 'extras dizi değil');
-hint(extras.length <= 2, `extras: ${extras.length} tablo (SPEC: en çok 2)`);
+// tablo sayısı: organın SPEC'inden (karaciğer: toplam 3, basamak başına 2; ötekiler toplam 2)
+const xMax = ORGANS[organ].extrasMax || 2;
+hint(extras.length <= xMax, `extras: ${extras.length} tablo (SPEC: en çok ${xMax})`);
+if (xMax > 2 && Array.isArray(extras)) for (const k of LV) { const nx = extras.filter(x => x?.level === k).length; hint(nx <= 2, `extras: basamak ${k} için ${nx} tablo (SPEC: basamak başına en çok 2)`); }
 for (const [i, x] of (Array.isArray(extras) ? extras : []).entries()) {
   const id = `extras ${i + 1}`;
   need(LV.includes(x.level), `${id}: level "${x.level}" bilinmiyor`);
@@ -119,13 +123,15 @@ const quiz = quizIn.map((q, i) => {
 });
 need(new Set(quizIn.map(q => q.q)).size === quizIn.length, 'yinelenen soru metni');
 const n = quizIn.length, lo = n * 0.2, hi = n * 0.3;
-const [qMin, qMax] = ORGANS[organ].quiz || [24, 28];   // soru sayısı aralığı organın SPEC'inden (böbrek, akciğer 26-30)
+const [qMin, qMax] = ORGANS[organ].quiz || [24, 28];   // soru sayısı aralığı organın SPEC'inden (böbrek, akciğer, karaciğer 26-30)
 hint(n >= qMin && n <= qMax, `${n} soru (SPEC: ${qMin}-${qMax})`);
 console.log(`${organ}: ${(M.levels || []).length} basamak, ${(M.levels || []).reduce((a, l) => a + (l.items || []).length, 0)} öğe, ${extras.length} ek tablo, ${n} soru`);
 console.log(`  doğru şık tek başına en uzun: TR ${count.long}, DE ${count.longDe}; tek başına en kısa: TR ${count.short}, DE ${count.shortDe} (hedef her biri ${Math.ceil(lo)}-${Math.floor(hi)}: toplamın %20-30'u)`);
 for (const [k, v] of Object.entries(count)) hint(v >= lo && v <= hi, `şık uzunluğu: ${k} = ${v} (hedef ${Math.ceil(lo)}-${Math.floor(hi)})`);
 const perLevel = Object.fromEntries(LV.map(k => [k, quizIn.filter(q => q.show === k).length]));
 console.log('  basamak başına soru: ' + Object.entries(perLevel).map(([k, v]) => `${k} ${v}`).join(', '));
+const minLv = ORGANS[organ].minPerLevel || 0;   // karaciğer: her basamaktan en az 3 soru
+if (minLv) for (const [k, v] of Object.entries(perLevel)) hint(v >= minLv, `basamak ${k}: ${v} soru (SPEC: en az ${minLv})`);
 
 if (warn.length) console.warn('UYARI:\n - ' + warn.join('\n - '));
 if (errs.length) { console.error('HATA:\n - ' + errs.join('\n - ')); process.exit(1); }

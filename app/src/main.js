@@ -63,7 +63,7 @@ let brain = null;     // beyin çalışma modu (brain.js)
 let move = null;      // kol hareketi modu (motion.js)
 let loco = null;      // hareket sistemi çalışma modu (locomotor.js)
 let patho = null;     // patoloji vakaları (patho.js)
-let micro = null;     // organ histolojisi modu (micro-mode.js: kendi modu olmayan organların Mikro görünümü: prostat, böbrek, akciğer)
+let micro = null;     // organ histolojisi modu (micro-mode.js: kendi modu olmayan organların Mikro görünümü: prostat, böbrek, akciğer, karaciğer)
 let pathoIdx = null;  // patho-index.json: model adı -> vakalar (bilgi kartı)
 fetch('data/patho-index.json').then(r => (r.ok ? r.json() : null)).then(d => { pathoIdx = d; try { if (state.primary) refresh(); } catch { /* arayüz henüz kurulmadı: ilk çizim dizini kullanır */ } }).catch(() => {});
 let quiz = null;      // Aanki konu testi (quiz.js)

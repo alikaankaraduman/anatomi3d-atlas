@@ -56,6 +56,8 @@ function baseBanks(tours) {
     // akciğer (Mikro modu): Mikro sekmesinin histoloji soruları ve "Solunum" sekmesinin fizyoloji soruları (aynı kurallar)
     { key: 'microlung', title: 'Akciğer histolojisi', url: 'data/micro-lung.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     { key: 'lungphys', title: 'Akciğer fizyolojisi', url: 'data/lung-breath.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    // karaciğer (Mikro modu): şimdilik yalnız Mikro sekmesinin histoloji soruları (aynı kurallar)
+    { key: 'microliver', title: 'Karaciğer histolojisi', url: 'data/micro-liver.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     ...tours.filter(t => t.exam).map(t => ({
       key: t.key, title: t.exam, url: t.dataUrl,
       read: d => (d.tabs || []).flatMap(tab => (tab.quiz || []).map(f => [f, tab.title_tr || tab.key, tab.title_de || Tin('de', 'tab.' + tab.key) || tab.title_tr || tab.key])),

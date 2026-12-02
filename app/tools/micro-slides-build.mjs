@@ -1,5 +1,5 @@
 // "Mikro" (histoloji) görünümlerindeki gerçek preparat fotoğraflarının verisi: organ başına bir dosya (kalp, beyin, prostat, böbrek,
-// akciğer).
+// akciğer, karaciğer).
 // Girdi: data/work/micro/<organ>/slides.json (kalpte data/work/heart-micro/slides.json: başlıklar, açıklamalar, işaret
 //        yerleri: elle konur), data/histo/meta.json (Wikimedia Commons'tan indirilen dosyaların yazarı, lisansı, kaynak
 //        sayfası: histo-download.mjs) ve public/models/histo/<anahtar>.jpg (histo-process.ps1 ile kırpılmış / küçültülmüş
@@ -11,7 +11,7 @@
 // Denetler: her fotoğrafın dosyası var mı, boyutu, basamak anahtarları (tools/micro-keys.mjs), işaretler resmin içinde mi,
 // lisans ve kaynak bilgisi tam mı, anahtar başka bir organın dosyasında da geçiyor mu.
 // Çalıştırma (app/ içinde):
-//   node tools/micro-slides-build.mjs <organ>           derle ve yaz (organ: heart | prostate | brain | kidney | lung)
+//   node tools/micro-slides-build.mjs <organ>           derle ve yaz (organ: heart | prostate | brain | kidney | lung | liver)
 //   node tools/micro-slides-build.mjs <organ> --check   yalnız denetle, yazma
 //   node tools/micro-slides-build.mjs <organ> --empty   boş liste yaz (fotoğraf henüz yokken: uygulamada düğme çıkmaz)
 // Fotoğrafı olmayan organda girdi dosyası yoksa ve çıktı da yoksa boş liste yazılır (yayında 404 olmasın).
