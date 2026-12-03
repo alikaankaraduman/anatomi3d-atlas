@@ -1322,6 +1322,61 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 #labels .lbl.br-tg { border-color: rgba(255, 138, 101, 0.85); }
 #labels .lbl.br-num { font-variant-numeric: tabular-nums; color: #ffd9c9; opacity: 0.92; }
 #labels .lbl .br-lv { font-variant-numeric: tabular-nums; }
+/* karaciğerin "Safra" sekmesi (liver-bile.js): laboratuvar tablosu (#bl-lab), enterohepatik halka (#bl-ring), biçim
+   anahtarı, ikter türü rozeti, işaretli etiketler */
+.bl-plot { display: block; width: 100%; height: auto; user-select: none; }
+.bl-plot text { fill: #9aa2af; font-size: 10px; }
+.bl-plot .bl-k { fill: #d5dbe4; }
+.bl-plot .bl-lb { fill: #d5dbe4; font-size: 10.5px; }
+.bl-plot .bl-sl { fill: #7f8896; font-size: 8.5px; }
+.bl-plot .bl-val { fill: #c9d6e2; font-size: 9.5px; }
+.bl-plot .bl-chg { fill: #ffd479; font-weight: 700; }
+.bl-plot .bl-big { font-size: 12.5px; font-weight: 700; }
+.bl-plot .bl-grid { stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; stroke-dasharray: 2 3; }
+.bl-plot .bl-sep { stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; }
+.bl-plot .bl-bar { opacity: 0.92; }
+.bl-plot .bl-norm { fill: none; stroke: #c5ccd8; stroke-width: 1.1; stroke-dasharray: 3 2; }
+.bl-plot .bl-sym { stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.8; }
+.bl-plot .bl-sym.bl-npale { opacity: 0.45; stroke-dasharray: 2 2; }
+.bl-plot .bl-symt { fill: #10151c; font-size: 9px; font-weight: 700; }
+.bl-plot .bl-symt.w { fill: #fff; }
+.bl-plot .bl-chgs .bl-sym { stroke: #ffd479; stroke-width: 1.4; }
+.bl-plot .bl-chgs .bl-k { fill: #ffd479; font-weight: 700; }
+.bl-plot .bl-arc { fill: none; stroke-width: 7; stroke-linecap: round; opacity: 0.8; cursor: pointer; }
+.bl-plot .bl-arc:hover, .bl-plot .bl-arc.on { stroke-width: 10; opacity: 1; }
+.bl-plot .bl-arc.tx { stroke: #ff5a4d !important; stroke-dasharray: 5 3; opacity: 1; }
+.bl-plot .bl-arc.tu { stroke: #7dff8a !important; opacity: 1; }
+.bl-plot .bl-cl { cursor: pointer; font-size: 10.5px; }
+.bl-plot .bl-cl.on { fill: #19c8f5; font-weight: 700; }
+.bl-plot .bl-dir { fill: rgba(255, 255, 255, 0.55); }
+.bl-plot .bl-flow line { stroke: #9fd86a; } .bl-plot .bl-flow path { fill: #9fd86a; }
+.bl-plot .bl-flow.loss line { stroke: #b08850; } .bl-plot .bl-flow.loss path { fill: #b08850; }
+.bl-plot .bl-flow.bl-nf line { stroke: #9aa3b2; stroke-dasharray: 3 2; opacity: 0.7; } .bl-plot .bl-flow.bl-nf path { fill: none; stroke: #9aa3b2; stroke-width: 0.8; opacity: 0.7; }
+.bl-plot .bl-flow.tx line { stroke: #ff5a4d; } .bl-plot .bl-flow.tx path { fill: #ff5a4d; }
+.bl-plot .bl-flow.tu line { stroke: #7dff8a; } .bl-plot .bl-flow.tu path { fill: #7dff8a; }
+.bl-plot .bl-fxr line { stroke: #ff8ad8; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.bl-plot .bl-fxr text { fill: #ffb8e8; font-size: 8.5px; }
+.bl-plot .bl-fxr.tx line { stroke: #ff5a4d; } .bl-plot .bl-fxr.tu line { stroke: #7dff8a; }
+.bl-plot .bl-x { fill: #ff7a6e; font-weight: 700; } .bl-plot .bl-u { fill: #7dff8a; font-weight: 700; }
+.bl-plot .bl-dot { fill: #fff; stroke: #10151c; stroke-width: 1; }
+.bl-forms { flex-wrap: wrap; gap: 3px 10px; }
+.bl-forms span { display: inline-flex; align-items: center; gap: 4px; }
+.bl-forms .sw, .bl-steps .sw { width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.bl-legend { flex-wrap: wrap; gap: 4px 6px; }
+.bl-legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid #9aa3b2; margin-left: 4px; }
+.bl-legend i.n { border-top-style: dashed; } .bl-legend i.x { border-top: 2px dashed #ff5a4d; } .bl-legend i.u { border-top-color: #7dff8a; }
+.bl-tyh { margin: 6px 0 3px; font-size: 11px; color: #c9d6e2; }
+.bl-typebar { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; flex-wrap: wrap; }
+.bl-typebar small { color: var(--dim); }
+.chip.bl-type { font-weight: 700; }
+.chip.bl-type.pre { background: rgba(255, 106, 77, 0.2); color: #ffc2b5; }
+.chip.bl-type.intra { background: rgba(245, 214, 61, 0.2); color: #fff0a8; }
+.chip.bl-type.post { background: rgba(160, 200, 90, 0.2); color: #dff5b5; }
+.ch-chip.bl-chip.on { border-color: var(--accent); background: rgba(25, 200, 245, 0.16); }
+.ch-chip.bl-chip small { color: var(--dim); }
+#labels .lbl.bl-tg { border-color: rgba(255, 138, 101, 0.85); }
+#labels .lbl.bl-num { font-variant-numeric: tabular-nums; color: #ffd9c9; opacity: 0.92; }
+#labels .lbl.bl-amt { color: #e6f7c8; }
 
 /* ---------- Präparat-Testat (testat.js): sınav penceresinin biçimleri (:is(#exam, #testat)) + fotoğraf, halka, büyüteç ---------- */
 /* geniş ekranda sınav penceresinden büyük (fotoğraf ve şıklar yan yana); telefon ve alçak ekran kuralları (yukarıda) olduğu gibi */

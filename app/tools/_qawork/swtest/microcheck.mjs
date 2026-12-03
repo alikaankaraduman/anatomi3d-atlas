@@ -11,10 +11,10 @@
 // segment parçası izolasyonun dışında), büyütecin yeri (geniş ekranda böbrek ve akciğerde organın yan yüzünde, karaciğerde
 // ön-alt yüzünde; sahne organın +x yanında), basamağın açık adresi (böbrekte `nephron` basamağıyla sekmenin çakışması:
 // #m=micro:kidney:micro:nephron; akciğerde ve karaciğerde çakışma yok: açık biçim yalın adrese döner), varsa organa özel
-// ek sekme ("Nefron" / "Solunum": sekme sırası, derin bağlantı #m=micro:<organ>:<sekme>[:görünüm], sekmeler arası geçiş,
-// çıkışta sahnenin gizlenmesi: yalnız sözleşme düzeyinde; sekmenin içini swtest/nephroncheck.mjs (böbrek) ve
-// breathcheck.mjs (akciğer) dener), Test'te iki konu (Histologie | Nephron / Atmung; ek sekmesi olmayan karaciğerde tek
-// havuz, konu süzgeci yok), beden değişince modun açık kalması, girişler (Araçlar düğmesi, organın iki yanının, akciğerin
+// ek sekme ("Nefron" / "Solunum" / "Safra": sekme sırası, derin bağlantı #m=micro:<organ>:<sekme>[:görünüm], sekmeler
+// arası geçiş, çıkışta sahnenin gizlenmesi: yalnız sözleşme düzeyinde; sekmenin içini swtest/nephroncheck.mjs (böbrek),
+// breathcheck.mjs (akciğer) ve bilecheck.mjs (karaciğer) dener), Test'te iki konu (Histologie | Nephron / Atmung / Galle und
+// Bilirubin), beden değişince modun açık kalması, girişler (Araçlar düğmesi, organın iki yanının, akciğerin
 // beş lobunun ya da karaciğerin, sekiz segmentinin ve safra kesesinin kartı, arama hızlı görünümleri).
 // `problems` boş olmalı. Önce geliştirme sunucusu ya da yayın adresi ve başsız Edge (README.md). Kaynak dosya düzenlenirken
 // çalıştırma: geliştirme sunucusu sayfayı yeniler ve sınama yarıda düşer.
@@ -67,13 +67,13 @@ const TARGETS = [
       search: [['akciğer histolojisi', 'Akciğer histolojisi (Mikro)'], ['solunum fizyolojisi', 'Solunum fizyolojisi (Akciğer)']], opens: 'resp' } },
   { key: 'liver', name: 'karaciğer', hash: '#m=micro:liver', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:liver:hepatocyte', 'hepatocyte'],
     tab: 'data-mmt', exit: '#info [data-mmx="exit"]',
-    x: { physio: null,
+    x: { physio: 'bili', label: 'Safra', cat: 'bili', views: ['acid', 'mod', 'bil'], def: 'bil',
       side: LIVER_SIDE, chip: null, segs: 8, lens: 'front',
-      explicit: ['#m=micro:liver:micro:sinusoid', 'sinusoid', '#m=micro:liver:sinusoid'],   // ek sekme yok: açık biçim yalın adrese döner
+      explicit: ['#m=micro:liver:micro:sinusoid', 'sinusoid', '#m=micro:liver:sinusoid'],   // çakışma yok (basamak 'bile', sekme 'bili'): açık biçim yalın adrese döner
       far: null,
       grid: 'Karaciğer (mikro)', card: 'Mikro (histoloji): Karaciğer',
       cards: [['Liver', null, 'karaciğer'], ...LIVER_SEGMENTS.map(n => [n, null, n.replace(/^.* \((\w+)\)$/, 'segment $1')]), ['Gallbladder', null, 'safra kesesi']],
-      search: [['karaciğer histolojisi', 'Karaciğer histolojisi (Mikro)']], opens: 'micro' } },
+      search: [['karaciğer histolojisi', 'Karaciğer histolojisi (Mikro)'], ['safra ve bilirubin', 'Safra ve bilirubin (Karaciğer)']], opens: 'bili' } },
 ].filter(t => !ONLY || t.key === ONLY);
 const c = await connect();
 const T = tools(c, W), { ev } = T;
@@ -85,10 +85,10 @@ const clipped = () => ev(`[...document.querySelectorAll('#info .htabs button')].
 const setHash = async (h, ms = 2500) => { await ev(`location.hash = ${JSON.stringify(h)}; 1`); await c.sleep(ms); };
 const hashNow = () => ev(`decodeURIComponent(location.hash)`);
 
-// --- böbrek, akciğer ve karaciğer: organ seçici, kayıt seçimi, büyüteç, ek sekme (Nefron / Solunum; karaciğerde yok),
+// --- böbrek, akciğer ve karaciğer: organ seçici, kayıt seçimi, büyüteç, ek sekme (Nefron / Solunum / Safra),
 // Test, beden değişimi, girişler ---
 // Ek sekme yalnız sözleşme düzeyinde denenir (window.__anatomi.micro.physio: data, group, spec(); adres; etiket var mı):
-// sekmenin içi (görünümler, parçalar, eğriler) nephroncheck.mjs'in ve breathcheck.mjs'in işidir, burası sekme kodu
+// sekmenin içi (görünümler, parçalar, eğriler) nephroncheck.mjs'in, breathcheck.mjs'in ve bilecheck.mjs'in işidir, burası sekme kodu
 // değişince de geçmelidir.
 async function organChecks(t) {
   const k = {}, X = t.x, N = t.name, P = 'window.__anatomi.micro.physio', eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);

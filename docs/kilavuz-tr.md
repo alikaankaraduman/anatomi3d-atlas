@@ -244,10 +244,12 @@ Sol paneldeki **Araçlar** bölümü:
   "Akciğer fizyolojisi"). Sahneler ve eğriler şematiktir; metinleri bir hekim denetlemedi.
 - **Karaciğer (mikro)** (Araçlar › Çalışma modları › Karaciğer (mikro); karaciğerin, segmentlerinin ya da safra kesesinin
   bilgi kartındaki **Mikro (histoloji)** düğmesi; aramada "Karaciğer histolojisi"; bağlantı `#m=micro:liver`; panelin
-  üstündeki organ seçicisiyle organ değişir). Şimdilik yalnız histoloji, iki sekme: **Mikro** (altı basamak: karaciğerin
-  yapısı, damarları ve safra yolları; karaciğer lobülü ve asinus; sinüzoid ve Disse aralığı; hepatosit; safra yolları ve
-  safra kesesi; karaciğer hastalıklarının karşılaştırması) ve **Test** (deneme sınavında "Karaciğer histolojisi"). Bir
-  yapıya (etikete, listedeki satıra ya da sahnedeki parçaya) tıkla: açıklaması panelde açılır. Lobül basamağında kan
+  üstündeki organ seçicisiyle organ değişir). Üç sekme: **Mikro** (altı basamak: karaciğerin yapısı, damarları ve safra
+  yolları; karaciğer lobülü ve asinus; sinüzoid ve Disse aralığı; hepatosit; safra yolları ve safra kesesi; karaciğer
+  hastalıklarının karşılaştırması), **Safra** (aramada "Safra ve bilirubin": bilirubinin dalaktan dışkıya ve idrara yolu
+  ve laboratuvar tablosu, safra asitlerinin enterohepatik dolaşımı, ikter türleri ve safra asidi bozuklukları; bir ikter
+  seçilince tablo normal değerlerle karşılaştırılır) ve **Test** (deneme sınavında "Karaciğer histolojisi" ve "Karaciğer
+  fizyolojisi"). Bir yapıya (etikete, listedeki satıra ya da sahnedeki parçaya) tıkla: açıklaması panelde açılır. Lobül basamağında kan
   periportal alandan merkeze, safra ters yöne akar; asinus zonları renkli. Her basamakta **Şema | Präparat** düğmeleriyle
   gerçek mikroskop fotoğrafları açılır (14 fotoğraf: domuz karaciğeri lobülleri, periportal alan, retikülin, Kupffer
   hücreleri, hepatosit, safra kesesi, Rokitansky-Aschoff sinüsü ve yedi hastalık).
