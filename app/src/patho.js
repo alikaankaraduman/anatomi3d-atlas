@@ -12,12 +12,13 @@
 // sinirin bölgesini data/locomotor.json'dan alır. Şıklar vaka açılınca karışır; soru dili test diline (testlang) uyar.
 import * as THREE from 'three';
 import { titleName, esc } from './text.js';
+import { tx, isEn } from './uilang.js';
 import { tint, solid, hex, nameIndex, anchorOf, isExploded, createLabels, shuffle } from './study.js';
 import { getLang } from './testlang.js';
 import * as S from './patho-store.js';
 
 const COL = { nerve: 0xf5d742, lost: 0x9a6cf0, kept: 0xd9705f, artery: 0xe0302a, terr: 0xf0923f, mark: 0xff4d3d, hit: 0x3fc46a, miss: 0x4da3ff };
-const GROUPS = [['arm', 'Kol sinirleri'], ['leg', 'Bacak sinirleri'], ['plexus', 'Pleksus ve kökler'], ['passage', 'Geçitler ve sıkışmalar'], ['spinal', 'Omurilik ve kauda'], ['cranial', 'Kranial sinirler'], ['brain', 'Beyin ve beyin sapı lezyonları'], ['organ', 'Gövde ve baş topografisi']];
+const GROUPS = [['arm', tx('Kol sinirleri', 'Arm nerves')], ['leg', tx('Bacak sinirleri', 'Leg nerves')], ['plexus', tx('Pleksus ve kökler', 'Plexus and roots')], ['passage', tx('Geçitler ve sıkışmalar', 'Passages and entrapments')], ['spinal', tx('Omurilik ve kauda', 'Spinal cord and cauda')], ['cranial', tx('Kranial sinirler', 'Cranial nerves')], ['brain', tx('Beyin ve beyin sapı lezyonları', 'Brain and brainstem lesions')], ['organ', tx('Gövde ve baş topografisi', 'Trunk and head topography')]];
 const ISSUES = 'https://github.com/alikaankaraduman/anatomi3d-atlas/issues/new';   // Hata bildir: herkese açık depo
 const BONES = { arm: ['Bones of upper limb'], leg: ['Bones of lower limb'] };
 const BONE_CTX = { arm: ['Thoracic skeleton', 'Vertebral column'], leg: ['Vertebral column'] };
@@ -30,17 +31,17 @@ const HEAD_MUSCLES = ['Muscles of head', 'Muscles of neck'];
 const CN_PARTS = ['Olfactory nerve (I)', 'Optic nerve (II)', 'Optic chiasm', 'Optic tract', 'Oculomotor nerve (III)', 'Trochlear nerve (IV)', 'Trigeminal nerve (V)', 'Sensory root of trigeminal nerve', 'Motor root of trigeminal nerve', 'Ophthalmic nerve', 'Maxillary nerve', 'Anterior division of mandibular nerve', 'Buccal nerve', 'Posterior division of mandibular nerve', 'Inferior alveolar nerve', 'Mental nerve', 'Nerve to mylohyoid muscle', 'Lingual nerve', 'Abducens nerve (VI)', 'Facial nerve (VII)', 'Chorda tympani', 'Vestibulocochlear nerve (VIII)', 'Vestibular nerve', 'Cochlear nerve', 'Glossopharyngeal nerve (IX)', 'Vagus nerve (X)', 'Accessory nerve (XI)', 'Hypoglossal nerve (XII)'];
 // modelin bu vakada gösteremedikleri (data/work/patho/notes.md)
 const MODEL_NOTE = {
-  'lenticulostriata-capsula-interna': 'Modelde Capsula interna yok: asıl lezyon yeri (Crus posterius) gösterilemiyor; turuncu alan çevresindeki Putamen, Globus pallidus ve Nucleus caudatus.',
-  'basilaris-locked-in': 'Modelde Pons tek parça: Basis pontis ile Tegmentum ayrılmıyor, bu yüzden bütün Pons turuncu.',
-  'pica-wallenberg': 'Modelde Medulla oblongata tek parça: dorsolateral bölge ayrı gösterilemiyor.',
-  'spinalis-anterior': 'Omurilik yolları modelde baştan sona tek parça: segmental (torakolomber) lezyon gösterilemiyor, yolun tamamı turuncu. A. spinalis anterior modelde yalnız omuriliğin üst ucunda var.',
-  'medianus-karpaltunnel': 'Mm. lumbricales modelde tek parça: aslında yalnız I-II felçli.',
-  'ulnaris-sulcus': 'M. flexor digitorum profundus ve Mm. lumbricales modelde tek parça: aslında yalnız ulnar yarı (III-IV) felçli.',
-  'gluteus-superior-trendelenburg': 'Modelde Foramen suprapiriforme kapalı; lezyon noktası yaklaşık.',
-  'gluteus-inferior-tep': 'N. gluteus inferior modelde yok: lezyon yalnız Foramen infrapiriforme\'deki kırmızı noktayla gösteriliyor.',
-  'ulnaris-guyon': 'Modelde N. ulnaris bilekte ders kitabındaki yerinden biraz farklı geçiyor; Guyon noktası yaklaşık.',
-  'musculocutaneus-coracobrachialis': 'Modelde sinir M. coracobrachialis\'i ders kitabındaki yerinden biraz farklı deliyor; lezyon noktası yaklaşık.',
-  'ischiadicus-hueftluxation': 'Modelde N. ischiadicus gluteal bölgede ders kitabındaki yerinden biraz farklı geçiyor; lezyon noktası yaklaşık.',
+  'lenticulostriata-capsula-interna': tx('Modelde Capsula interna yok: asıl lezyon yeri (Crus posterius) gösterilemiyor; turuncu alan çevresindeki Putamen, Globus pallidus ve Nucleus caudatus.', 'The model has no Capsula interna, so the actual lesion site (Crus posterius) cannot be shown; the orange area is the surrounding Putamen, Globus pallidus and Nucleus caudatus.'),
+  'basilaris-locked-in': tx('Modelde Pons tek parça: Basis pontis ile Tegmentum ayrılmıyor, bu yüzden bütün Pons turuncu.', 'The Pons is one part in the model: Basis pontis and Tegmentum are not separate, so the whole Pons is orange.'),
+  'pica-wallenberg': tx('Modelde Medulla oblongata tek parça: dorsolateral bölge ayrı gösterilemiyor.', 'The Medulla oblongata is one part in the model: the dorsolateral region cannot be shown separately.'),
+  'spinalis-anterior': tx('Omurilik yolları modelde baştan sona tek parça: segmental (torakolomber) lezyon gösterilemiyor, yolun tamamı turuncu. A. spinalis anterior modelde yalnız omuriliğin üst ucunda var.', 'The spinal cord tracts are single parts from top to bottom in the model: a segmental (thoracolumbar) lesion cannot be shown, so the whole tract is orange. The A. spinalis anterior exists in the model only at the upper end of the cord.'),
+  'medianus-karpaltunnel': tx('Mm. lumbricales modelde tek parça: aslında yalnız I-II felçli.', 'The Mm. lumbricales are one part in the model: in fact only I-II are paralyzed.'),
+  'ulnaris-sulcus': tx('M. flexor digitorum profundus ve Mm. lumbricales modelde tek parça: aslında yalnız ulnar yarı (III-IV) felçli.', 'M. flexor digitorum profundus and the Mm. lumbricales are single parts in the model: in fact only the ulnar half (III-IV) is paralyzed.'),
+  'gluteus-superior-trendelenburg': tx('Modelde Foramen suprapiriforme kapalı; lezyon noktası yaklaşık.', 'The Foramen suprapiriforme is closed in the model; the lesion point is approximate.'),
+  'gluteus-inferior-tep': tx('N. gluteus inferior modelde yok: lezyon yalnız Foramen infrapiriforme\'deki kırmızı noktayla gösteriliyor.', 'The N. gluteus inferior is not in the model: the lesion is shown only by the red dot at the Foramen infrapiriforme.'),
+  'ulnaris-guyon': tx('Modelde N. ulnaris bilekte ders kitabındaki yerinden biraz farklı geçiyor; Guyon noktası yaklaşık.', 'At the wrist the N. ulnaris runs slightly off its textbook course in the model; the Guyon point is approximate.'),
+  'musculocutaneus-coracobrachialis': tx('Modelde sinir M. coracobrachialis\'i ders kitabındaki yerinden biraz farklı deliyor; lezyon noktası yaklaşık.', 'In the model the nerve pierces the M. coracobrachialis slightly off its textbook position; the lesion point is approximate.'),
+  'ischiadicus-hueftluxation': tx('Modelde N. ischiadicus gluteal bölgede ders kitabındaki yerinden biraz farklı geçiyor; lezyon noktası yaklaşık.', 'In the gluteal region the N. ischiadicus runs slightly off its textbook course in the model; the lesion point is approximate.'),
 };
 
 const V3 = p => new THREE.Vector3(p[0], p[1], p[2]);
@@ -67,7 +68,7 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const load = () => loading ||= Promise.all([get('data/patho.json'), get('data/locomotor.json')])
     .then(([a, b]) => { D = a; LO = b; })
-    .catch(e => { loading = null; console.warn('patoloji verisi yüklenemedi:', e); ui?.notify?.('Patoloji verisi yüklenemedi'); throw e; });
+    .catch(e => { loading = null; console.warn('patoloji verisi yüklenemedi:', e); ui?.notify?.(tx('Patoloji verisi yüklenemedi', 'Could not load the pathology data')); throw e; });
 
   const cur = () => D.cases[p.i];
   const nerveOf = c => { const k = (c.struktur.site || '').split('@')[0]; return LO.nerves.list.find(n => n.key === k); };
@@ -468,7 +469,7 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
         hits.length = 0; r.mesh.raycast(ray, hits);
         for (const h of hits) all.push({ r, h });
       }
-      if (!all.length) { ui?.notify?.('Bir yapının üstüne tıkla'); return; }
+      if (!all.length) { ui?.notify?.(tx('Bir yapının üstüne tıkla', 'Click on a structure')); return; }
       all.sort((a, b) => a.h.distance - b.h.distance);
       let hit = null;
       for (const x of all) { if (good.has(x.r.id)) { hit = x; break; } if (!model.overrides.has(x.r.id)) break; }
@@ -561,58 +562,61 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
   // --- panel ---
   const nameOf = n => { const r = recs([n])[0]; return r ? (r.la || titleName(r)) : n; };
   const uniq = a => [...new Set(a)];
-  const day = ms => new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const day = ms => new Date(ms).toLocaleDateString(isEn() ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'long' });
+  const dec = v => (isEn() ? v.toFixed(1) : v.toFixed(1).replace('.', ','));   // ondalık ayraç arayüz dilinde
   const issueURL = c => {
-    const body = `Vaka: ${c.key}\nBaşlık: ${c.title_de}\nSoru dili: ${lang()}\nAdres: ${location.origin}${location.pathname}#m=patho:${c.key}\n\nNe yanlış? (hangi cümle, ne olmalı, varsa kaynak):\n\n`;
-    return `${ISSUES}?title=${encodeURIComponent('Vaka: ' + c.title_de)}&body=${encodeURIComponent(body)}`;
+    const body = tx(`Vaka: ${c.key}\nBaşlık: ${c.title_de}\nSoru dili: ${lang()}\nAdres: ${location.origin}${location.pathname}#m=patho:${c.key}\n\nNe yanlış? (hangi cümle, ne olmalı, varsa kaynak):\n\n`,
+      `Case: ${c.key}\nTitle: ${c.title_de}\nQuestion language: ${lang()}\nAddress: ${location.origin}${location.pathname}#m=patho:${c.key}\n\nWhat is wrong? (which sentence, what it should say, source if any):\n\n`);
+    return `${ISSUES}?title=${encodeURIComponent(tx('Vaka: ', 'Case: ') + c.title_de)}&body=${encodeURIComponent(body)}`;
   };
   const tabs = () => {
     const dueN = S.due(allKeys()).length, m = p.q ? p.q.kind : p.mode;
     const b = (k, t, title) => `<button data-pm="${k}" class="${m === k || (k === 'browse' && m === 'browse') ? 'active' : ''}" title="${title}">${t}</button>`;
-    return `<div class="seg tiny bview">${b('browse', 'Vakalar', 'Bütün vakalar, listeden seç')}${b('review', `Tekrar${dueN ? ` (${dueN})` : ''}`, 'Tekrar zamanı gelen vakalar (aralıklı tekrar)')}${b('testat', 'Testat', '10 rastgele vaka, süreli, sonuç sonda')}</div>`;
+    return `<div class="seg tiny bview">${b('browse', tx('Vakalar', 'Cases'), tx('Bütün vakalar, listeden seç', 'All cases, pick from the list'))}${b('review', `${tx('Tekrar', 'Review')}${dueN ? ` (${dueN})` : ''}`, tx('Tekrar zamanı gelen vakalar (aralıklı tekrar)', 'Cases due for review (spaced repetition)'))}${b('testat', 'Testat', tx('10 rastgele vaka, süreli, sonuç sonda', '10 random cases, timed, results at the end'))}</div>`;
   };
   function locHTML(c, lg, testat) {
     if (!hasLoc(c) || p.pick === null) return '';
-    const what = c.system === 'brain' ? ['Welches Areal ist betroffen? Klicke im 3D-Modell darauf.', 'Hangi bölge etkilendi? 3B modelde o bölgeye tıkla.']
-      : c.system === 'organ' ? (c.struktur.p ? ['Wo genau liegt die Läsion? Klicke im 3D-Modell auf die Stelle.', 'Lezyon tam olarak nerede? 3B modelde o noktaya tıkla.'] : ['Welche Struktur ist betroffen? Klicke im 3D-Modell darauf.', 'Hangi yapı etkilendi? 3B modelde o yapıya tıkla.'])
-      : c.system === 'spinal' ? ['In welcher Höhe liegt die Läsion? Klicke am Rückenmark (bzw. an der Cauda) auf diese Höhe.', 'Lezyon hangi yükseklikte? 3B modelde omurilikte (ya da kaudada) o hizaya tıkla.']
-      : c.system === 'passage' && !c.struktur.n?.length ? ['Wo liegt die Läsion? Klicke im 3D-Modell auf die betroffene Stelle.', 'Lezyon nerede? 3B modelde etkilenen yere tıkla.']
-      : ['Wo liegt die Läsion? Klicke im 3D-Modell auf die Stelle am gelben Nerv.', 'Lezyon nerede? 3B modelde sarı sinirin üzerinde lezyon yerine tıkla.'];
-    if (p.loc === null && !p.shown) return `<div class="lesion locask"><h2>3B görevi</h2><p lang="de"><b>${what[0]}</b></p><p class="htext small dim">${what[1]}</p><div class="btns"><button data-pa="skip" title="3B görevini atla">Atla</button></div></div>`;
+    // [Almanca görev, arayüz dilinde yardımcı satır]
+    const what = c.system === 'brain' ? ['Welches Areal ist betroffen? Klicke im 3D-Modell darauf.', tx('Hangi bölge etkilendi? 3B modelde o bölgeye tıkla.', 'Which area is affected? Click on it in the 3D model.')]
+      : c.system === 'organ' ? (c.struktur.p ? ['Wo genau liegt die Läsion? Klicke im 3D-Modell auf die Stelle.', tx('Lezyon tam olarak nerede? 3B modelde o noktaya tıkla.', 'Where exactly is the lesion? Click on the spot in the 3D model.')] : ['Welche Struktur ist betroffen? Klicke im 3D-Modell darauf.', tx('Hangi yapı etkilendi? 3B modelde o yapıya tıkla.', 'Which structure is affected? Click on it in the 3D model.')])
+      : c.system === 'spinal' ? ['In welcher Höhe liegt die Läsion? Klicke am Rückenmark (bzw. an der Cauda) auf diese Höhe.', tx('Lezyon hangi yükseklikte? 3B modelde omurilikte (ya da kaudada) o hizaya tıkla.', 'At what level is the lesion? Click the spinal cord (or cauda) at that level in the 3D model.')]
+      : c.system === 'passage' && !c.struktur.n?.length ? ['Wo liegt die Läsion? Klicke im 3D-Modell auf die betroffene Stelle.', tx('Lezyon nerede? 3B modelde etkilenen yere tıkla.', 'Where is the lesion? Click the affected spot in the 3D model.')]
+      : ['Wo liegt die Läsion? Klicke im 3D-Modell auf die Stelle am gelben Nerv.', tx('Lezyon nerede? 3B modelde sarı sinirin üzerinde lezyon yerine tıkla.', 'Where is the lesion? Click the lesion site on the yellow nerve in the 3D model.')];
+    if (p.loc === null && !p.shown) return `<div class="lesion locask"><h2>${tx('3B görevi', '3D task')}</h2><p lang="de"><b>${what[0]}</b></p><p class="htext small dim">${what[1]}</p><div class="btns"><button data-pa="skip" title="${tx('3B görevini atla', 'Skip the 3D task')}">${tx('Atla', 'Skip')}</button></div></div>`;
     if (!p.loc || p.loc === 'skip') return '';
-    if (testat) return '<p class="htext small dim">3B cevabın kaydedildi.</p>';
+    if (testat) return `<p class="htext small dim">${tx('3B cevabın kaydedildi.', 'Your 3D answer was saved.')}</p>`;
     const l = p.loc, ok = l.ok;
-    if (l.restored) return `<div class="qres ${ok ? 'ok' : 'bad'}">3B: ${ok ? 'Doğru' : 'Yanlış'} (kayıtlı cevap)</div>`;
+    if (l.restored) return `<div class="qres ${ok ? 'ok' : 'bad'}">${tx('3B', '3D')}: ${ok ? tx('Doğru', 'Correct') : tx('Yanlış', 'Wrong')} ${tx('(kayıtlı cevap)', '(saved answer)')}</div>`;
     const txt = partsTask(c)
-      ? (ok ? `Doğru: tıkladığın yer (${esc(l.name)}) etkilenen alanda.` : `Yanlış: tıkladığın yer (${esc(l.name)}) etkilenmiyor; etkilenen alan turuncu.`)
-      : (ok ? `Doğru: lezyon yerine ${l.d.toFixed(1).replace('.', ',')} cm.` : `Yanlış: lezyon yeri ${l.d.toFixed(1).replace('.', ',')} cm ötede (kırmızı nokta; ${l.R.toFixed(1).replace('.', ',')} cm içi doğru sayılır).`);
-    return `<div class="qres ${ok ? 'ok' : 'bad'}">3B: ${txt}</div>`;
+      ? (ok ? tx(`Doğru: tıkladığın yer (${esc(l.name)}) etkilenen alanda.`, `Correct: the spot you clicked (${esc(l.name)}) is in the affected area.`) : tx(`Yanlış: tıkladığın yer (${esc(l.name)}) etkilenmiyor; etkilenen alan turuncu.`, `Wrong: the spot you clicked (${esc(l.name)}) is not affected; the affected area is orange.`))
+      : (ok ? tx(`Doğru: lezyon yerine ${dec(l.d)} cm.`, `Correct: ${dec(l.d)} cm from the lesion site.`) : tx(`Yanlış: lezyon yeri ${dec(l.d)} cm ötede (kırmızı nokta; ${dec(l.R)} cm içi doğru sayılır).`, `Wrong: the lesion site is ${dec(l.d)} cm away (red dot; within ${dec(l.R)} cm counts as correct).`));
+    return `<div class="qres ${ok ? 'ok' : 'bad'}">${tx('3B', '3D')}: ${txt}</div>`;
   }
   function testatSetupHTML() {
     const h = S.testats().slice(-5).reverse();
     const opt = (k, t) => `<option value="${k}"${p.tf === k ? ' selected' : ''}>${t}</option>`;
     return `
       <h1 class="name">Testat</h1>
-      <p class="htext">${TESTAT_N} rastgele vaka, vaka başına ${TESTAT_MS / 1000} saniye (toplam ${mmss(TESTAT_N * TESTAT_MS)}). Her vakada önce soru, sonra 3B'de lezyon yeri. Doğru cevaplar ve açıklamalar sonda gösterilir; sonuçlar tekrar takvimine yazılır.</p>
-      <div class="field"><select data-psel="tf" aria-label="Konu">${opt('all', 'Bütün vakalar')}${GROUPS.map(([k, t]) => opt(k, t)).join('')}</select></div>
-      <div class="btns"><button data-pt="start" class="primary">Testatı başlat</button></div>
-      ${h.length ? `<details class="clinic" open><summary>Son Testatlar</summary>${h.map(x => `<p class="htext small">${day(x.t)} · soru ${x.ok}/${x.n} · 3B ${x.loc}/${x.locN || 0} · ${mmss(x.ms)}</p>`).join('')}</details>` : ''}`;
+      <p class="htext">${tx(`${TESTAT_N} rastgele vaka, vaka başına ${TESTAT_MS / 1000} saniye (toplam ${mmss(TESTAT_N * TESTAT_MS)}). Her vakada önce soru, sonra 3B'de lezyon yeri. Doğru cevaplar ve açıklamalar sonda gösterilir; sonuçlar tekrar takvimine yazılır.`, `${TESTAT_N} random cases, ${TESTAT_MS / 1000} seconds per case (${mmss(TESTAT_N * TESTAT_MS)} in total). Each case: first the question, then the lesion site in 3D. Correct answers and explanations are shown at the end; results go into the review schedule.`)}</p>
+      <div class="field"><select data-psel="tf" aria-label="${tx('Konu', 'Topic')}">${opt('all', tx('Bütün vakalar', 'All cases'))}${GROUPS.map(([k, t]) => opt(k, t)).join('')}</select></div>
+      <div class="btns"><button data-pt="start" class="primary">${tx('Testatı başlat', 'Start Testat')}</button></div>
+      ${h.length ? `<details class="clinic" open><summary>${tx('Son Testatlar', 'Recent Testats')}</summary>${h.map(x => `<p class="htext small">${day(x.t)} · ${tx('soru', 'questions')} ${x.ok}/${x.n} · ${tx('3B', '3D')} ${x.loc}/${x.locN || 0} · ${mmss(x.ms)}</p>`).join('')}</details>` : ''}`;
   }
   function testatSummaryHTML(q) {
     const r = q.keys.map(k => ({ k, c: D.cases.find(c => c.key === k), x: q.res[k] }));
     const ok = r.filter(e => e.x?.mc).length, locOk = r.filter(e => e.x?.loc === true).length, locN = r.filter(e => e.x && e.x.loc !== null).length;
     const mark = v => (v === true ? '<span class="ok">✓</span>' : v === false ? '<span class="bad">✗</span>' : '<span class="dim">–</span>');
     return `
-      <h1 class="name">Testat sonucu</h1>
-      <p class="htext"><b>Soru: ${ok}/${q.keys.length}</b> · 3B: ${locOk}/${locN} · süre ${mmss(q.ms)}${q.ms >= q.limit ? ' (süre doldu)' : ''}</p>
-      <table class="ptab"><tr><th>Vaka</th><th>Soru</th><th>3B</th><th></th></tr>${r.map(e => `<tr><td lang="de">${esc(e.c?.title_de || e.k)}</td><td>${e.x ? mark(e.x.mc) : '<span class="dim">cevapsız</span>'}</td><td>${mark(e.x?.loc ?? null)}</td><td><button data-pt="open" data-k="${e.k}" title="Vakayı açıklamasıyla aç">Aç</button></td></tr>`).join('')}</table>
-      <div class="btns"><button data-pt="again" class="primary">Yeni Testat</button><button data-pm="browse">Vakalara dön</button></div>`;
+      <h1 class="name">${tx('Testat sonucu', 'Testat result')}</h1>
+      <p class="htext"><b>${tx('Soru', 'Questions')}: ${ok}/${q.keys.length}</b> · ${tx('3B', '3D')}: ${locOk}/${locN} · ${tx('süre', 'time')} ${mmss(q.ms)}${q.ms >= q.limit ? tx(' (süre doldu)', ' (time is up)') : ''}</p>
+      <table class="ptab"><tr><th>${tx('Vaka', 'Case')}</th>${isEn() ? '<th title="Question">Q</th>' : '<th>Soru</th>'}<th>${tx('3B', '3D')}</th><th></th></tr>${r.map(e => `<tr><td lang="de">${esc(e.c?.title_de || e.k)}</td><td>${e.x ? mark(e.x.mc) : isEn() ? '<span class="dim" title="unanswered">–</span>' : '<span class="dim">cevapsız</span>'}</td><td>${mark(e.x?.loc ?? null)}</td><td><button data-pt="open" data-k="${e.k}" title="${tx('Vakayı açıklamasıyla aç', 'Open the case with its explanation')}">${tx('Aç', 'Open')}</button></td></tr>`).join('')}</table>
+      <div class="btns"><button data-pt="again" class="primary">${tx('Yeni Testat', 'New Testat')}</button><button data-pm="browse">${tx('Vakalara dön', 'Back to cases')}</button></div>`;
   }
   function panelHTML() {
-    if (!D) return '<p class="htext">Yükleniyor…</p>';
-    const head = `<div class="chips"><span class="chip loco">Patoloji vakaları</span><span class="chip dim">${D.cases.length} vaka</span></div>${tabs()}`;
-    const foot = `<p class="htext small dim">Vakalar yapay zekâyla yazıldı ve kaynaklarla denetlendi; bir hekim ya da anatomist bakmadı.</p>
-      <div class="btns"><button data-pa="exit" title="Patoloji modundan çık (Esc)">Moddan çık</button></div>`;
+    if (!D) return `<p class="htext">${tx('Yükleniyor…', 'Loading…')}</p>`;
+    const head = `<div class="chips"><span class="chip loco">${tx('Patoloji vakaları', 'Pathology cases')}</span><span class="chip dim">${D.cases.length} ${tx('vaka', 'cases')}</span></div>${tabs()}`;
+    const foot = `<p class="htext small dim">${tx('Vakalar yapay zekâyla yazıldı ve kaynaklarla denetlendi; bir hekim ya da anatomist bakmadı.', 'The cases were written with AI and checked against sources; no physician or anatomist has reviewed them.')}</p>
+      <div class="btns"><button data-pa="exit" title="${tx('Patoloji modundan çık (Esc)', 'Exit pathology mode (Esc)')}">${tx('Moddan çık', 'Exit mode')}</button></div>`;
     const q = p.q;
     if (!q && p.mode === 'testat') return head + testatSetupHTML() + foot;
     if (q?.kind === 'testat' && q.done) return head + testatSummaryHTML(q) + foot;
@@ -622,12 +626,12 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
         const ks = D.cases.filter(x => grpOf(x) === k).map(x => x.key), seen = ks.filter(x => S.status(x)).length, ok = ks.filter(x => S.status(x) === 'ok').length;
         return `<tr><td>${t}</td><td>${seen}/${ks.length}</td><td class="ok">${ok || ''}</td><td class="bad">${seen - ok || ''}</td></tr>`;
       }).join('');
-      const extra = (badN ? `<div class="btns"><button data-pt="wrong" title="Son cevabı yanlış olan bütün vakalar, tekrar tarihi gelmemiş olsa da">Yanlışlarımı çöz (${badN})</button></div>` : '')
-        + (s.seen ? `<table class="ptab"><tr><th>Konu</th><th>Çözülen</th><th>Doğru</th><th>Yanlış</th></tr>${byGroup}</table>` : '');
-      return head + `<h1 class="name">Aralıklı tekrar</h1>
-        <p class="htext">Cevapladığın her vaka bir tekrar kutusuna girer: yanlışsa ertesi gün, doğruysa sırayla 3, 7, 16, 35 ve 90 gün sonra yeniden sorulur.</p>
-        <p class="htext small">Çözülen ${s.seen}/${s.total} vaka · doğru kutuda ${s.ok} · bugün tekrar ${s.due}</p>
-        ${s.due ? `<div class="btns"><button data-pt="review" class="primary">Tekrara başla (${s.due})</button></div>` : `<p class="htext small dim">${s.seen ? `Bugün tekrar edilecek vaka yok.${Number.isFinite(nd) ? ` Sonraki tekrar: ${day(nd)}.` : ''}` : 'Henüz cevaplanmış vaka yok: Vakalar sekmesinden başla.'}</p>`}${extra}` + foot;
+      const extra = (badN ? `<div class="btns"><button data-pt="wrong" title="${tx('Son cevabı yanlış olan bütün vakalar, tekrar tarihi gelmemiş olsa da', 'All cases whose last answer was wrong, even if they are not due yet')}">${tx('Yanlışlarımı çöz', 'Redo my mistakes')} (${badN})</button></div>` : '')
+        + (s.seen ? `<table class="ptab"><tr><th>${tx('Konu', 'Topic')}</th><th>${tx('Çözülen', 'Solved')}</th><th>${tx('Doğru', 'Correct')}</th><th>${tx('Yanlış', 'Wrong')}</th></tr>${byGroup}</table>` : '');
+      return head + `<h1 class="name">${tx('Aralıklı tekrar', 'Spaced repetition')}</h1>
+        <p class="htext">${tx('Cevapladığın her vaka bir tekrar kutusuna girer: yanlışsa ertesi gün, doğruysa sırayla 3, 7, 16, 35 ve 90 gün sonra yeniden sorulur.', 'Every case you answer goes into a review box: if wrong, it comes back the next day; if right, after 3, 7, 16, 35 and then 90 days.')}</p>
+        <p class="htext small">${tx(`Çözülen ${s.seen}/${s.total} vaka · doğru kutuda ${s.ok} · bugün tekrar ${s.due}`, `Solved ${s.seen}/${s.total} cases · ${s.ok} in the correct box · ${s.due} due today`)}</p>
+        ${s.due ? `<div class="btns"><button data-pt="review" class="primary">${tx('Tekrara başla', 'Start review')} (${s.due})</button></div>` : `<p class="htext small dim">${s.seen ? `${tx('Bugün tekrar edilecek vaka yok.', 'No cases due today.')}${Number.isFinite(nd) ? ` ${tx('Sonraki tekrar:', 'Next review:')} ${day(nd)}.` : ''}` : tx('Henüz cevaplanmış vaka yok: Vakalar sekmesinden başla.', 'No answered cases yet: start from the Cases tab.')}</p>`}${extra}` + foot;
     }
     const c = cur(), f = c.frage, lg = lang(), other = lg === 'de' ? 'tr' : 'de', testat = q?.kind === 'testat';
     const opts = f['options_' + lg];
@@ -636,12 +640,13 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
       const cls = reveal ? (j === 0 ? 'ok' : p.pick === j ? 'bad' : '') : testat && p.pick === j ? 'picked' : '';
       return `<button class="qopt ${cls}" data-po="${j}"${answered || p.shown ? ' disabled' : ''}><b>${esc(opts[j])}</b></button>`;
     }).join('')}</div>`;
-    const you = p.loc?.pt ? ` ${sw(p.loc.ok ? COL.hit : COL.miss, 'senin tıklaman')}` : '';
-    const legend = c.system === 'organ' ? `${sw(COL.mark, 'lezyon')}${c.folge.affected?.length ? ' ' + sw(COL.terr, 'etkilenen') : ''}${c.struktur.v?.length ? ' ' + sw(COL.artery, 'damar') : ''}${c.folge.paralysed?.length ? ' ' + sw(COL.lost, 'felçli') : ''}${you}`
-      : c.system === 'spinal' ? `${sw(COL.mark, 'lezyon')} ${sw(COL.lost, 'işlevi kesilen yol')}${you}`
+    const you = p.loc?.pt ? ` ${sw(p.loc.ok ? COL.hit : COL.miss, tx('senin tıklaman', 'your click'))}` : '';
+    const LG = { lesion: tx('lezyon', 'lesion'), aff: tx('etkilenen', 'affected'), ves: tx('damar', 'vessel'), lost: tx('felçli', 'paralyzed'), nerve: tx('sinir', 'nerve') };
+    const legend = c.system === 'organ' ? `${sw(COL.mark, LG.lesion)}${c.folge.affected?.length ? ' ' + sw(COL.terr, LG.aff) : ''}${c.struktur.v?.length ? ' ' + sw(COL.artery, LG.ves) : ''}${c.folge.paralysed?.length ? ' ' + sw(COL.lost, LG.lost) : ''}${you}`
+      : c.system === 'spinal' ? `${sw(COL.mark, LG.lesion)} ${sw(COL.lost, tx('işlevi kesilen yol', 'interrupted tract'))}${you}`
       : c.system !== 'brain'
-      ? `${c.system === 'nerve' || c.system === 'cranial' || c.struktur.n?.length ? sw(COL.nerve, 'sinir') + ' ' : ''}${sw(COL.mark, 'lezyon')} ${c.folge.paralysed.length ? sw(COL.lost, 'felçli') + ' ' : ''}${c.system === 'nerve' || c.folge.kept?.length ? sw(COL.kept, 'aynı sinir, sağlam') : ''}${c.struktur.v?.length ? ' ' + sw(COL.artery, 'damar') : ''}${you}`
-      : c.struktur.artery ? `${sw(COL.artery, 'tıkanan arter')} ${sw(COL.terr, 'etkilenen alan')}${you}` : `${sw(COL.terr, 'lezyon alanı')}${you}`;
+      ? `${c.system === 'nerve' || c.system === 'cranial' || c.struktur.n?.length ? sw(COL.nerve, LG.nerve) + ' ' : ''}${sw(COL.mark, LG.lesion)} ${c.folge.paralysed.length ? sw(COL.lost, LG.lost) + ' ' : ''}${c.system === 'nerve' || c.folge.kept?.length ? sw(COL.kept, tx('aynı sinir, sağlam', 'same nerve, spared')) : ''}${c.struktur.v?.length ? ' ' + sw(COL.artery, LG.ves) : ''}${you}`
+      : c.struktur.artery ? `${sw(COL.artery, tx('tıkanan arter', 'occluded artery'))} ${sw(COL.terr, tx('etkilenen alan', 'affected area'))}${you}` : `${sw(COL.terr, tx('lezyon alanı', 'lesion area'))}${you}`;
     const ps = c.system === 'passage' ? passOf(c) : null;
     const where = c.system === 'organ' ? `<span lang="la">${c.struktur.n.map(n => esc(nameOf(n))).join(', ')}</span>`
       : c.system === 'spinal' ? `<span lang="la">${esc(nameOf(c.struktur.level || ''))}${c.struktur.level2 ? ' – ' + esc(nameOf(c.struktur.level2)) : ''}</span>`
@@ -650,58 +655,58 @@ export function createPatho({ stage, model, state, refresh, defer, viewLayers, e
       : c.system === 'cranial' ? `<span lang="la">${(c.struktur.cn || []).map(k => 'N. ' + k).join(', ')} · ${esc(cranialName(c))}</span>`
       : c.system === 'nerve' ? (() => { const s = siteOf(c), nv = nerveOf(c); return `<span lang="la">${esc(nv?.la || '')}</span>${s ? ` · <span lang="de">${esc(s.de || s.la || '')}</span>` : ''}`; })()
       : `<span lang="la">${esc(artName(c))}</span>`;
-    const SIDE = { l: 'sol', r: 'sağ', both: 'iki taraf' }, PART = { below: 'seviyenin altı', above: 'seviyenin üstü', level: 'seviyede', range: 'aralıkta', all: 'boydan boya' };
+    const SIDE = { l: tx('sol', 'left'), r: tx('sağ', 'right'), both: tx('iki taraf', 'both sides') }, PART = { below: tx('seviyenin altı', 'below the level'), above: tx('seviyenin üstü', 'above the level'), level: tx('seviyede', 'at the level'), range: tx('aralıkta', 'across the range'), all: tx('boydan boya', 'full length') };
     const affected = uniq(c.system === 'brain' ? c.folge.territory : c.system === 'organ' ? [...(c.folge.affected || []), ...(c.folge.paralysed || [])] : c.folge.paralysed.filter(n => !/tendon/i.test(n))).map(nameOf);
-    const tractsHTML = c.system === 'spinal' && (c.struktur.tracts || []).length ? `<details class="clinic" open><summary>Kesilen yollar</summary><p class="htext small">${c.struktur.tracts.map(t => `<span lang="la">${esc(nameOf(t.n))}</span> (${SIDE[t.side]}, ${PART[t.part]})`).join('<br>')}</p></details>` : '';
+    const tractsHTML = c.system === 'spinal' && (c.struktur.tracts || []).length ? `<details class="clinic" open><summary>${tx('Kesilen yollar', 'Interrupted tracts')}</summary><p class="htext small">${c.struktur.tracts.map(t => `<span lang="la">${esc(nameOf(t.n))}</span> (${SIDE[t.side]}, ${PART[t.part]})`).join('<br>')}</p></details>` : '';
     const st = S.get(c.key);
     // vakanın yapıları yalnız öbür cinsiyetin modelinde varsa (ör. V. testicularis): not ve geçiş düğmesi
     const sexNote = (() => {
       const names = c.struktur.n?.length ? c.struktur.n : c.folge.territory || [];   // lezyonlu yapılar (yoksa alan)
       if (!names.length || sideOf(c)(names).length) return '';
       const other = [...model.items.values()].find(r => names.includes(r.n) && r.x && r.x !== state.sex)?.x;
-      return other ? `<div class="tip">Bu vakanın yapıları yalnız ${other === 'm' ? 'erkek' : 'kadın'} modelinde var. <button data-pa="sex" data-sex="${other}">${other === 'm' ? 'Erkek' : 'Kadın'} modeline geç</button></div>` : '';
+      return other ? `<div class="tip">${tx(`Bu vakanın yapıları yalnız ${other === 'm' ? 'erkek' : 'kadın'} modelinde var.`, `This case’s structures exist only in the ${other === 'm' ? 'male' : 'female'} model.`)} <button data-pa="sex" data-sex="${other}">${tx(`${other === 'm' ? 'Erkek' : 'Kadın'} modeline geç`, `Switch to the ${other === 'm' ? 'male' : 'female'} model`)}</button></div>` : '';
     })();
     const revealHTML = p.shown ? `
       <div class="lesion">
-        <h2>Lezyon</h2>
+        <h2>${tx('Lezyon', 'Lesion')}</h2>
         <p class="htext">${where}</p>
         <div class="legend">${legend}</div>
       </div>
-      <details class="clinic" open><summary>Mechanismus</summary><p lang="de">${esc(c.mechanismus_de)}</p><p class="htext small dim">${esc(c.mechanismus_tr)}</p></details>
-      <details class="clinic" open><summary>Ausfälle</summary>${c.folge.deficits_de.map((d, j) => `<p><b lang="de">${esc(d)}</b><br><small>${esc(c.folge.deficits_tr[j] || '')}</small></p>`).join('')}</details>
-      ${affected.length ? `<details class="clinic"><summary>${c.system !== 'brain' && c.system !== 'organ' ? 'Felçli kaslar' : 'Etkilenen yapılar'} (${affected.length})</summary><p lang="la">${affected.map(esc).join(', ')}</p></details>` : c.system === 'nerve' || c.system === 'cranial' ? '<p class="htext small">Kas felci yok: yalnız duyu kaybı.</p>' : ''}
+      <details class="clinic" open><summary>Mechanismus</summary><p lang="de">${esc(c.mechanismus_de)}</p><p class="htext small dim" data-content>${esc(c.mechanismus_tr)}</p></details>
+      <details class="clinic" open><summary>Ausfälle</summary>${c.folge.deficits_de.map((d, j) => `<p><b lang="de">${esc(d)}</b><br><small data-content>${esc(c.folge.deficits_tr[j] || '')}</small></p>`).join('')}</details>
+      ${affected.length ? `<details class="clinic"><summary>${c.system !== 'brain' && c.system !== 'organ' ? tx('Felçli kaslar', 'Paralyzed muscles') : tx('Etkilenen yapılar', 'Affected structures')} (${affected.length})</summary><p lang="la">${affected.map(esc).join(', ')}</p></details>` : c.system === 'nerve' || c.system === 'cranial' ? `<p class="htext small">${tx('Kas felci yok: yalnız duyu kaybı.', 'No muscle paralysis: sensory loss only.')}</p>` : ''}
       ${tractsHTML}
-      ${MODEL_NOTE[c.key] || c.model_note_tr ? `<div class="tip">${esc(MODEL_NOTE[c.key] || c.model_note_tr)}</div>` : ''}
-      ${st ? `<p class="htext small dim">Kayıt: ${st.r} doğru, ${st.w} yanlış${st.lr + st.lw ? ` · 3B ${st.lr}/${st.lr + st.lw}` : ''} · sonraki tekrar ${day(st.d)}</p>` : ''}
-      <div class="btns">${ps ? `<button data-pg="pass" title="Bu geçidi duvarları ve içindekilerle Hareket modunda aç">Geçidi Hareket modunda aç</button>` : c.system === 'plexus' || c.system === 'spinal' ? '' : c.system === 'cranial' ? `<button data-pg="cn" title="Bu siniri Beyin modunda, Sinirler bölümünde aç">Beyin modunda aç</button>` : c.system === 'nerve' ? `<button data-pg="loco" title="Bu siniri bütün lezyon yerleriyle Hareket modunda aç">Hareket modunda aç</button>` : c.struktur.artery ? `<button data-pg="brain" title="Beyin arterlerini ve beslenme alanlarını Beyin modunda aç">Beyin modunda aç</button>` : ''}
-        <a class="btnlink" href="${issueURL(c)}" target="_blank" rel="noopener" title="Bu vakadaki bir hatayı herkese açık GitHub deposunda bildir (GitHub hesabı gerekir)">Hata bildir</a></div>`
-      : testat ? '' : `<div class="btns"><button data-pa="show" title="${answered ? '3B görevini atlayıp tabloyu göster' : 'Soruyu cevaplamadan lezyonu 3B görünümde göster (sonuç kaydedilmez)'}">Tabloyu şimdi göster</button></div>`;
+      ${MODEL_NOTE[c.key] ? `<div class="tip">${esc(MODEL_NOTE[c.key])}</div>` : c.model_note_tr ? `<div class="tip" data-content>${esc(c.model_note_tr)}</div>` : ''}
+      ${st ? `<p class="htext small dim">${tx(`Kayıt: ${st.r} doğru, ${st.w} yanlış`, `Record: ${st.r} correct, ${st.w} wrong`)}${st.lr + st.lw ? ` · ${tx('3B', '3D')} ${st.lr}/${st.lr + st.lw}` : ''} · ${tx('sonraki tekrar', 'next review')} ${day(st.d)}</p>` : ''}
+      <div class="btns">${ps ? `<button data-pg="pass" title="${tx('Bu geçidi duvarları ve içindekilerle Hareket modunda aç', 'Open this passage with its walls and contents in movement mode')}">${tx('Geçidi Hareket modunda aç', 'Open passage in movement mode')}</button>` : c.system === 'plexus' || c.system === 'spinal' ? '' : c.system === 'cranial' ? `<button data-pg="cn" title="${tx('Bu siniri Beyin modunda, Sinirler bölümünde aç', 'Open this nerve in brain mode, Nerves tab')}">${tx('Beyin modunda aç', 'Open in brain mode')}</button>` : c.system === 'nerve' ? `<button data-pg="loco" title="${tx('Bu siniri bütün lezyon yerleriyle Hareket modunda aç', 'Open this nerve with all its lesion sites in movement mode')}">${tx('Hareket modunda aç', 'Open in movement mode')}</button>` : c.struktur.artery ? `<button data-pg="brain" title="${tx('Beyin arterlerini ve beslenme alanlarını Beyin modunda aç', 'Open the brain arteries and their territories in brain mode')}">${tx('Beyin modunda aç', 'Open in brain mode')}</button>` : ''}
+        <a class="btnlink" href="${issueURL(c)}" target="_blank" rel="noopener" title="${tx('Bu vakadaki bir hatayı herkese açık GitHub deposunda bildir (GitHub hesabı gerekir)', 'Report an error in this case on the public GitHub repository (needs a GitHub account)')}">${tx('Hata bildir', 'Report an error')}</a></div>`
+      : testat ? '' : `<div class="btns"><button data-pa="show" title="${answered ? tx('3B görevini atlayıp tabloyu göster', 'Skip the 3D task and show the findings') : tx('Soruyu cevaplamadan lezyonu 3B görünümde göster (sonuç kaydedilmez)', 'Show the lesion in 3D without answering (not recorded)')}">${tx('Tabloyu şimdi göster', 'Show findings now')}</button></div>`;
     // üst gezinme: Vakalar listesi, Tekrar ya da Testat sırası
     let nav;
     if (testat) {
       const left = q.limit - (Date.now() - q.t0), last = q.i === q.keys.length - 1, doneHere = !!q.res[c.key];
-      nav = `<div class="btns"><span class="htext small"><b>Testat ${q.i + 1}/${q.keys.length}</b> · ⏱ <b id="pa-timer">${mmss(left)}</b></span><button data-pt="stop" title="Testatı şimdi bitir ve sonucu göster">Bitir</button></div>`;
-      nav += doneHere ? `<div class="btns"><button data-pa="next" class="primary">${last ? 'Testatı bitir' : 'Sonraki vaka ▶'}</button></div>` : '';
+      nav = `<div class="btns"><span class="htext small"><b>Testat ${q.i + 1}/${q.keys.length}</b> · ⏱ <b id="pa-timer">${mmss(left)}</b></span><button data-pt="stop" title="${tx('Testatı şimdi bitir ve sonucu göster', 'End the Testat now and show the result')}">${tx('Bitir', 'Finish')}</button></div>`;
+      nav += doneHere ? `<div class="btns"><button data-pa="next" class="primary">${last ? tx('Testatı bitir', 'Finish Testat') : tx('Sonraki vaka ▶', 'Next case ▶')}</button></div>` : '';
     } else if (q?.kind === 'review') {
       const doneN = Object.keys(q.res).length;
-      nav = `<div class="btns"><button data-pa="prev" title="Önceki">◀</button><span class="htext small"><b>Tekrar ${q.i + 1}/${q.keys.length}</b>${doneN ? ` · ${doneN} cevaplandı` : ''}</span><button data-pa="next" title="Sonraki">▶</button><button data-pt="endreview" title="Tekrardan çık">Bırak</button></div>`;
-      if (q.res[c.key] && q.i === q.keys.length - 1) nav += '<p class="htext small ok">Bugünkü tekrar bitti.</p>';
+      nav = `<div class="btns"><button data-pa="prev" title="${tx('Önceki', 'Previous')}">◀</button><span class="htext small"><b>${tx('Tekrar', 'Review')} ${q.i + 1}/${q.keys.length}</b>${doneN ? ` · ${doneN} ${tx('cevaplandı', 'answered')}` : ''}</span><button data-pa="next" title="${tx('Sonraki', 'Next')}">▶</button><button data-pt="endreview" title="${tx('Tekrardan çık', 'Leave the review')}">${tx('Bırak', 'Stop')}</button></div>`;
+      if (q.res[c.key] && q.i === q.keys.length - 1) nav += `<p class="htext small ok">${tx('Bugünkü tekrar bitti.', 'Today’s review is done.')}</p>`;
     } else {
       const s = S.summary(allKeys());
-      nav = `<div class="field"><select data-psel="case" aria-label="Vaka">${GROUPS.map(([k, t]) => `<optgroup label="${t}">${D.cases.map((x, j) => grpOf(x) === k ? `<option value="${j}"${j === p.i ? ' selected' : ''}>${j + 1}. ${esc(x.title_de)}${S.status(x.key) === 'ok' ? ' ✓' : S.status(x.key) === 'bad' ? ' ✗' : ''}</option>` : '').join('')}</optgroup>`).join('')}</select></div>
-      ${p.last ? '<div class="btns"><button data-pt="back" class="primary" title="Testat sonuç tablosuna dön">◀ Testat sonucuna dön</button></div>' : ''}
-      <div class="btns"><button data-pa="prev" title="Önceki vaka">◀</button><span class="htext small dim">${p.i + 1} / ${D.cases.length}${s.seen ? ` · çözülen ${s.seen} · doğru ${s.ok}` : ''}</span><button data-pa="next" title="Sonraki vaka">▶</button></div>`;
+      nav = `<div class="field"><select data-psel="case" aria-label="${tx('Vaka', 'Case')}">${GROUPS.map(([k, t]) => `<optgroup label="${t}">${D.cases.map((x, j) => grpOf(x) === k ? `<option value="${j}"${j === p.i ? ' selected' : ''}>${j + 1}. ${esc(x.title_de)}${S.status(x.key) === 'ok' ? ' ✓' : S.status(x.key) === 'bad' ? ' ✗' : ''}</option>` : '').join('')}</optgroup>`).join('')}</select></div>
+      ${p.last ? `<div class="btns"><button data-pt="back" class="primary" title="${tx('Testat sonuç tablosuna dön', 'Back to the Testat result table')}">${tx('◀ Testat sonucuna dön', '◀ Back to Testat result')}</button></div>` : ''}
+      <div class="btns"><button data-pa="prev" title="${tx('Önceki vaka', 'Previous case')}">◀</button><span class="htext small dim">${p.i + 1} / ${D.cases.length}${s.seen ? tx(` · çözülen ${s.seen} · doğru ${s.ok}`, ` · solved ${s.seen} · correct ${s.ok}`) : ''}</span><button data-pa="next" title="${tx('Sonraki vaka', 'Next case')}">▶</button></div>`;
     }
     return head + nav + `
       <h1 class="name" lang="de">${esc(c.title_de)}</h1>
       <p lang="de" class="htext">${esc(c.befund_de)}</p>
-      <details class="clinic"><summary>Türkçe</summary><p class="htext small">${esc(c.befund_tr)}</p></details>
+      <details class="clinic"><summary>${tx('Türkçe', 'Turkish')}</summary><p class="htext small" data-content>${esc(c.befund_tr)}</p></details>
       ${sexNote}
       <p class="htext qtext" lang="${lg}"><b>${esc(f['q_' + lg])}</b></p>
       ${optsHTML}
-      ${reveal ? `<div class="qres ${p.pick === 0 ? 'ok' : 'bad'}">${p.pick === 0 ? (lg === 'de' ? 'Richtig' : 'Doğru') : (lg === 'de' ? 'Falsch' : 'Yanlış')}</div>
+      ${reveal ? `<div class="qres ${p.pick === 0 ? 'ok' : 'bad'}" lang="${lg}">${p.pick === 0 ? (lg === 'de' ? 'Richtig' : 'Doğru') : (lg === 'de' ? 'Falsch' : 'Yanlış')}</div>
         <p class="htext" lang="${lg}">${esc(f['explain_' + lg])}</p>
-        <details class="clinic"><summary>${other === 'tr' ? 'Türkçe' : 'Deutsch'}</summary><p class="htext small" lang="${other}"><b>${esc(f['q_' + other])}</b></p><p class="htext small" lang="${other}">${esc(f['explain_' + other])}</p></details>` : ''}
+        <details class="clinic"><summary>${other === 'tr' ? tx('Türkçe', 'Turkish') : tx('Deutsch', 'German')}</summary><p class="htext small" lang="${other}"><b>${esc(f['q_' + other])}</b></p><p class="htext small" lang="${other}">${esc(f['explain_' + other])}</p></details>` : ''}
       ${locHTML(c, lg, testat)}
       ${revealHTML}` + foot;
   }

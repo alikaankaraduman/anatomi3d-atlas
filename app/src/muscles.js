@@ -2,6 +2,7 @@
 // (ui.js) ve hareket sistemi modunda (locomotor.js) kullanılır. Veri data/work/locomotor/muscles-*.verified.json
 // dosyalarından derlenir (ajanların yazıp denetlediği dört bölge: upper, lower, trunk, headneck).
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 
 // Dönüş: { muscles: ad -> kart, wholes: bütün kasın Latince adı -> { whole_la, batch, group_de, parts: [adlar] }, groups, quiz }
 export async function loadMuscles() {
@@ -30,7 +31,7 @@ export function cardRows(cards) {
   const fde = uniq(cards.map(c => c.f_de)).map(esc).join('<br>'), ftr = uniq(cards.map(c => c.f_tr)).map(esc).join(' ');
   return [
     ['o', 'Ursprung', per('o')], ['i', 'Ansatz', per('i')], ['n', 'Innervation', nerve],
-    ['f', 'Funktion', fde + (ftr ? `${fde ? '<br>' : ''}<small lang="tr">${ftr}</small>` : '')],
+    ['f', 'Funktion', fde + (ftr ? `${fde ? '<br>' : ''}<small lang="tr" data-content>${ftr}</small>` : '')],
   ].filter(r => r[2]);
 }
 // Kart tablosu. hidden: gizli satır anahtarları (kendini sınama: satır "göster" düğmesiyle açılır)
@@ -38,8 +39,8 @@ export function cardHTML(cards, { hidden = null } = {}) {
   const rows = cardRows(cards);
   if (!rows.length) return '';
   const tips = uniq(cards.map(c => c.tip)), kenn = uniq(cards.map(c => c.kenn)), notes = uniq(cards.map(c => c.note));
-  return `<table class="cnfacts mcard" lang="de">${rows.map(([k, t, v]) => `<tr><td>${t}</td><td>${hidden?.has(k) ? `<button class="reveal" data-mrow="${k}">göster</button>` : v}</td></tr>`).join('')}</table>
+  return `<table class="cnfacts mcard" lang="de">${rows.map(([k, t, v]) => `<tr><td>${t}</td><td>${hidden?.has(k) ? `<button class="reveal" data-mrow="${k}">${tx('göster', 'show')}</button>` : v}</td></tr>`).join('')}</table>
     ${kenn.length ? `<div class="chips"><span class="chip">Kennmuskel ${esc(kenn.join(', '))}</span></div>` : ''}
-    ${!hidden?.size ? tips.map(t => `<div class="tip">${esc(t)}</div>`).join('') : ''}
-    ${notes.map(t => `<p class="htext dim small">${esc(t)}</p>`).join('')}`;
+    ${!hidden?.size ? tips.map(t => `<div class="tip" data-content>${esc(t)}</div>`).join('') : ''}
+    ${notes.map(t => `<p class="htext dim small" data-content>${esc(t)}</p>`).join('')}`;
 }

@@ -68,6 +68,7 @@
 // filtrasyon öğesinin etiketi ve 3B tıklaması, her adım, iki durum, her etki, panel taşması).
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { hex, centerOf } from './study.js';
 import { hiddenMat, std, basic, V, box, sphere, tube, tag, thru, createPicker, meshesOf } from './micro-kit.js';
 
@@ -288,7 +289,7 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
       })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn('nefron verisi yüklenemedi:', e); ui?.notify?.('Nefron sekmesinin verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn('nefron verisi yüklenemedi:', e); ui?.notify?.(tx('Nefron sekmesinin verisi yüklenemedi', 'Could not load the Nephron tab data')); }
         throw e;
       });
     return loading;
@@ -879,7 +880,7 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
       body += line(s => pyO(osmAt(P, s)), 'kn-osm') + line(s => pyP(remain(P, 'na', s)), 'kn-na') + line(s => pyP(remain(P, 'w', s)), 'kn-w');
       body += `<circle id="kn-dw" r="2.6" class="kn-cdot"></circle><circle id="kn-dn" r="2.6" class="kn-cdot"></circle><circle id="kn-do" r="2.6" class="kn-cdot"></circle>`;
     }
-    return `<svg id="kn-plot" viewBox="0 0 ${PW} ${PH}" role="slider" aria-label="Tübül boyunca konum: sıvı paketi" aria-valuemin="0" aria-valuemax="100">
+    return `<svg id="kn-plot" viewBox="0 0 ${PW} ${PH}" role="slider" aria-label="${tx('Tübül boyunca konum: sıvı paketi', 'Position along the tubule: fluid packet')}" aria-valuemin="0" aria-valuemax="100">
       ${hl}${grid}${body}${bandsSVG(by, sel, v === 'mod' ? tg : {})}
       <line id="kn-cur" x1="0" x2="0" y1="${Y0 - 4}" y2="${by - 1}"></line></svg>`;
   }
@@ -892,7 +893,7 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
     const area = `<polygon class="kn-peff" points="${pl(top)} ${pl([...opp].reverse())}"></polygon>`;
     const norm = cmp ? `<polyline class="kn-norm kn-pk" points="${pl((() => { const a = []; for (let i = 0; i <= 60; i++) a.push([qx(i / 60), py(press(NORM, i / 60).pgc)]); return a; })())}"></polyline><polyline class="kn-norm kn-po" points="${pl((() => { const a = []; for (let i = 0; i <= 60; i++) { const p = press(NORM, i / 60); a.push([qx(i / 60), py(p.pbow + p.ponc)]); } return a; })())}"></polyline>` : '';
     const p0 = press(P, 0), pe = u => press(P, u).peff;
-    return `<svg id="kn-press" viewBox="0 0 ${W} ${y0 + yh + 16}" aria-label="Glomerulus kapileri boyunca filtrasyon basınçları">
+    return `<svg id="kn-press" viewBox="0 0 ${W} ${y0 + yh + 16}" aria-label="${tx('Glomerulus kapileri boyunca filtrasyon basınçları', 'Filtration pressures along the glomerular capillary')}">
       ${[0, 20, 40, 60].map(v => `<line class="kn-grid" x1="${x0}" x2="${x0 + xw}" y1="${py(v)}" y2="${py(v)}"></line><text class="kn-ax" x="${x0 - 4}" y="${py(v) + 3}" text-anchor="end">${v}</text>`).join('')}
       <text class="kn-ax" x="2" y="9">mmHg</text><text class="kn-ax t-pe" x="${x0 + xw}" y="9" text-anchor="end">${tsub('P', 'eff')}${fmt(p0.peff)} → ${fmt(pe(0.5))} → ${fmt(pe(1))}</text>${area}${norm}
       <polyline class="kn-pk" points="${pl(top)}"></polyline><polyline class="kn-po" points="${pl(opp)}"></polyline><polyline class="kn-pb" points="${pl(bow)}"></polyline>
@@ -927,8 +928,8 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
     const x = partOf(k); if (!x) return '';
     const meta = [x.value, x.protein, x.gene && `<i>${esc(x.gene)}</i>`, SIDE_DE[x.side]].filter(Boolean).map(s => (s.startsWith?.('<i>') ? s : esc(s))).join(' · ');
     return `<div class="ch-card kn-part"><b lang="de">${esc(x.name_de)}</b>${meta ? `<div class="ch-ex" lang="de">${meta}</div>` : ''}
-      ${x.moves_de ? `<p class="ch-sto" lang="de">${esc(x.moves_de)}</p>` : ''}<p>${esc(x.tr || '')}</p>${facts_(x.facts_de)}
-      ${sub('Pharmaka', facts_(x.drugs_de, 'drug'))}${sub('Klinik', facts_(x.clinic_de, 'clin'))}${x.tip ? `<div class="tip">${esc(x.tip)}</div>` : ''}</div>`;
+      ${x.moves_de ? `<p class="ch-sto" lang="de">${esc(x.moves_de)}</p>` : ''}<p data-content>${esc(x.tr || '')}</p>${facts_(x.facts_de)}
+      ${sub('Pharmaka', facts_(x.drugs_de, 'drug'))}${sub('Klinik', facts_(x.clinic_de, 'clin'))}${x.tip ? `<div class="tip" data-content>${esc(x.tip)}</div>` : ''}</div>`;
   }
   function chipsBySide(s) {
     const keys = partsOf(s);
@@ -940,31 +941,34 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
     const on = n.seg === s.key, P = NORM, na = P.na[s.key], w = P.w[s.key];
     const sum = s.key === 'glom' ? 'GFR ca. 120 ml/min' : `Na⁺ ${fmt(na)} % · H₂O ${fmt(w)} %`;
     return `<div class="mk-item${on ? ' on' : ''}" data-kns="${esc(s.key)}">
-      <div class="mk-h"${on ? ' data-kna="close" title="Kapat"' : ''}>${sw(SEG_COL[s.key] ?? 0x999999)}<b lang="de">${esc(s.name_de)}</b><small lang="de">${sum}</small></div>
-      ${on ? `<p>${esc(s.tr || '')}</p>
+      <div class="mk-h"${on ? ` data-kna="close" title="${tx('Kapat', 'Close')}"` : ''}>${sw(SEG_COL[s.key] ?? 0x999999)}<b lang="de">${esc(s.name_de)}</b><small lang="de">${sum}</small></div>
+      ${on ? `<p data-content>${esc(s.tr || '')}</p>
         <table class="cnfacts mk-clin" lang="de">${[['Na⁺', s.na_de], ['Wasser', s.water_de], ['Osmolalität', s.osm_de]].filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
         ${facts_(s.facts_de)}${sub('Hormone', facts_(s.hormones_de))}${sub('Pharmaka', facts_(s.drugs_de, 'drug'))}
         ${partsOf(s).length ? sub(s.key === 'glom' ? 'Filtration' : 'Transporter, Kanäle, Rezeptoren', chipsBySide(s)) : ''}
-        ${n.part && partsOf(s).includes(n.part) ? partHTML(n.part) : `<p class="htext dim small">${s.key === 'glom' ? 'Bir basınca, damara ya da GFR\'ye tıkla (listeden, etiketten ya da 3B alandan).' : 'Bir taşıyıcıya tıkla (listeden, etiketten ya da 3B alandan): ne taşıdığı, ilaçlar ve klinik.'}</p>`}
-        ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}` : ''}</div>`;
+        ${n.part && partsOf(s).includes(n.part) ? partHTML(n.part) : `<p class="htext dim small">${s.key === 'glom'
+    ? tx('Bir basınca, damara ya da GFR\'ye tıkla (listeden, etiketten ya da 3B alandan).', 'Click a pressure, a vessel or GFR (in the list, on a label or in the 3D view).')
+    : tx('Bir taşıyıcıya tıkla (listeden, etiketten ya da 3B alandan): ne taşıdığı, ilaçlar ve klinik.', 'Click a transporter (in the list, on a label or in the 3D view): what it carries, drugs and clinical notes.')}</p>`}
+        ${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}` : ''}</div>`;
   }
   const valuesHTML = () => (arr('values').length ? `<details class="mk-more"><summary lang="de">Kennwerte der Nierenfunktion</summary>
-      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
+      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
   function ionsHTML() {
     const sk = curCell(), used = new Set();
     if (sk && sk !== 'glom') for (const k of segOf(sk)?.transporters || []) for (const f of TR[k]?.fl || []) used.add(f[0]);
     if (!used.size) return '';
     return `<div class="kn-ions" lang="de">${[...used].filter(i => ION_DE[i]).map(i => `<span>${sw(ION[i])}${ION_DE[i]}</span>`).join('')}</div>`;
   }
-  const ctlHTML = () => `<div class="hc-ctl"><button data-kna="play" id="kn-play" class="${n.playing ? 'active' : ''}" title="Oynat / durdur">${n.playing ? '❚❚ Durdur' : '▶ Oynat'}</button><span id="kn-time" class="hc-time"></span></div>`;
+  const ctlHTML = () => `<div class="hc-ctl"><button data-kna="play" id="kn-play" class="${n.playing ? 'active' : ''}" title="${tx('Oynat / durdur', 'Play / pause')}">${n.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button><span id="kn-time" class="hc-time"></span></div>`;
   const legendHTML = (cmp, label) => `<div class="ch-legend kn-legend"><span class="l-w"></span><span lang="de">H₂O</span><span class="l-na"></span><span lang="de">Na⁺</span><span class="l-o"></span><span lang="de">Osmolalität</span>${cmp ? `<span class="l-n"></span><span lang="de">${esc(label)}</span>` : ''}</div>`;
   const endHTML = (P, cmp) => { const e = { w: remain(P, 'w', 1), na: remain(P, 'na', 1) }, N = { w: remain(NORM, 'w', 1), na: remain(NORM, 'na', 1) };
     return `<p class="ch-note" lang="de"><b>Endharn</b>${cmp ? '' : ' (normal, mittlere ADH-Wirkung)'} (% der filtrierten Menge): H₂O ${fmt(e.w)} % · Na⁺ ${fmt(e.na)} % · ${fmt(P.cdEnd)} mosm/kg${cmp ? `<br><span class="dim">normal: H₂O ${fmt(N.w)} % · Na⁺ ${fmt(N.na)} % · ${fmt(NORM.cdEnd)} mosm/kg</span>` : ''}</p>`; };
   function html() {
-    if (!D) return `<p class="htext dim">${failed ? 'Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-kna="retry">Yeniden dene</button>' : 'Yükleniyor…'}</p>`;
+    if (!D) return `<p class="htext dim">${failed ? `${tx('Bu sekmenin verisi yüklenemedi.', 'Could not load the data for this tab.')} <button class="btnlink" data-kna="retry">${tx('Yeniden dene', 'Retry')}</button>` : tx('Yükleniyor…', 'Loading…')}</p>`;
     n.liveS = -1; n.liveSeg = '';
     const views = `<div class="seg small ch-views">${VIEWS.map(([k, t]) => `<button data-knv="${k}" class="${n.view === k ? 'active' : ''}" lang="de">${t}</button>`).join('')}</div>`;
-    const chips = `<div class="chips"><span class="chip" title="Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Eğriler ders kitabı biçimindedir (küçük bir parametre modeli), ölçüm değildir.">Şematik çizim, ders kitabı eğrisi: ölçüm değil</span>${D.placeholder ? '<span class="chip dim">Geçici içerik (yer tutucu)</span>' : ''}</div>`;
+    const chips = `<div class="chips"><span class="chip" title="${tx('Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Eğriler ders kitabı biçimindedir (küçük bir parametre modeli), ölçüm değildir.',
+      'The scene is a diagram drawn in code, not to scale. The curves are textbook shapes (a small parameter model), not measurements.')}">${tx('Şematik çizim, ders kitabı eğrisi: ölçüm değil', 'Schematic drawing, textbook curves: not a measurement')}</span>${D.placeholder ? `<span class="chip dim">${tx('Geçici içerik (yer tutucu)', 'Temporary content (placeholder)')}</span>` : ''}</div>`;
     let body;
     if (n.view === 'seg') {
       const s = segOf(n.seg);
@@ -972,7 +976,8 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
         ${s?.key === 'glom' ? `<div class="ch-plotbox">${pressSVG(NORM, false)}</div>` : ''}
         ${ionsHTML()}
         <div class="ch-title" lang="de">${esc(D.title_de || '')}</div>
-        <p class="htext dim small">Bir segment seç (listeden, etiketten, 3B alandan ya da eğrinin altındaki şeritten): hücresi büyütülmüş olarak yanında açılır. Beyaz nokta tübülde ilerleyen sıvıdır; eğri üzerinde sürüklenebilir.</p>
+        <p class="htext dim small">${tx('Bir segment seç (listeden, etiketten, 3B alandan ya da eğrinin altındaki şeritten): hücresi büyütülmüş olarak yanında açılır. Beyaz nokta tübülde ilerleyen sıvıdır; eğri üzerinde sürüklenebilir.',
+          'Pick a segment (in the list, on a label, in the 3D view or on the strip below the curve): its cell opens enlarged beside it. The white dot is the fluid moving along the tubule; you can drag it along the curve.')}</p>
         <div class="mk-list">${arr('segments').map(segHTML).join('')}</div>${valuesHTML()}`;
     } else if (n.view === 'conc') {
       const s = stepOf(n.step), i = arr('conc').findIndex(x => x.key === n.step), P = curP();
@@ -982,9 +987,10 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
         <div class="kn-gradbox" lang="de"><span>Interstitium</span><span class="kn-grad"></span><span>290 → ${fmt(P.grad)}</span></div>
         <div class="ch-title" lang="de">Gegenstromsystem und Harnkonzentrierung</div>
         <ol class="flowlist ch-steps">${arr('conc').map(x => `<li data-knc="${esc(x.key)}" class="${n.step === x.key ? 'on' : ''}" lang="de">${esc(x.de)}</li>`).join('')}</ol>
-        ${s ? `<div class="ch-card"><b lang="de">${esc(s.de)}</b><p>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}</div>
-          <div class="hc-ctl"><button data-kna="prev"${i <= 0 ? ' disabled' : ''}>◀ Önceki</button><button data-kna="next"${i >= arr('conc').length - 1 ? ' disabled' : ''}>Sonraki ▶</button></div>`
-        : '<p class="htext dim">Bir adım seç: karşı akım sistemi adım adım anlatılır, sahnede o adımın hareketleri (NaCl, su, üre) gösterilir. Sarı: Na⁺ / NaCl, mavi: su, yeşil: üre.</p>'}`;
+        ${s ? `<div class="ch-card"><b lang="de">${esc(s.de)}</b><p data-content>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}</div>
+          <div class="hc-ctl"><button data-kna="prev"${i <= 0 ? ' disabled' : ''}>${tx('◀ Önceki', '◀ Previous')}</button><button data-kna="next"${i >= arr('conc').length - 1 ? ' disabled' : ''}>${tx('Sonraki ▶', 'Next ▶')}</button></div>`
+        : `<p class="htext dim">${tx('Bir adım seç: karşı akım sistemi adım adım anlatılır, sahnede o adımın hareketleri (NaCl, su, üre) gösterilir. Sarı: Na⁺ / NaCl, mavi: su, yeşil: üre.',
+          'Pick a step: the countercurrent system is explained step by step, and the scene shows the movements of that step (NaCl, water, urea). Yellow: Na⁺ / NaCl, blue: water, green: urea.')}</p>`}`;
     } else {
       const m = modOf(n.mod), M0 = m ? MODS[m.key] : null, P = curP(), mk = marks(), sk = curCell();
       const groups = MOD_GROUPS.map(([g, t]) => `<div class="ch-sub" lang="de">${t}</div><div class="ch-mods">${arr(g).map(x => `<button data-knm="${esc(x.key)}" class="${n.mod === x.key ? 'on' : ''}" lang="de">${esc(btnName(x.de))}</button>`).join('')}</div>`).join('');
@@ -992,13 +998,14 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
         ${m ? `${ctlHTML()}<div class="ch-plotbox">${plotSVG()}</div>${legendHTML(true, 'normal')}${endHTML(P, true)}
           ${sk === 'glom' || Object.keys(mk).some(k => flOf(k)) ? `<div class="ch-plotbox">${pressSVG(P, true)}</div>` : ''}
           <div class="ch-card"><b lang="de">${esc(m.de)}</b>${m.examples_de ? `<div class="ch-ex" lang="de">${esc(m.examples_de)}</div>` : ''}
-            <p>${esc(m.tr || '')}</p>${M0?.note ? `<p class="ch-note">${esc(M0.note)}</p>` : ''}
+            <p data-content>${esc(m.tr || '')}</p>${M0?.note ? `<p class="ch-note" data-content>${esc(M0.note)}</p>` : ''}
             ${sub('Urin', facts_(m.urine_de))}${sub('Blut', facts_(m.blood_de))}
             ${sub('Angriffspunkt', `<div class="ch-chips">${Object.entries(mk).map(([k, d]) => (segOf(k) ? `<button class="ch-chip kn-chip" data-kns="${esc(k)}" lang="de">${sw(SEG_COL[k])}${esc(segOf(k).name_de)} <b class="${d < 0 ? 'ch-x' : 'ch-up'}">${d < 0 ? '✕' : '↑'}</b></button>` : chip(k, ` <b class="${d < 0 ? 'ch-x' : 'ch-up'}">${d < 0 ? '✕' : '↑'}</b>`))).join('')}</div>`)}
             <p class="ch-note" lang="de">✕ gehemmt / vermindert / verengt · ↑ gesteigert / erweitert</p>
-            ${m.tip ? `<div class="tip">${esc(m.tip)}</div>` : ''}</div>
+            ${m.tip ? `<div class="tip" data-content>${esc(m.tip)}</div>` : ''}</div>
           ${n.part && partOf(n.part) ? partHTML(n.part) : ''}`
-        : '<p class="htext dim">Bir etki seç: hedef segment ve taşıyıcı sahnede işaretlenir (✕ engellenir / azalır, ↑ artar), eğri normal eğriyle (kesik çizgi) karşılaştırılır; kartta idrar ve kan bulguları.</p>'}`;
+        : `<p class="htext dim">${tx('Bir etki seç: hedef segment ve taşıyıcı sahnede işaretlenir (✕ engellenir / azalır, ↑ artar), eğri normal eğriyle (kesik çizgi) karşılaştırılır; kartta idrar ve kan bulguları.',
+          'Pick an influence: the target segment and transporter are marked in the scene (✕ blocked / reduced, ↑ increased), and the curve is compared with the normal curve (dashed); the card lists urine and blood findings.')}</p>`}`;
     }
     return `${views}${chips}${body}`;
   }
@@ -1063,7 +1070,7 @@ export function createNephron({ stage, model, state, root, labels, ui, refresh, 
     const toT = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * PW; return clamp01((x - X0) / XW) * (LOOP - 0.01); };
     const wasPlaying = n.playing;
     n.playing = false; n.t = toT(e);
-    const pb = document.getElementById('kn-play'); if (pb) { pb.textContent = '▶ Oynat'; pb.classList.remove('active'); }
+    const pb = document.getElementById('kn-play'); if (pb) { pb.textContent = tx('▶ Oynat', '▶ Play'); pb.classList.remove('active'); }
     try { svg.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ }
     const move = ev => { n.t = toT(ev); };
     const up = () => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); if (wasPlaying) refresh(); };

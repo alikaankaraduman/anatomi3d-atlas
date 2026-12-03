@@ -99,6 +99,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .icon-btn { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.06); font-weight: 700; font-style: italic; font-family: Georgia, serif; }
 .icon-btn:hover { border-color: var(--accent); color: #eafaff; }
+/* Arayüz dili (src/uilang.js): üst çubuktaki #lang-btn (yazısı öteki dilin kısaltması: EN / TR) ve Hakkında'daki
+   "Language / Dil" satırı; satırın sonunda rehber düğmesi (#about-tour, src/tutorial.js) */
+#lang-btn { font-family: inherit; font-style: normal; font-size: 10.5px; letter-spacing: 0.3px; }
+dialog#about .about-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 2px; font-size: 13px; color: var(--dim); }
+dialog#about .about-lang .seg button { padding: 4px 10px; }
+#about-tour { margin-left: auto; border: 1px solid var(--accent); background: rgba(25, 200, 245, 0.12); border-radius: 7px; padding: 5px 12px; font-weight: 600; }
+#about-tour:hover { background: rgba(25, 200, 245, 0.24); }
+@media (pointer: coarse) { #about-tour, dialog#about .about-lang .seg button { min-height: 40px; } }
+/* telefonda arama kutusuna yer kalsın ("Yapı ara…" kesilmesin): dil düğmesi biraz dar, aramanın iç boşluğu az */
+@media (max-width: 600px) { #lang-btn { order: 3; } #search { padding: 0 9px; } }
+@media (pointer: coarse) and (max-width: 600px) { #lang-btn { width: 34px; border-radius: 17px; } }
+/* Katman satırı panelden taşmasın (Türkçede 2-4 px taşıyordu; İngilizce "Show Transparent Hide" daha uzun) */
+.layer .layer-head { gap: 6px; }
+html[lang="en"] .layer .layer-head .seg.tiny button { padding: 3px 5px; }
+/* dokunmatik çekmecede "Section None Sagittal Coronal Axial" 3 px taşıyordu */
+@media (pointer: coarse) { html[lang="en"] #tools #cut-axis button { padding: 3px 7px; } }
+/* "Test ilerlemesi bu cihazda saklanır (…)" yazısı daralıp alt satıra geçebilsin; "İlerlemeyi sıfırla" panelden taşmasın
+   (iki dilde de taşıyordu: #tools .tool > span:first-child küçülmez) */
+#tools .tool.progress-row > span.hint { flex: 1 1 auto; min-width: 0; }
+/* 360 px'ten dar telefonda (ör. 320) arama kutusu çok daralır: dil seçimi yalnız Hakkında'daki "Language / Dil" satırında */
+@media (max-width: 359px) { #lang-btn { display: none; } }
 
 dialog#about { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px - var(--sat) - var(--sab)); overflow: auto; background: var(--panel-solid); color: var(--text); border: 1px solid var(--line-strong); border-radius: 12px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
 dialog#about::backdrop { background: rgba(0, 0, 0, 0.55); }

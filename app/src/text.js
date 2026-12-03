@@ -1,13 +1,14 @@
-// Arayüz metinleri ve isim yardımcıları.
+// Arayüz metinleri ve isim yardımcıları. Arayüz dili (uilang.js): tx(Türkçe, İngilizce).
+import { tx, isEn } from './uilang.js';
 
 // files: public/models/ altındaki GLB dosyaları (uzantısız). Bir sistem birden fazla dosyadan oluşabilir.
 export const SYSTEMS = {
-  bone: { label: 'Kemik', title: 'İskelet sistemi', files: ['bones', 'femalepelvis', 'attach', 'attachm', 'attachf'] },
-  muscle: { label: 'Kas', title: 'Kas sistemi', files: ['muscles'] },
-  nerve: { label: 'Sinir', title: 'Sinir sistemi', files: ['nerves'] },
-  vessel: { label: 'Damar', title: 'Dolaşım sistemi', files: ['vessels'] },
-  organ: { label: 'Organ', title: 'İç organlar', files: ['organs', 'lymph', 'female', 'breasts', 'vulva', 'urethra', 'bartholin'] },
-  joint: { label: 'Eklem', title: 'Eklemler ve bağlar', files: ['joints', 'femalejoints'] },
+  bone: { label: tx('Kemik', 'Bone'), title: tx('İskelet sistemi', 'Skeletal system'), files: ['bones', 'femalepelvis', 'attach', 'attachm', 'attachf'] },
+  muscle: { label: tx('Kas', 'Muscle'), title: tx('Kas sistemi', 'Muscular system'), files: ['muscles'] },
+  nerve: { label: tx('Sinir', 'Nerve'), title: tx('Sinir sistemi', 'Nervous system'), files: ['nerves'] },
+  vessel: { label: tx('Damar', 'Vessel'), title: tx('Dolaşım sistemi', 'Circulatory system'), files: ['vessels'] },
+  organ: { label: tx('Organ', 'Organ'), title: tx('İç organlar', 'Internal organs'), files: ['organs', 'lymph', 'female', 'breasts', 'vulva', 'urethra', 'bartholin'] },
+  joint: { label: tx('Eklem', 'Joint'), title: tx('Eklemler ve bağlar', 'Joints and ligaments'), files: ['joints', 'femalejoints'] },
 };
 export const SYS_ORDER = ['bone', 'muscle', 'nerve', 'vessel', 'organ', 'joint'];
 
@@ -15,22 +16,22 @@ export const SYS_ORDER = ['bone', 'muscle', 'nerve', 'vessel', 'organ', 'joint']
 export const LOAD_ORDER = ['bone', 'muscle', 'joint', 'vessel', 'organ', 'nerve'];
 
 export const SUBS = {
-  bone: [['bone', 'Kemikler'], ['cartilage', 'Kıkırdaklar'], ['tooth', 'Dişler'], ['attach', 'Kas yapışmaları']],
-  muscle: [['muscle', 'Kaslar'], ['sheath', 'Tendon kılıfları'], ['bursa', 'Bursalar'], ['fascia', 'Fasyalar']],
-  nerve: [['nerve', 'Periferik sinirler'], ['brain', 'Beyin'], ['cord', 'Omurilik'], ['meninges', 'Beyin zarları'], ['sense', 'Duyu organları']],
-  vessel: [['artery', 'Atardamarlar'], ['vein', 'Toplardamarlar'], ['heart', 'Kalp']],
-  organ: [['digestive', 'Sindirim'], ['respiratory', 'Solunum'], ['urinary', 'Boşaltım'], ['genital', 'Üreme'], ['breast', 'Meme'], ['endocrine', 'İç salgı bezleri'], ['lymph', 'Lenf'], ['membrane', 'Zarlar']],
-  joint: [['ligament', 'Bağlar'], ['disc', 'Disk ve kıkırdaklar'], ['capsule', 'Eklem kapsülleri']],
+  bone: [['bone', tx('Kemikler', 'Bones')], ['cartilage', tx('Kıkırdaklar', 'Cartilages')], ['tooth', tx('Dişler', 'Teeth')], ['attach', tx('Kas yapışmaları', 'Muscle attachments')]],
+  muscle: [['muscle', tx('Kaslar', 'Muscles')], ['sheath', tx('Tendon kılıfları', 'Tendon sheaths')], ['bursa', tx('Bursalar', 'Bursae')], ['fascia', tx('Fasyalar', 'Fasciae')]],
+  nerve: [['nerve', tx('Periferik sinirler', 'Peripheral nerves')], ['brain', tx('Beyin', 'Brain')], ['cord', tx('Omurilik', 'Spinal cord')], ['meninges', tx('Beyin zarları', 'Meninges')], ['sense', tx('Duyu organları', 'Sense organs')]],
+  vessel: [['artery', tx('Atardamarlar', 'Arteries')], ['vein', tx('Toplardamarlar', 'Veins')], ['heart', tx('Kalp', 'Heart')]],
+  organ: [['digestive', tx('Sindirim', 'Digestive')], ['respiratory', tx('Solunum', 'Respiratory')], ['urinary', tx('Boşaltım', 'Urinary')], ['genital', tx('Üreme', 'Reproductive')], ['breast', tx('Meme', 'Breast')], ['endocrine', tx('İç salgı bezleri', 'Endocrine glands')], ['lymph', tx('Lenf', 'Lymphatic')], ['membrane', tx('Zarlar', 'Membranes')]],
+  joint: [['ligament', tx('Bağlar', 'Ligaments')], ['disc', tx('Disk ve kıkırdaklar', 'Discs and cartilages')], ['capsule', tx('Eklem kapsülleri', 'Joint capsules')]],
 };
 export const SUB_LABEL = Object.fromEntries(Object.values(SUBS).flat());
 
 // Başlangıçta kapalı alt katmanlar: altlarındaki yapıları örttükleri için.
 export const SUB_DEFAULT_OFF = new Set(['sheath', 'bursa', 'fascia', 'meninges', 'membrane', 'capsule', 'attach']);
 
-export const SIDE = { r: 'Sağ', l: 'Sol' };
+export const SIDE = { r: tx('Sağ', 'Right'), l: tx('Sol', 'Left') };
 
 // Beden seçimi. Model (BodyParts3D) erkek bedeninden üretilmiştir; kadına özgü organlar ayrı kaynaktan gelir.
-export const SEX = { m: { label: 'Erkek', sign: '♂' }, f: { label: 'Kadın', sign: '♀' } };
+export const SEX = { m: { label: tx('Erkek', 'Male'), sign: '♂' }, f: { label: tx('Kadın', 'Female'), sign: '♀' } };
 
 // Mod seçildiğinde katmanların varsayılan görünümü (yazılmayanlar gizlidir).
 const PRESET = {
@@ -43,7 +44,7 @@ const PRESET = {
 };
 export const presetFor = mode => Object.fromEntries(SYS_ORDER.map(s => [s, PRESET[mode]?.[s] ?? 'hide']));
 
-export const LAYER_STATES = [['show', 'Göster'], ['ghost', 'Saydam'], ['hide', 'Gizle']];
+export const LAYER_STATES = [['show', tx('Göster', 'Show')], ['ghost', tx('Saydam', 'Transparent')], ['hide', tx('Gizle', 'Hide')]];
 
 // Yapı adları her yerde (bilgi kartı, ağaç, arama, ipucu balonu) Latince gösterilir; Latincesi olmayan birkaç
 // yapıda sırasıyla Almanca, Türkçe, İngilizce. Başlığın altında Almanca (kullanıcı anatomiyi Almanca okuyor).
@@ -52,6 +53,13 @@ export const titleName = o => o.la || o.de || o.tr || o.n;
 export const subtitleName = o => (o.de && o.de !== titleName(o) ? o.de : '');
 // Fareyle üzerine gelince başlığın yanında gösterilen diğer adlar (Almanca, Türkçe); başlıkla aynı olan atlanır.
 export const otherNames = o => [...new Set([o.de, o.tr].filter(s => s && s !== titleName(o)))];
+// İngilizce arayüzde (uilang.js) atlasın kendi görünümlerinde (bilgi kartı, yapı ağacı, arama, ipucu balonu) başlık
+// İngilizce ad (n), alt satır Latince (ve Almanca); Türkçe arayüzde titleName / subtitleName ile aynı. Sıralama, testler
+// ve çalışma modları titleName'i (Latince) kullanmaya devam eder.
+export const headName = o => (isEn() ? o.n || titleName(o) : titleName(o));
+export const headIsLa = o => !!o.la && headName(o) === o.la;
+export const headSub = o => (isEn() ? [o.la, o.de].filter((s, i, a) => s && s !== headName(o) && a.indexOf(s) === i).join(' · ') : subtitleName(o));
+export const headOthers = o => (isEn() ? [...new Set([o.la, o.de, o.tr].filter(s => s && s !== headName(o)))] : otherNames(o));
 
 // Doğal anatomik sıralama (ağaç ve listeler):
 //  - Latince sıra sayıları ve Romen rakamları sayı gibi sıralanır: Costa secunda, Costa decima'dan önce gelir;

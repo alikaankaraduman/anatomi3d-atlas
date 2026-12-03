@@ -1,4 +1,7 @@
 import './style.css';
+// arayüz dili (uilang.js) başka modüllerden ÖNCE değerlendirilir: ilk açılış kararı uygulamanın öteki kayıtlarına bakar
+import { applyStatic, tx, isEn, setUiLang } from './uilang.js';
+import { initTutorial } from './tutorial.js';
 import * as THREE from 'three';
 import { createStage } from './stage.js';
 import { Glow } from './glow.js';
@@ -27,6 +30,7 @@ import { setupUsers } from './users-ui.js';
 import { setupWelcome, storedWelcome } from './welcome-ui.js';
 import { SYSTEMS, SYS_ORDER, LOAD_ORDER, SUBS, SUB_DEFAULT_OFF, SEX, presetFor } from './text.js';
 
+applyStatic();   // index.html'deki durağan metinler (data-en*)
 const canvas = document.getElementById('view');
 const stage = createStage(canvas);
 const glow = new Glow(stage);
@@ -74,12 +78,13 @@ let slideTest = null; // Präparat-Testat (testat.js): gerçek preparat fotoğra
 // veri dosyasıdır: düğme, panel, bağlantı (#m=<anahtar>:<spec>), eylem (actions.tour) ve ana yenilemedeki yeri döngülerle
 // kurulur. exam: deneme sınavındaki konu adı (turun bilgi soruları sınava bu adla girer; exam.js).
 const TOURS = [
-  { key: 'situs', title: 'Situs çalışma modu', chip: 'Situs', short: 'Situs', dataUrl: 'data/situs.json', exam: 'Karın - Situs', hint: 'Karın arterleri, portal sistem, periton ilişkileri, karaciğer segmentleri, safra yolları ve pankreas, test' },
-  { key: 'thorax', title: 'Göğüs ve solunum çalışma modu', chip: 'Göğüs', short: 'Göğüs', dataUrl: 'data/thorax.json', exam: 'Göğüs ve solunum', hint: 'Gırtlak, akciğer ve bronş ağacı, plevra ve solunum aygıtı, mediasten, test' },
-  { key: 'uro', title: 'Ürogenital çalışma modu', chip: 'Ürogenital', short: 'Ürogenital', dataUrl: 'data/uro.json', exam: 'Ürogenital ve pelvis', hint: 'Böbrek ve idrar yolları, erkek ve kadın genital organları, pelvis ve mesane, test' },
-  { key: 'head', title: 'Baş-boyun çalışma modu', chip: 'Baş-boyun', short: 'Baş-boyun', dataUrl: 'data/head.json', exam: 'Baş-boyun', hint: 'Orbita, kulak, ağız boşluğu, boyun, test' },
-  { key: 'vessels', title: 'Ekstremite damarları çalışma modu', chip: 'Damarlar', short: 'Damarlar', dataUrl: 'data/vessels.json', exam: 'Ekstremite damarları', hint: 'Kol ve bacağın arterleri, venleri ve lenf düğümleri (sol taraf), test' },
-  { key: 'lymph', title: 'Lenf sistemi çalışma modu', chip: 'Lenf', short: 'Lenf', dataUrl: 'data/lymph.json', exam: 'Lenf sistemi', hint: 'Lenfoid organlar ve dalak, baş-boyun, gövde, pelvis ve bacağın lenf düğümü grupları, test' },
+// title, chip, short ve hint arayüz dilindedir (uilang.js tx); exam test dilinin konu adıdır (değişmez).
+  { key: 'situs', title: tx('Situs çalışma modu', 'Situs study mode'), chip: 'Situs', short: 'Situs', dataUrl: 'data/situs.json', exam: 'Karın - Situs', hint: tx('Karın arterleri, portal sistem, periton ilişkileri, karaciğer segmentleri, safra yolları ve pankreas, test', 'Abdominal arteries, portal system, peritoneal relations, liver segments, bile ducts and pancreas, test') },
+  { key: 'thorax', title: tx('Göğüs ve solunum çalışma modu', 'Thorax and respiration study mode'), chip: tx('Göğüs', 'Thorax'), short: tx('Göğüs', 'Thorax'), dataUrl: 'data/thorax.json', exam: 'Göğüs ve solunum', hint: tx('Gırtlak, akciğer ve bronş ağacı, plevra ve solunum aygıtı, mediasten, test', 'Larynx, lung and bronchial tree, pleura and breathing apparatus, mediastinum, test') },
+  { key: 'uro', title: tx('Ürogenital çalışma modu', 'Urogenital study mode'), chip: tx('Ürogenital', 'Urogenital'), short: tx('Ürogenital', 'Urogenital'), dataUrl: 'data/uro.json', exam: 'Ürogenital ve pelvis', hint: tx('Böbrek ve idrar yolları, erkek ve kadın genital organları, pelvis ve mesane, test', 'Kidney and urinary tract, male and female genital organs, pelvis and bladder, test') },
+  { key: 'head', title: tx('Baş-boyun çalışma modu', 'Head and neck study mode'), chip: tx('Baş-boyun', 'Head & neck'), short: tx('Baş-boyun', 'Head & neck'), dataUrl: 'data/head.json', exam: 'Baş-boyun', hint: tx('Orbita, kulak, ağız boşluğu, boyun, test', 'Orbit, ear, oral cavity, neck, test') },
+  { key: 'vessels', title: tx('Ekstremite damarları çalışma modu', 'Limb vessels study mode'), chip: tx('Damarlar', 'Vessels'), short: tx('Damarlar', 'Vessels'), dataUrl: 'data/vessels.json', exam: 'Ekstremite damarları', hint: tx('Kol ve bacağın arterleri, venleri ve lenf düğümleri (sol taraf), test', 'Arteries, veins and lymph nodes of the arm and leg (left side), test') },
+  { key: 'lymph', title: tx('Lenf sistemi çalışma modu', 'Lymphatic system study mode'), chip: tx('Lenf', 'Lymph'), short: tx('Lenf', 'Lymph'), dataUrl: 'data/lymph.json', exam: 'Lenf sistemi', hint: tx('Lenfoid organlar ve dalak, baş-boyun, gövde, pelvis ve bacağın lenf düğümü grupları, test', 'Lymphoid organs and spleen, lymph node groups of the head and neck, trunk, pelvis and leg, test') },
 ];
 const TOUR_KEYS = TOURS.map(t => t.key);
 const tours = Object.create(null);     // anahtar -> createTour örneği (prototipsiz: #m=constructor gibi bağlantılar tur sayılmasın)
@@ -168,7 +173,7 @@ const DRAWER_MQ = matchMedia('(max-width: 760px), (pointer: coarse) and (max-hei
 // Telefon genişliğinde arama kutusu dar: uzun yer tutucu metin "Yapı ara: fem" diye kesiliyordu, kısası gösterilir
 {
   const s = document.getElementById('search'), mq = matchMedia('(max-width: 600px)'), long = s?.placeholder;
-  const fit = () => { if (s) s.placeholder = mq.matches ? 'Yapı ara…' : long; };
+  const fit = () => { if (s) s.placeholder = mq.matches ? tx('Yapı ara…', 'Search…') : long; };
   fit(); mq.addEventListener?.('change', fit);
 }
 // Panellerin örttüğü alanı ölç: odaklama, yapıyı serbest alanın ortasına getirsin.
@@ -264,7 +269,7 @@ function defer(sys, run) {
   navReconcile();   // bekleyen istek de bir katmandır: Geri onu iptal etsin, sayfadan çıkmasın
 }
 // istenen görünüm, modeli yüklenemeyen bir sisteme bağlıysa sessiz kalmasın
-function loadFailNote(sys) { ui?.notify(`${SYSTEMS[sys]?.title || sys} yüklenemedi; bağlantıyı kontrol edip sayfayı yenileyin.`); }
+function loadFailNote(sys) { ui?.notify(tx(`${SYSTEMS[sys]?.title || sys} yüklenemedi; bağlantıyı kontrol edip sayfayı yenileyin.`, `Could not load ${(SYSTEMS[sys]?.title || sys).toLowerCase()}; check your connection and reload the page.`)); }
 function flushDeferred(sys) {
   if (deferred?.sys !== sys) return;
   const { run } = deferred; deferred = null; ui.setLoadingHint(null); run();
@@ -282,6 +287,7 @@ function endStudy(next) {
 
 // Bedeni değiştir: karşı cinsiyetin parçaları seçimden ve izolasyondan çıkar, birincil seçim buna göre düzelir.
 const sexOk = r => !r?.x || r.x === state.sex;
+const sexNote = x => tx(`${SEX[x].label} anatomisine geçildi`, `Switched to ${SEX[x].label.toLowerCase()} anatomy`);
 // Yanlış listesindeki yapıların bu bedendeki kayıtları (yüklenemeyen sistemler hariç; yüklenmemiş sistemlerinkiler mesh olmadan gelir)
 function weakRecs() {
   const names = new Set(progress.weakIds('s:').map(id => id.slice(2)));
@@ -331,7 +337,7 @@ const actions = {
     if (!r.mesh) { defer(r.s, () => actions.selectItem(id, { focus, additive })); return; }
     cancelDeferred();
     // Karşı cinsiyete özgü bir yapı seçildiyse (ağaçtan, aramadan) o bedene geçilir.
-    if (!sexOk(r)) { applySex(r.x); ui.notify(`${SEX[r.x].label} anatomisine geçildi`); }
+    if (!sexOk(r)) { applySex(r.x); ui.notify(sexNote(r.x)); }
     state.hidden.delete(id);
     if (additive && state.selected.size) {
       if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
@@ -352,7 +358,7 @@ const actions = {
     if (!recs.length) return;
     cancelDeferred();
     // Grup yalnızca karşı cinsiyetin yapılarından oluşuyorsa o bedene geçilir; karışıksa bu bedenin yapıları seçilir.
-    if (!recs.some(sexOk)) { applySex(recs[0].x); ui.notify(`${SEX[recs[0].x].label} anatomisine geçildi`); }
+    if (!recs.some(sexOk)) { applySex(recs[0].x); ui.notify(sexNote(recs[0].x)); }
     recs = recs.filter(sexOk);
     for (const r of recs) state.hidden.delete(r.id);
     state.selected = new Set(recs.map(r => r.id)); state.primary = { type: 'group', gi };
@@ -380,7 +386,7 @@ const actions = {
     if (recs.length) {
       const box = model.boundsOf(recs), v = clearView(box, recs);
       stage.frameBox(box, v?.dir, v?.dist);
-      if (v?.covered) ui.notify('Yapı her yönden örtülü: üstündeki yapıyı seçip Gizle (H) ile kaldır');
+      if (v?.covered) ui.notify(tx('Yapı her yönden örtülü: üstündeki yapıyı seçip Gizle (H) ile kaldır', 'The structure is covered from every side: select the one in front and remove it with Hide (H)'));
     }
     else if (state.isolate) stage.focusBox(coreBounds([...state.isolate].map(id => model.items.get(id)).filter(r => r?.mesh)));
     else actions.setView('home');
@@ -396,9 +402,9 @@ const actions = {
     const sex = x || state.sex, okFor = r => !r.x || r.x === sex;
     const wait = [...new Set(all.filter(r => !r.mesh && okFor(r)).map(r => r.s))].find(s => !model.failed.has(s));
     if (wait) { defer(wait, () => actions.selectTopic(id, { focus, autoSex })); return; }
-    if (x && x !== state.sex) { applySex(x); ui.notify(`${SEX[x].label} anatomisine geçildi`); }
+    if (x && x !== state.sex) { applySex(x); ui.notify(sexNote(x)); }
     const recs = all.filter(r => r.mesh && sexOk(r));
-    if (!recs.length) { if (state.primary?.type === 'topic') { state.isolate = null; refresh(); } ui.notify('Bu konu için bu bedende yapı yok'); return; }
+    if (!recs.length) { if (state.primary?.type === 'topic') { state.isolate = null; refresh(); } ui.notify(tx('Bu konu için bu bedende yapı yok', 'This topic has no structures in this body')); return; }
     cancelDeferred();
     setHover(null); ui.tooltip(null);
     state.selected = new Set(); state.primary = { type: 'topic', id };
@@ -431,8 +437,8 @@ const actions = {
       try { localStorage.setItem(PEEL_KEY, state.peel.ghost ? '1' : '0'); } catch { /* yalnız bu oturum */ }
       refresh(); return;
     }
-    if (!D) { ui.notify('Kas katmanı verisi yüklenemedi'); return; }
-    if (STUDY.includes(state.primary?.type) || state.primary?.type === 'quiz') { ui.notify('Kas katmanı çalışma modlarında kullanılmaz: önce moddan çıkın'); return; }
+    if (!D) { ui.notify(tx('Kas katmanı verisi yüklenemedi', 'Muscle layer data could not be loaded')); return; }
+    if (STUDY.includes(state.primary?.type) || state.primary?.type === 'quiz') { ui.notify(tx('Kas katmanı çalışma modlarında kullanılmaz: önce moddan çıkın', 'Muscle layers are not available in study modes: exit the mode first')); return; }
     const n = op && typeof op === 'object' ? op.to : op === 0 ? 0 : state.peel.n + op;
     state.peel.n = Math.max(0, Math.min(D.max - 1, n));
     if (!model.loaded.muscle) { const to = state.peel.n; defer('muscle', () => actions.peel({ to })); return; }
@@ -498,7 +504,7 @@ const actions = {
     if (fx && (n < 2 || (quiz.isActive() && state.primary?.id == null))) { actions.exam({ src: 'weak' }); return; }
     if (n < 2) {
       const other = progress.weakIds('s:').length > n;   // kalanlar öteki bedende (ya da modelde yok)
-      ui.notify(n ? 'Tekrar için en az iki yanlış yapı gerekir' : other ? 'Yanlış yapıların bu bedende yok' : 'Tekrar edilecek yanlış yapı yok');
+      ui.notify(n ? tx('Tekrar için en az iki yanlış yapı gerekir', 'Review needs at least two missed structures') : other ? tx('Yanlış yapıların bu bedende yok', 'Your missed structures are not in this body') : tx('Tekrar edilecek yanlış yapı yok', 'No missed structures to review'));
       return;
     }
     cancelDeferred(); endStudy('quiz'); setPanelOpen(false);
@@ -532,7 +538,7 @@ const actions = {
     cancelDeferred(); endStudy(null); setPanelOpen(false);
     setHover(null); ui.tooltip(null);
     if (matchMedia('(max-height: 500px)').matches) setSheet(true);   // yatay telefon: alt panel küçülsün, yapı görünsün
-    if (sex !== state.sex) { applySex(sex); ui.notify(`${SEX[sex].label} anatomisine geçildi`); }
+    if (sex !== state.sex) { applySex(sex); ui.notify(sexNote(sex)); }
     for (const r of recs) state.hidden.delete(r.id);
     state.isoGhost = null;
     state.isolate = new Set(recs.map(r => r.id));
@@ -544,7 +550,7 @@ const actions = {
     stage.focusBox(model.boundsOf(recs));
   },
   // yalnız açık kullanıcının (ya da Misafir'in) ilerlemesi silinir (progress.js anahtarı kullanıcı başınadır)
-  resetProgress() { progress.reset(); resetPatho(); ui.notify(`Test ilerlemesi sıfırlandı (${users.current()?.name || 'Misafir'})`); },
+  resetProgress() { progress.reset(); resetPatho(); const who = users.current()?.name || tx('Misafir', 'Guest'); ui.notify(tx(`Test ilerlemesi sıfırlandı (${who})`, `Test progress reset (${who})`)); },
   hoverFromUI(id) { const r = id && model.items.get(id); setHover(r?.vis ? id : null); },
 };
 
@@ -581,7 +587,7 @@ ui.registerPanel('micro', { html: micro.panelHTML, click: micro.click });
   // organ histolojisi (micro-mode.js ORGANS): organ başına bir düğme (kimlik micro-<organ>-mode), turların arkasına
   for (const [k, O] of Object.entries(MICRO_ORGANS)) {
     const b = document.createElement('button'); b.id = `micro-${k}-mode`; b.textContent = O.short || O.title;
-    b.title = 'Mikro (histoloji): ' + (O.hint || O.title);
+    b.title = tx('Mikro (histoloji): ', 'Micro (histology): ') + (O.hint || O.title);
     b.addEventListener('click', e => { e.currentTarget.blur(); actions.microMode(k); });
     grid?.appendChild(b);
   }
@@ -593,7 +599,7 @@ quiz = createQuiz({ stage, model, state, refresh, getTopic: id => aanki?.byId.ge
 exam = createExam({ tours: TOURS, onShow: names => actions.showParts(names), onToggle: () => syncHash(), onData: () => syncWeakBtn() });
 document.getElementById('exam-btn').addEventListener('click', e => { e.currentTarget.blur(); actions.exam(); });
 // "Im Atlas öffnen": fotoğraf kendi modunda bütün işaretleriyle açılır (derin bağlantıyla aynı yol)
-slideTest = createTestat({ onToggle: () => syncHash(), onLink: m => { try { applyHash('#m=' + m); } catch (err) { console.error(err); ui.notify('Bağlantı açılamadı'); } } });
+slideTest = createTestat({ onToggle: () => syncHash(), onLink: m => { try { applyHash('#m=' + m); } catch (err) { console.error(err); ui.notify(tx('Bağlantı açılamadı', 'Could not open the link')); } } });
 document.getElementById('testat-btn').addEventListener('click', e => { e.currentTarget.blur(); actions.slideTest(); });
 ui.registerPanel('quiz', { html: quiz.panelHTML, click: quiz.click });
 // Test dili (testlang.js): test panelinin puan satırındaki "DE | TR" düğmesi. Paneli yakalama evresinde işler (panelin
@@ -637,7 +643,7 @@ function weakFacts() {
   const bank = exam?.bankIds();
   return bank ? ids.filter(id => bank.has(id)).length : 0;
 }
-function syncWeakBtn() { const n = new Set(weakRecs().map(r => r.n)).size + (sect?.weakCount() || 0) + weakFacts(); weakBtn.textContent = `Yanlışlarım (${n})`; weakBtn.disabled = !n; }
+function syncWeakBtn() { const n = new Set(weakRecs().map(r => r.n)).size + (sect?.weakCount() || 0) + weakFacts(); weakBtn.textContent = `${tx('Yanlışlarım', 'My mistakes')} (${n})`; weakBtn.disabled = !n; }
 syncWeakBtn();
 // İlerleme değişince (cevap, sıfırlama, başka sekme) düğme ve açık test paneli güncellenir. Yalnız panel değil tam
 // yenileme: "Yanlışlarım" açıkken soru değiştiyse hareket sistemi modu görünümü soruya göre yeniden kurar.
@@ -648,11 +654,11 @@ progress.onChange(() => {
 });
 weakBtn.addEventListener('click', e => { e.currentTarget.blur(); actions.reviewWeak(); });
 let resetArmed = null;
-const disarm = () => { clearTimeout(resetArmed); resetArmed = null; resetBtn.classList.remove('armed'); resetBtn.textContent = 'İlerlemeyi sıfırla'; };
+const disarm = () => { clearTimeout(resetArmed); resetArmed = null; resetBtn.classList.remove('armed'); resetBtn.textContent = tx('İlerlemeyi sıfırla', 'Reset progress'); };
 resetBtn.addEventListener('click', e => {
   e.currentTarget.blur();
   if (resetArmed) { disarm(); actions.resetProgress(); return; }
-  resetBtn.classList.add('armed'); resetBtn.textContent = 'Emin misin? Silmek için tekrar tıkla';
+  resetBtn.classList.add('armed'); resetBtn.textContent = tx('Emin misin? Silmek için tekrar tıkla', 'Sure? Click again to delete');
   resetArmed = setTimeout(disarm, 4000);
 });
 
@@ -709,6 +715,21 @@ stage.onFrame(() => {
 // Hakkında penceresi; içinde çevrimdışı kullanım (önbellek durumu, hepsini indir, temizle: src/pwa.js)
 const pwa = setupPWA({ notify: t => ui.notify(t) });
 document.getElementById('about-btn').addEventListener('click', () => { document.getElementById('about').showModal(); pwa.refreshStatus(); });
+// Arayüz dili (uilang.js): üst çubukta Hakkında'nın yanındaki düğme (yazısı öteki dil) ve Hakkında'daki "Language / Dil"
+// satırı. Seçim kaydedilir ve sayfa yeniden yüklenir (adres korunur). İngilizce arayüzde Hakkında'nın başında içerik notu.
+{
+  const lb = document.getElementById('lang-btn');
+  // düğmenin yazısı ve ipucu öteki dilde (ekran okuyucu o dille okusun)
+  if (lb) { lb.lang = isEn() ? 'tr' : 'en'; lb.addEventListener('click', () => setUiLang(isEn() ? 'tr' : 'en')); }
+  for (const b of document.querySelectorAll('#about [data-uilang]')) {
+    const on = (b.dataset.uilang === 'en') === isEn();
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click', () => setUiLang(b.dataset.uilang));
+  }
+  const note = document.getElementById('about-en-note'); if (note) note.hidden = !isEn();
+  // "Rehberi başlat": Hakkında kapanır (rehber açık bir pencereyle başlamasın), sonra rehber (tutorial.js; yoksa hiçbir şey)
+  document.getElementById('about-tour')?.addEventListener('click', () => { document.getElementById('about').close(); window.__anatomi?.tutorial?.start?.(); });
+}
 
 // Kullanıcılar (bu cihazdaki profiller, src/users.js): sol paneldeki giriş düğmesi ve pencere. Öğrenme verisi
 // (progress.js, exam.js) açık kullanıcının anahtarlarıyla yüklenir; kullanıcı değişince sayfa yeniden yüklenir.
@@ -724,7 +745,7 @@ lazyBox.addEventListener('change', () => {
   lazy = lazyBox.checked; lazyBox.blur();
   try { localStorage.setItem(LAZY_KEY, lazy ? '1' : '0'); } catch { /* özel pencere: yalnızca bu oturum */ }
   markQueue(); pump();
-  ui.notify(lazy ? 'Sistemler gerektiğinde yüklenecek' : queue.length ? 'Kalan sistemler arka planda yükleniyor' : 'Bütün sistemler yüklü');
+  ui.notify(lazy ? tx('Sistemler gerektiğinde yüklenecek', 'Systems will load when needed') : queue.length ? tx('Kalan sistemler arka planda yükleniyor', 'Loading the remaining systems in the background') : tx('Bütün sistemler yüklü', 'All systems loaded'));
 });
 
 // Dar ekranda alttaki bilgi paneli küçültülüp büyütülebilir (tutamak); küçükken panele dokunmak onu büyütür.
@@ -733,7 +754,7 @@ function setSheet(collapsed) {
   if (rightPanel.classList.contains('collapsed') === collapsed) return;
   rightPanel.classList.toggle('collapsed', collapsed);
   sheetBtn.setAttribute('aria-expanded', String(!collapsed));
-  sheetBtn.title = collapsed ? 'Bilgi panelini büyüt' : 'Bilgi panelini küçült';
+  sheetBtn.title = collapsed ? tx('Bilgi panelini büyüt', 'Expand info panel') : tx('Bilgi panelini küçült', 'Collapse info panel');
   stage.requestRender();
 }
 sheetBtn.addEventListener('click', () => setSheet(!rightPanel.classList.contains('collapsed')));
@@ -845,10 +866,10 @@ function applyHash(raw) {
     const before = state.primary;
     return aankiReady?.then(() => {
       if (state.primary !== before) { syncHash(); return; }
-      if (aanki?.byId.has(t)) actions.selectTopic(t); else miss('Bağlantıdaki Aanki konusu bulunamadı');
+      if (aanki?.byId.has(t)) actions.selectTopic(t); else miss(tx('Bağlantıdaki Aanki konusu bulunamadı', 'The Aanki topic in the link was not found'));
     });
   }
-  if (sId) { if (model.items.has(sId)) actions.selectItem(sId, { focus: true }); else miss('Bağlantıdaki yapı bulunamadı'); return; }
+  if (sId) { if (model.items.has(sId)) actions.selectItem(sId, { focus: true }); else miss(tx('Bağlantıdaki yapı bulunamadı', 'The structure in the link was not found')); return; }
   if (m) {
     const i = m.indexOf(':'), kind = i < 0 ? m : m.slice(0, i), spec = i < 0 ? undefined : m.slice(i + 1) || undefined;
     if (kind === 'exam') actions.exam();
@@ -861,7 +882,7 @@ function applyHash(raw) {
     else if (kind === 'move') actions.moveMode(spec || '');
     else if (tours[kind]) actions.tour(kind, spec || '');
     else if (kind === 'sect') actions.sectMode(spec || '');
-    else miss('Bağlantıdaki çalışma modu bulunamadı');
+    else miss(tx('Bağlantıdaki çalışma modu bulunamadı', 'The study mode in the link was not found'));
     return;
   }
   syncHash();   // tanınmayan bağlantı (ya da yalnız kişisel bağlantı, #g=)
@@ -875,7 +896,7 @@ const welcomeUI = setupWelcome({ notify: t => ui.notify(t), onHash: () => syncHa
 function fullHash() { return viewHash() || welcomeUI?.hashParam() || ''; }
 // Sınav penceresi açıkken (Geri tuşu) alttaki görünüm değişmez; adres sınavı göstermeye devam eder
 // Uygulamanın kendi geçmiş girişlerine (taban ve bekçi, aşağıda) dönüşleri popstate işler: adresleri yeniden yazılır.
-window.addEventListener('hashchange', () => { if (navMark(history.state)) { syncHash(); return; } navCur = history.state; welcomeUI.onHashChange(location.hash); if (exam?.isOpen() || slideTest?.isOpen()) { syncHash(); return; } try { applyHash(location.hash); } catch (err) { console.error(err); ui.notify('Bağlantı açılamadı'); syncHash(); } });
+window.addEventListener('hashchange', () => { if (navMark(history.state)) { syncHash(); return; } navCur = history.state; welcomeUI.onHashChange(location.hash); if (exam?.isOpen() || slideTest?.isOpen()) { syncHash(); return; } try { applyHash(location.hash); } catch (err) { console.error(err); ui.notify(tx('Bağlantı açılamadı', 'Could not open the link')); syncHash(); } });
 // ---------- Geri tuşu / geri hareketi (telefon tarayıcısı, kurulu uygulama, Android WebView) ----------
 /* TASARIM
    Amaç: telefonda sistemin Geri tuşu ya da hareketi uygulamadan çıkmasın, en üstteki açık katmanı kapatsın (her
@@ -975,14 +996,15 @@ window.addEventListener('popstate', e => {
   const res = document.getElementById('results'); if (res) mo.observe(res, { attributes: true, attributeFilter: ['hidden'] });
   for (const d of document.querySelectorAll('dialog')) mo.observe(d, { attributes: true, attributeFilter: ['open'] });
 }
+let tutorial = null;
 (async function boot() {
   try {
-    ui.setLoading('Yapı listesi yükleniyor…', 0.03);
+    ui.setLoading(tx('Yapı listesi yükleniyor…', 'Loading structure list…'), 0.03);
     await model.loadMeta();
     if (!model.sexes.has(state.sex)) state.sex = 'm';   // veride kadına özgü parça yoksa erkek beden
     ui.buildLayers(); ui.buildTree(); ui.buildIndex(); syncWeakBtn();
     markQueue();
-    await model.loadSystem('bone', f => ui.setLoading('İskelet yükleniyor…', 0.05 + 0.95 * f));
+    await model.loadSystem('bone', f => ui.setLoading(tx('İskelet yükleniyor…', 'Loading skeleton…'), 0.05 + 0.95 * f));
     refresh(); actions.setView('home'); ui.hideLoading();
     aankiReady = loadAanki();   // açılışı bekletmez
     flushDeferred('bone');   // yükleme ekranı sırasında aramadan seçilen bir kemik varsa şimdi seç (kamera ona uçsun)
@@ -990,11 +1012,12 @@ window.addEventListener('popstate', e => {
     if (!queue.length && !loadersBusy) document.body.classList.add('ready');
     const startHash = location.hash;
     // bozuk bir bağlantı açılışı durdurmasın: hata bildirilir, adres görünümden yeniden yazılır
-    if (startHash.length > 1) Promise.resolve().then(() => applyHash(startHash)).catch(err => { console.error(err); ui.notify('Bağlantı açılamadı'); }).finally(() => { hashReady = true; syncHash(); });
+    if (startHash.length > 1) Promise.resolve().then(() => applyHash(startHash)).catch(err => { console.error(err); ui.notify(tx('Bağlantı açılamadı', 'Could not open the link')); }).finally(() => { hashReady = true; syncHash(); });
     else hashReady = true;
+    tutorial = initTutorial({ ui, actions, state, model, hadHash: startHash.length > 1 });   // ilk açılış rehberi (tutorial.js)
   } catch (err) {
     console.error(err);
-    ui.fail('Model yüklenemedi: ' + (err?.message || err));
+    ui.fail(tx('Model yüklenemedi: ', 'Could not load the model: ') + (err?.message || err));
   }
 })();
 
@@ -1015,4 +1038,4 @@ window.addEventListener('popstate', e => {
 }
 
 // hata ayıklama / test için
-window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get micro() { return micro; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, get testat() { return slideTest; }, tools, users, usersUI };
+window.__anatomi ={ state, model, stage, actions, glow, progress, get aanki() { return aanki; }, get heart() { return heart; }, get brain() { return brain; }, get loco() { return loco; }, get patho() { return patho; }, get micro() { return micro; }, get move() { return move; }, tours, get situs() { return tours.situs; }, get thorax() { return tours.thorax; }, get uro() { return tours.uro; }, get head() { return tours.head; }, get sect() { return sect; }, get exam() { return exam; }, get testat() { return slideTest; }, get tutorial() { return tutorial; }, tools, users, usersUI };

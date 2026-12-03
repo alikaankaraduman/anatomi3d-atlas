@@ -8,6 +8,7 @@
 // Veri sekme ilk açıldığında (ya da Test sekmesinde bilgi soruları için) indirilir; moddan çıkınca indirme iptal olur.
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { tint, solid, hex } from './study.js';
 
 const BEAT = 800;                                   // bir atım (ms, 75/dk)
@@ -136,7 +137,7 @@ export function createConduction({ stage, model, state, recs, groupRecs, sets, r
       .then(d => { D = d; steps = d.steps || []; segs = d.ecg?.segments || []; ecgY = ecgShape(segs); facts.push(...(d.quiz || []).map(q => (q.cat ? q : { ...q, cat: 'cond' }))); return d; })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn('ileti sistemi verisi yüklenemedi:', e); ui?.notify?.('İleti sistemi verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn('ileti sistemi verisi yüklenemedi:', e); ui?.notify?.(tx('İleti sistemi verisi yüklenemedi', 'Could not load the conduction system data')); }
         throw e;
       });
     return loading;
@@ -373,36 +374,36 @@ export function createConduction({ stage, model, state, recs, groupRecs, sets, r
   // --- panel ---
   const badge = (t, cls = '') => (t ? `<span class="hc-badge ${cls}" lang="de">${esc(t)}</span>` : '');
   const segHTML = seg => (seg
-    ? `<b lang="de">${esc(seg.de)}</b> · ${esc(seg.tr)}<br><small lang="de">${esc(seg.norm_de || '')}</small>`
-    : '<b>İzoelektrik çizgi</b> · karıncıklar dinlenir ve kanla dolar; bir sonraki atım sinüs düğümünde başlar.');
+    ? `<b lang="de">${esc(seg.de)}</b> · <span data-content>${esc(seg.tr)}</span><br><small lang="de">${esc(seg.norm_de || '')}</small>`
+    : tx('<b>İzoelektrik çizgi</b> · karıncıklar dinlenir ve kanla dolar; bir sonraki atım sinüs düğümünde başlar.', '<b>Isoelectric line</b> · the ventricles rest and fill with blood; the next beat starts in the sinus node.'));
   function stepHTML(s) {
-    if (!s) return '<p class="htext dim">Atımlar arası dinlenme (diyastol). Bir adıma tıkla ya da EKG üzerinde sürükle.</p>';
+    if (!s) return `<p class="htext dim">${tx('Atımlar arası dinlenme (diyastol). Bir adıma tıkla ya da EKG üzerinde sürükle.', 'Rest between beats (diastole). Click a step or drag along the ECG.')}</p>`;
     return `<h1 class="name" lang="la">${esc(s.la)}</h1><div class="name-de" lang="de">${esc(s.de)}</div>
-      <p class="htext">${esc(s.tr)}</p>
+      <p class="htext" data-content>${esc(s.tr)}</p>
       <table class="cnfacts">
-        ${s.where_de ? `<tr><td>Yeri</td><td lang="de">${esc(s.where_de)}</td></tr>` : ''}
-        ${s.rate_de ? `<tr><td>Frekans</td><td lang="de">${esc(s.rate_de)}</td></tr>` : ''}
-        ${s.velocity_de ? `<tr><td>Hız</td><td lang="de">${esc(s.velocity_de)}</td></tr>` : ''}
-        ${s.ecg ? `<tr><td>EKG</td><td lang="de">${esc(s.ecg)}</td></tr>` : ''}
-        ${s.supply_de ? `<tr><td>Beslenme</td><td lang="de">${esc(s.supply_de)}</td></tr>` : ''}
+        ${s.where_de ? `<tr><td>${tx('Yeri', 'Site')}</td><td lang="de">${esc(s.where_de)}</td></tr>` : ''}
+        ${s.rate_de ? `<tr><td>${tx('Frekans', 'Rate')}</td><td lang="de">${esc(s.rate_de)}</td></tr>` : ''}
+        ${s.velocity_de ? `<tr><td>${tx('Hız', 'Velocity')}</td><td lang="de">${esc(s.velocity_de)}</td></tr>` : ''}
+        ${s.ecg ? `<tr><td>${tx('EKG', 'ECG')}</td><td lang="de">${esc(s.ecg)}</td></tr>` : ''}
+        ${s.supply_de ? `<tr><td>${tx('Beslenme', 'Supply')}</td><td lang="de">${esc(s.supply_de)}</td></tr>` : ''}
       </table>
-      ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}
-      ${s.clinic_tr ? `<p class="htext hc-clinic"><b>Klinik:</b> ${esc(s.clinic_tr)}</p>` : ''}`;
+      ${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}
+      ${s.clinic_tr ? `<p class="htext hc-clinic"><b>${tx('Klinik:', 'Clinical:')}</b> <span data-content>${esc(s.clinic_tr)}</span></p>` : ''}`;
   }
   function ecgSVG() {
     const pts = []; for (let t = 0; t <= BEAT; t += 2) pts.push(`${ex(t).toFixed(1)},${ey(ecgY(t)).toFixed(1)}`);
     const bands = segs.map(s => `<rect class="hc-band${c.curSeg === s.key ? ' on' : ''}" data-k="${s.key}" x="${ex(s.t_ms[0]).toFixed(1)}" y="2" width="${(ex(s.t_ms[1]) - ex(s.t_ms[0])).toFixed(1)}" height="${EH - 16}"></rect>
       <text x="${((ex(s.t_ms[0]) + ex(s.t_ms[1])) / 2).toFixed(1)}" y="${EH - 3}" text-anchor="middle">${esc(s.key)}</text>`).join('');
     const x = ex(c.t).toFixed(1);
-    return `<svg id="hc-ecg" viewBox="0 0 ${EW} ${EH}" role="slider" aria-label="EKG: animasyonun zamanı" aria-valuemin="0" aria-valuemax="${BEAT}" aria-valuenow="${Math.round(c.t)}">
+    return `<svg id="hc-ecg" viewBox="0 0 ${EW} ${EH}" role="slider" aria-label="${tx('EKG: animasyonun zamanı', 'ECG: animation time')}" aria-valuemin="0" aria-valuemax="${BEAT}" aria-valuenow="${Math.round(c.t)}">
       ${bands}<line class="hc-base" x1="${EX0}" x2="${EX0 + EXW}" y1="${EY0}" y2="${EY0}"></line>
       <polyline class="hc-trace" points="${pts.join(' ')}"></polyline>
       <line id="hc-cur" x1="${x}" x2="${x}" y1="2" y2="${EH - 14}"></line><circle id="hc-dot" r="3" cx="${x}" cy="${ey(ecgY(c.t)).toFixed(1)}"></circle></svg>`;
   }
   function html() {
     if (!D) {
-      if (failed) return '<p class="htext">İleti sistemi verisi (data/conduction.json) yüklenemedi.</p><button class="qnext" data-hcr="1">Yeniden dene</button>';
-      return '<p class="htext dim">İleti sistemi verisi yükleniyor…</p>';
+      if (failed) return `<p class="htext">${tx('İleti sistemi verisi (data/conduction.json) yüklenemedi.', 'Could not load the conduction system data (data/conduction.json).')}</p><button class="qnext" data-hcr="1">${tx('Yeniden dene', 'Try again')}</button>`;
+      return `<p class="htext dim">${tx('İleti sistemi verisi yükleniyor…', 'Loading conduction system data…')}</p>`;
     }
     const step = curStep(), seg = segAt(c.t);
     c.curStep = null; c.curSeg = null; c.dirty = true;   // sonraki karede etiketler ve canlı kısımlar yeni panele göre
@@ -410,22 +411,22 @@ export function createConduction({ stage, model, state, recs, groupRecs, sets, r
     const inner = D.innervation;
     return `
       <div class="hc-ctl">
-        <button data-hcp="1" id="hc-play" class="${c.playing ? 'active' : ''}" title="Oynat / durdur">${c.playing ? '❚❚ Durdur' : '▶ Oynat'}</button>
-        <div class="seg tiny"><button data-hcs="slow" class="${c.speed === 'slow' ? 'active' : ''}" title="Bir atım yaklaşık 6 s">Yavaş</button><button data-hcs="normal" class="${c.speed === 'normal' ? 'active' : ''}" title="Bir atım yaklaşık 3 s">Normal</button></div>
+        <button data-hcp="1" id="hc-play" class="${c.playing ? 'active' : ''}" title="${tx('Oynat / durdur', 'Play / pause')}">${c.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button>
+        <div class="seg tiny"><button data-hcs="slow" class="${c.speed === 'slow' ? 'active' : ''}" title="${tx('Bir atım yaklaşık 6 s', 'One beat takes about 6 s')}">${tx('Yavaş', 'Slow')}</button><button data-hcs="normal" class="${c.speed === 'normal' ? 'active' : ''}" title="${tx('Bir atım yaklaşık 3 s', 'One beat takes about 3 s')}">Normal</button></div>
         <span id="hc-time" class="hc-time">${Math.round(c.t)} ms</span>
       </div>
       <div class="hc-ecgbox">${ecgSVG()}<div id="hc-seg" class="hc-seg">${segHTML(seg)}</div></div>
-      <p class="htext small">${esc(D.intro_tr)}</p>
+      <p class="htext small" data-content>${esc(D.intro_tr)}</p>
       <div class="hc-legend">${D.structures.map(s => `<button data-hcst="${s.key}" class="${c.sel === s.key ? 'on' : ''}" title="${esc(s.de)}"><span class="sw" style="background:${hex(STYLE[s.key]?.color || 0xffffff)}"></span><span lang="la">${esc(s.la)}</span></button>`).join('')}</div>
-      ${sel ? `<div class="hc-struct"><b lang="la">${esc(sel.la)}</b> · <span lang="de">${esc(sel.de)}</span><p>${esc(sel.tr)}</p><small lang="de">${esc(sel.landmarks_de || '')}</small></div>` : ''}
+      ${sel ? `<div class="hc-struct"><b lang="la">${esc(sel.la)}</b> · <span lang="de">${esc(sel.de)}</span><p data-content>${esc(sel.tr)}</p><small lang="de">${esc(sel.landmarks_de || '')}</small></div>` : ''}
       <ol class="hc-steps">${steps.map(s => `<li data-hcstep="${s.key}" class="${step?.key === s.key ? 'on' : ''}"><span lang="la">${esc(s.la)}</span><small lang="de">${esc(s.de)}</small>${badge(s.rate_de?.split(' (')[0])}${badge(s.velocity_de?.split(' (')[0].replace(/, die .*$/, ''), 'v')}</li>`).join('')}</ol>
       <div id="hc-live">${stepHTML(step)}</div>
-      <label class="hc-toggle"><input type="checkbox" data-hcn="1" ${c.nerves ? 'checked' : ''}> Sinirler <small>(sempatik ve parasempatik innervasyon)</small></label>
-      ${c.nerves ? `<div class="hc-nerves">${inner.map((x, i) => { const col = x.n?.length ? NERVE_COL[inner.filter(y => y.n?.length).indexOf(x) % NERVE_COL.length] : null; return `<div class="cor">${col != null ? `<span class="sw" style="background:${hex(col)}"></span>` : '<span class="sw hc-nosw" title="Modelde ayrı parça yok"></span>'}<div><b lang="la">${esc(x.la)}</b><br><small lang="de">${esc(x.de)}</small><p>${esc(x.tr)}</p></div></div>`; }).join('')}
-        ${model.failed?.has('nerve') ? '<p class="htext dim">Sinir sistemi yüklenemedi: yalnız metinler.</p>' : !model.loaded.nerve ? '<p class="htext dim">Sinir sistemi yükleniyor…</p>' : ''}<p class="htext dim small">Renkli olanlar modelde var (görmek için uzaklaştır); renksizler yalnız metin.</p></div>` : ''}
-      <details class="clinic"><summary>Ek bilgiler (${D.extras.length})</summary>${D.extras.map(x => `<p><b lang="de">${esc(x.title_de)}</b><br>${esc(x.tr)}</p>`).join('')}</details>
-      <details class="clinic"><summary>Klinik (${D.clinic.length})</summary>${D.clinic.map(x => `<p><b lang="de">${esc(x.de)}</b><br>${esc(x.tr)}</p>`).join('')}</details>
-      <details class="clinic notin"><summary>Modelde olmayanlar (${D.notInModel.length})</summary>${D.notInModel.map(x => `<p lang="de">${esc(x)}</p>`).join('')}</details>`;
+      <label class="hc-toggle"><input type="checkbox" data-hcn="1" ${c.nerves ? 'checked' : ''}> ${tx('Sinirler <small>(sempatik ve parasempatik innervasyon)</small>', 'Nerves <small>(sympathetic and parasympathetic innervation)</small>')}</label>
+      ${c.nerves ? `<div class="hc-nerves">${inner.map((x, i) => { const col = x.n?.length ? NERVE_COL[inner.filter(y => y.n?.length).indexOf(x) % NERVE_COL.length] : null; return `<div class="cor">${col != null ? `<span class="sw" style="background:${hex(col)}"></span>` : `<span class="sw hc-nosw" title="${tx('Modelde ayrı parça yok', 'No separate part in the model')}"></span>`}<div><b lang="la">${esc(x.la)}</b><br><small lang="de">${esc(x.de)}</small><p data-content>${esc(x.tr)}</p></div></div>`; }).join('')}
+        ${model.failed?.has('nerve') ? `<p class="htext dim">${tx('Sinir sistemi yüklenemedi: yalnız metinler.', 'Could not load the nervous system: text only.')}</p>` : !model.loaded.nerve ? `<p class="htext dim">${tx('Sinir sistemi yükleniyor…', 'Loading the nervous system…')}</p>` : ''}<p class="htext dim small">${tx('Renkli olanlar modelde var (görmek için uzaklaştır); renksizler yalnız metin.', 'Colored ones are in the model (zoom out to see them); uncolored ones are text only.')}</p></div>` : ''}
+      <details class="clinic"><summary>${tx('Ek bilgiler', 'More details')} (${D.extras.length})</summary>${D.extras.map(x => `<p><b lang="de">${esc(x.title_de)}</b><br><span data-content>${esc(x.tr)}</span></p>`).join('')}</details>
+      <details class="clinic"><summary>${tx('Klinik', 'Clinical')} (${D.clinic.length})</summary>${D.clinic.map(x => `<p><b lang="de">${esc(x.de)}</b><br><span data-content>${esc(x.tr)}</span></p>`).join('')}</details>
+      <details class="clinic notin"><summary>${tx('Modelde olmayanlar', 'Not in the model')} (${D.notInModel.length})</summary>${D.notInModel.map(x => `<p lang="de">${esc(x)}</p>`).join('')}</details>`;
   }
   // panel tıklaması; true: işlendi
   function click(e) {
@@ -448,7 +449,7 @@ export function createConduction({ stage, model, state, recs, groupRecs, sets, r
     const toT = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * EW; return clamp01((x - EX0) / EXW) * (BEAT - 0.5); };
     const wasPlaying = c.playing;
     c.playing = false; c.stepSel = null; setT(toT(e));
-    const pb = document.getElementById('hc-play'); if (pb) { pb.textContent = '▶ Oynat'; pb.classList.remove('active'); }
+    const pb = document.getElementById('hc-play'); if (pb) { pb.textContent = tx('▶ Oynat', '▶ Play'); pb.classList.remove('active'); }
     try { svg.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ }
     const move = ev => { setT(toT(ev)); };
     const up = () => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); if (wasPlaying) refresh(); };

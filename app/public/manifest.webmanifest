@@ -1,8 +1,8 @@
 {
   "name": "Anatomi 3D",
   "short_name": "Anatomi 3D",
-  "description": "Ücretsiz 3B anatomi atlası: kemik, kas, sinir, damar, organ ve eklemler; Latince ve Almanca adlar, çalışma modları ve testler.",
-  "lang": "tr",
+  "description": "Free 3D anatomy atlas: bones, muscles, nerves, vessels, organs and joints; Latin and German names, study modes and quizzes.",
+  "lang": "en",
   "dir": "ltr",
   "id": "./",
   "start_url": "./",

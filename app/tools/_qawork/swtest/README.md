@@ -95,6 +95,26 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer, karaciğer) 375 px genişlikte panel taşması
   (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte, akciğerde ve
   karaciğerde iki konuyla) ve ek sekmede (Nefron, Solunum, Safra: üç görünüm, listedeki her öğe, adım ve etki); `bad` boş olmalı.
+- `node langcheck.mjs [adres] [genişlik yükseklik]` (`CDP_PORT`; UI_LANG kendisi `auto` yapar): arayüz dili (2026-12-03,
+  src/uilang.js). Temiz profil İngilizce açılır (kayıt `en`); üst çubuk, sol panel, araçlar, yapı ağacı, arama (yapılar,
+  hızlı görünümler, "tutorial" / "help" / "rehber" -> Tutorial), bilgi kartı (kemik, kas, grup, çoklu seçim, izole),
+  Hakkında ve Kullanıcılar penceresinde (Yeni kullanıcı, İçe aktar, hata) görünen metinde ve title / aria-label /
+  placeholder'da Türkçe arayüz metni aranır; içerik (`[data-content]`, `lang="tr|de|la"`) hariç. Dil düğmesi ve Hakkında'daki
+  "Language / Dil" satırı dili değiştirir; eski kaydı olan cihaz ve `#k=` Türkçe açılır; üst çubuk taşmaz; rehber
+  bağlantıları rehberi başlatır. `problems` boş olmalı (öz sınama: Türkçe arayüzde aynı tarama Türkçe bulmalı). Ekran
+  görüntüleri `lang-<genişlik>-*.png`. 2026-12-03: 1400x900 ve 375x812 üzerinde 0 sorun.
+- `node tutorialcheck.mjs [adres] [genişlik yükseklik]` (`CDP_PORT`; UI_LANG kendisi `auto` yapar): ilk açılış rehberi
+  (`src/tutorial.js`). Her senaryo sitenin depolamasını siler; temiz profilde rehber kendiliğinden açılır, dokuz adım iki
+  dilde gerçek tıklamayla dolaşılır (hedef görünür, baloncuk ekranın içinde), Back / Next / Esc / Skip / Done, yeniden
+  yüklemede açılmaz, Araçlar düğmesi yeniden başlatır; eski kayıtlı cihazda, derin bağlantıda ve kişisel bağlantıda
+  kendiliğinden açılmaz. Adım başına ekran görüntüsü `tut-<genişlik>-<dil>-<n>.png`; `problems` boş olmalı. Öteki
+  sınamalarda `cdp.mjs` rehberi görülmüş sayar (`anatomi3d.tutorial.v1` = `done`), bildirimi tıklamaları yakalamasın.
+- `UI_LANG=en node microlang.mjs [adres] [genişlik yükseklik]`: Mikro görünümlerinin arayüz dili (İngilizce arayüz,
+  2026-12-03): organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer) her basamak, öğe kartı, preparat, işaret,
+  "Adları gizle", Test; ek sekmelerde (Nefron, Solunum, Safra) üç görünüm, liste öğesi, çip, adım, etki, oynat; kalbin ve
+  beynin Mikro sekmesi. `#info` panelinin görünen metninde, `title` / `aria-label`'da ve bildirimde Türkçe arayüz metni
+  aranır; çalışma içeriği (`[data-content]`, `lang="de" | "la" | "tr"`) hariç. `problems` boş olmalı; `UI_LANG=tr` ile
+  `trHits` durumların en az %90'ı olmalı (sınamanın kendi sınaması). `microcheck.mjs` de `UI_LANG=en` ile İngilizce metinleri bekler.
 - `microlib.mjs`: Mikro görünümlerinin ortak sınama parçaları (`start`, `tools`, `checkLevels`, `checkOverflow`);
   `heartmicro.mjs`, `heartoverflow.mjs`, `microcheck.mjs` ve `microoverflow.mjs` kullanır. Yeni bir organ: `microcheck.mjs`
   ve `microoverflow.mjs` içindeki `TARGETS` listesine bir satır.

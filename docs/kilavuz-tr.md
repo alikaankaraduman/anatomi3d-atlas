@@ -3,7 +3,14 @@
 Anatomi 3D, tarayıcıda çalışan ücretsiz bir 3B insan anatomisi atlasıdır. Altı sistemdeki yapıların her biri ayrı ayrı
 tıklanabilir (erkek bedeninde 3367, kadın bedeninde 3391 yapı). Üst çubuktaki ♂/♀ seçiciyle erkek ya da kadın bedeni
 gösterilir. Tıklanan yapı parlar; bilgi kartında kalın başlık olarak **Latince** adı, hemen altında **Almanca** adı,
-ardından Türkçe ve İngilizce adı yazar. Yapı ağacı ve arama sonuçları da Latincedir. Menüler ve düğmeler Türkçedir.
+ardından Türkçe ve İngilizce adı yazar. Yapı ağacı ve arama sonuçları da Latincedir (Türkçe arayüzde).
+
+- **Arayüz dili (English / Türkçe)**: menüler ve düğmeler İngilizce ya da Türkçe olabilir. İlk açılışta İngilizcedir;
+  cihazda uygulama daha önce kullanıldıysa ya da kişisel bağlantıyla açıldıysa Türkçedir. Üst çubukta ⓘ'nin yanındaki
+  **TR** (İngilizce arayüzde) ya da **EN** (Türkçe arayüzde) düğmesi ve ⓘ › "Language / Dil" satırı dili değiştirir;
+  seçim cihazda saklanır ve sayfa yeniden yüklenir. İngilizce arayüzde kartın başlığı yapının İngilizce adıdır, altında
+  Latince ve Almanca adı; Türkçe adı kartta kalır. Çalışma metinleri, Almanca terimler ve testlerin dili (DE | TR)
+  arayüz dilinden bağımsızdır. Aramaya "tutorial" ya da "rehber" yazmak ve ⓘ › "Rehberi başlat" kısa tanıtımı açar.
 
 **Adres:** https://alikaankaraduman.github.io/anatomi3d-atlas/ (hesap ve kurulum gerekmez; bilgisayarda ve telefonda
 tarayıcıda açılır).

@@ -9,6 +9,7 @@
 // data/heart-channels.json'dan gelir (tools/heart-micro-build.mjs); anahtarlar buradaki tablolarla aynıdır.
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { hex, centerOf } from './study.js';
 import { hiddenMat, std, basic, V, box, sphere, rod, tube, tag, thru, createPicker, meshesOf } from './micro-kit.js';
 
@@ -117,7 +118,7 @@ export function createChannels({ stage, model, state, root, labels, ui, refresh,
       .then(d => { D = d; facts.push(...(d.quiz || [])); setPart(c.want); c.want = null; return d; })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn('kanal verisi yüklenemedi:', e); ui?.notify?.('Kanallar sekmesinin verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn('kanal verisi yüklenemedi:', e); ui?.notify?.(tx('Kanallar sekmesinin verisi yüklenemedi', 'Could not load the Channels tab data')); }
         throw e;
       });
     return loading;
@@ -424,7 +425,7 @@ export function createChannels({ stage, model, state, root, labels, ui, refresh,
     const x = px(c.t).toFixed(1);
     const extra = ecc ? `<polyline class="ch-ca" points="${poly(t => Y0 + YH - 6 - (YH - 22) * caAt(t, M))}"></polyline><polyline class="ch-force" points="${poly(t => Y0 + YH - 6 - (YH - 30) * forceAt(t, M))}"></polyline>
       <text class="ch-lg" x="${X0 + XW - 2}" y="${Y0 + 9}" text-anchor="end"><tspan class="t-ap">Potenzial</tspan> · <tspan class="t-ca">[Ca²⁺]ᵢ</tspan> · <tspan class="t-f">Kraft</tspan></text>` : '';
-    return `<svg id="ch-plot" viewBox="0 0 ${PW} ${PH}" role="slider" aria-label="Aksiyon potansiyeli: animasyonun zamanı" aria-valuemin="0" aria-valuemax="${win()}" aria-valuenow="${Math.round(c.t)}">
+    return `<svg id="ch-plot" viewBox="0 0 ${PW} ${PH}" role="slider" aria-label="${tx('Aksiyon potansiyeli: animasyonun zamanı', 'Action potential: animation time')}" aria-valuemin="0" aria-valuemax="${win()}" aria-valuenow="${Math.round(c.t)}">
       ${grid}<text class="ch-ax" x="4" y="${Y0 + 4}">mV</text>
       ${cmp ? `<polyline class="ch-norm" points="${poly(t => py(N.v(t)))}"></polyline>` : ''}
       <polyline class="ch-trace" points="${poly(t => py(M.v(t)))}"></polyline>${extra}
@@ -455,32 +456,32 @@ export function createChannels({ stage, model, state, root, labels, ui, refresh,
     const { M } = models(), cell = cellNow();
     if (c.view === 'ecc') {
       const s = c.step ? D.ecc.find(x => x.key === c.step) : eccStepAt(c.t);
-      if (!s) return '<p class="htext dim">Diyastol: Ca²⁺ SR\'ye geri alınmış, sarkomer gevşek. Bir adıma tıkla ya da eğri üzerinde sürükle.</p>';
-      return `<div class="ch-card"><b lang="de">${esc(s.de)}</b><p>${esc(s.tr)}</p></div>`;
+      if (!s) return `<p class="htext dim">${tx('Diyastol: Ca²⁺ SR\'ye geri alınmış, sarkomer gevşek. Bir adıma tıkla ya da eğri üzerinde sürükle.', 'Diastole: Ca²⁺ is back in the SR, the sarcomere is relaxed. Click a step or drag along the curve.')}</p>`;
+      return `<div class="ch-card"><b lang="de">${esc(s.de)}</b><p data-content>${esc(s.tr)}</p></div>`;
     }
     const n = phaseAt(M, c.t).n, ph = D.ap[cell]?.phases.find(p => p.n === n);
     if (!ph) return '';
     return `<div class="ch-card"><span class="ch-phn" style="background:${PH_COL[n]}">${n}</span><b lang="de">${esc(ph.de)}</b>
-      <p>${esc(ph.tr)}</p><div class="ch-chips">${(ph.currents || []).map(chip).join('')}${ph.ecg_de ? `<span class="hc-badge" lang="de">EKG: ${esc(ph.ecg_de)}</span>` : ''}</div></div>`;
+      <p data-content>${esc(ph.tr)}</p><div class="ch-chips">${(ph.currents || []).map(chip).join('')}${ph.ecg_de ? `<span class="hc-badge" lang="de">EKG: ${esc(ph.ecg_de)}</span>` : ''}</div></div>`;
   }
   function itemHTML(x) {
     const on = c.sel === x.key, col = hex(ION[x.ion] || ION.pump);
     return `<div class="mk-item${on ? ' on' : ''}" data-chk="${esc(x.key)}">
       <div class="mk-h"><span class="sw" style="background:${col}"></span><b>${sub(x.current || x.short || x.name_de)}</b><small lang="de">${esc(x.name_de)}${x.protein ? ` · ${esc(x.protein)}` : ''}${x.gene ? ` · <i>${esc(x.gene)}</i>` : ''}</small></div>
-      ${on ? `<p>${esc(x.tr || '')}</p>${x.stoich_de ? `<p class="ch-sto" lang="de">${esc(x.stoich_de)}</p>` : ''}${facts_(x.facts_de)}
+      ${on ? `<p data-content>${esc(x.tr || '')}</p>${x.stoich_de ? `<p class="ch-sto" lang="de">${esc(x.stoich_de)}</p>` : ''}${facts_(x.facts_de)}
         ${x.drugs_de?.length ? `<div class="ch-sub">Pharmaka</div>${facts_(x.drugs_de, 'drug')}` : ''}${x.clinic_de?.length ? `<div class="ch-sub">Klinik</div>${facts_(x.clinic_de, 'clin')}` : ''}
-        ${x.tip ? `<div class="tip">${esc(x.tip)}</div>` : ''}` : ''}</div>`;
+        ${x.tip ? `<div class="tip" data-content>${esc(x.tip)}</div>` : ''}` : ''}</div>`;
   }
   const ctlHTML = cellSwitch => `<div class="hc-ctl">
-      <button data-chp="1" id="ch-play" class="${c.playing ? 'active' : ''}" title="Oynat / durdur">${c.playing ? '❚❚ Durdur' : '▶ Oynat'}</button>
+      <button data-chp="1" id="ch-play" class="${c.playing ? 'active' : ''}" title="${tx('Oynat / durdur', 'Play / pause')}">${c.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button>
       ${cellSwitch ? `<div class="seg tiny"><button data-chc="myo" class="${c.cell === 'myo' ? 'active' : ''}" lang="de">Arbeitsmyokard</button><button data-chc="sa" class="${c.cell === 'sa' ? 'active' : ''}" lang="de">Sinusknoten</button></div>` : ''}
       <span id="ch-time" class="hc-time"></span></div>`;
   const concHTML = () => (D.concentrations?.length ? `<details class="mk-more"><summary lang="de">Ionenkonzentrationen und Gleichgewichtspotenziale</summary>
       <table class="mk-cmp" lang="de"><tr><th>Ion</th><th>außen (mM)</th><th>innen (mM)</th><th>E (mV)</th></tr>${D.concentrations.map(r => `<tr><td>${esc(r.ion)}</td><td>${esc(r.out_mM)}</td><td>${esc(r.in_mM)}</td><td>${esc(r.eq_mV)}</td></tr>`).join('')}</table>
       ${D.concentrations.filter(r => r.note).map(r => `<p class="ch-note" lang="de"><b>${esc(r.ion)}:</b> ${esc(r.note)}</p>`).join('')}</details>` : '');
-  const refrHTML = () => (D.refractory ? `<details class="mk-more"><summary lang="de">Refraktärzeit</summary><p class="htext">${esc(D.refractory.tr || '')}</p>${facts_(D.refractory.facts_de)}</details>` : '');
+  const refrHTML = () => (D.refractory ? `<details class="mk-more"><summary lang="de">Refraktärzeit</summary><p class="htext" data-content>${esc(D.refractory.tr || '')}</p>${facts_(D.refractory.facts_de)}</details>` : '');
   function html() {
-    if (!D) return `<p class="htext dim">${failed ? 'Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-cha="retry">Yeniden dene</button>' : 'Yükleniyor…'}</p>`;
+    if (!D) return `<p class="htext dim">${failed ? tx('Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-cha="retry">Yeniden dene</button>', 'Could not load this tab’s data. <button class="btnlink" data-cha="retry">Try again</button>') : tx('Yükleniyor…', 'Loading…')}</p>`;
     c.phase = null; c.sig = ''; c.dirty = true;       // yeni panel: canlı kısımlar ve etiketler sonraki karede
     const cell = cellNow(), { M } = models();
     const views = `<div class="seg small ch-views">${[['ap', 'Potenzial'], ['ecc', 'Kopplung'], ['mod', 'Einflüsse']].map(([k, t]) => `<button data-chv="${k}" class="${c.view === k ? 'active' : ''}" lang="de">${t}</button>`).join('')}</div>`;
@@ -512,12 +513,12 @@ export function createChannels({ stage, model, state, root, labels, ui, refresh,
         ${m ? `${ctlHTML(true)}<div class="ch-plotbox">${plotSVG()}</div>
           <div class="ch-legend"><span class="l-n"></span><span lang="de">normal</span><span class="l-m"></span><span lang="de">${esc(m.short_de || m.class_de || m.de)}</span>${cell === 'sa' ? `<small>≈ ${M.rate}/min</small>` : ''}</div>
           <div class="ch-card"><b lang="de">${esc(m.class_de || m.de)}</b>${m.examples_de ? `<div class="ch-ex" lang="de">${esc(m.examples_de)}</div>` : ''}
-            <p>${esc(m.tr || '')}</p>${facts_(m.effects_de)}${m.ecg_de ? `<span class="hc-badge" lang="de">EKG: ${esc(m.ecg_de)}</span>` : ''}
+            <p data-content>${esc(m.tr || '')}</p>${facts_(m.effects_de)}${m.ecg_de ? `<span class="hc-badge" lang="de">EKG: ${esc(m.ecg_de)}</span>` : ''}
             <div class="ch-chips">${Object.entries(M0?.targets || {}).filter(([k]) => chanOf(k)).map(([k, v]) => chip(k).replace('</button>', ` <b class="${v < 0 ? 'ch-x' : 'ch-up'}">${v < 0 ? '✕' : '▲'}</b></button>`)).join('')}</div></div>
           ${c.sel && chanOf(c.sel) ? `<div class="mk-list">${itemHTML(chanOf(c.sel))}</div>` : ''}`
-        : '<p class="htext dim">Bir etki seç: eğri normal eğriyle (kesik çizgi) karşılaştırılır, sahnede hedef kanal işaretlenir (✕ engellenir ya da azalır, ▲ artar).</p>'}`;
+        : `<p class="htext dim">${tx('Bir etki seç: eğri normal eğriyle (kesik çizgi) karşılaştırılır, sahnede hedef kanal işaretlenir (✕ engellenir ya da azalır, ▲ artar).', 'Pick an effect: the curve is compared with the normal curve (dashed), and the target channel is marked in the scene (✕ blocked or reduced, ▲ increased).')}</p>`}`;
     }
-    return `${views}<div class="chips"><span class="chip">Şematik çizim ve eğri: ölçüm değil</span></div>${body}`;
+    return `${views}<div class="chips"><span class="chip">${tx('Şematik çizim ve eğri: ölçüm değil', 'Schematic drawing and curve, not a measurement')}</span></div>${body}`;
   }
   function setView(v) {
     if (v === c.view) return;
@@ -563,7 +564,7 @@ export function createChannels({ stage, model, state, root, labels, ui, refresh,
     const toT = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * PW; return clamp01((x - X0) / XW) * (win() - 0.5); };
     const wasPlaying = c.playing;
     c.playing = false; c.step = null; setT(toT(e));
-    const pb = document.getElementById('ch-play'); if (pb) { pb.textContent = '▶ Oynat'; pb.classList.remove('active'); }
+    const pb = document.getElementById('ch-play'); if (pb) { pb.textContent = tx('▶ Oynat', '▶ Play'); pb.classList.remove('active'); }
     try { svg.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ }
     const move = ev => { setT(toT(ev)); };
     const up = () => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); if (wasPlaying) refresh(); };

@@ -20,6 +20,7 @@
 // sinirler tek tek). Mod izole görünümle yaşar: izolasyondan çıkılınca renkler, çizgiler ve etiketler kaldırılır (sync).
 import * as THREE from 'three';
 import { titleName, subtitleName, esc } from './text.js';
+import { tx, isEn } from './uilang.js';
 import { tint, solid, hex, nameIndex, anchorOf, isExploded, createLabels, flowLines, animateFlow, createStudyQuiz } from './study.js';
 import * as GC from './brain-csf.js';
 import * as GN from './brain-nerves.js';
@@ -27,9 +28,9 @@ import * as GA from './brain-arteries.js';
 import { createMicroView } from './micro-view.js';
 import * as MICRO from './micro-scenes-brain.js';
 
-const TABS = [['csf', 'BOS yolu'], ['nerves', 'Sinirler'], ['arteries', 'Arterler'], ['micro', 'Mikro'], ['quiz', 'Test']];
-const CN_VIEWS = [['exit', 'Çıkış'], ['skull', 'Kafa tabanı'], ['nuclei', 'Çekirdekler']];
-const ART_VIEWS = [['basal', 'Alttan'], ['lateral', 'Dış yüz'], ['medial', 'İç yüz']];
+const TABS = [['csf', tx('BOS yolu', 'CSF flow')], ['nerves', tx('Sinirler', 'Nerves')], ['arteries', tx('Arterler', 'Arteries')], ['micro', tx('Mikro', 'Micro')], ['quiz', 'Test']];
+const CN_VIEWS = [['exit', tx('Çıkış', 'Exit')], ['skull', tx('Kafa tabanı', 'Skull base')], ['nuclei', tx('Çekirdekler', 'Nuclei')]];
+const ART_VIEWS = [['basal', tx('Alttan', 'From below')], ['lateral', tx('Dış yüz', 'Lateral')], ['medial', tx('İç yüz', 'Medial')]];
 const COL = { csf: 0x38c8f0, sas: 0x9fe6ff, ven: 0x3f7fe0, plexus: 0xe07a86, ctx: 0xc9c0bc, pale: 0xd8c3bc, cord: 0xe9d9a0, needle: 0xf4f4f4 };
 // Kranial sinirler beyin sapındaki katlarına göre renk ailelerinde: uç ve ara beyin (I–II) sarı, orta beyin (III–IV) yeşil,
 // pons (V–VIII) turuncu-kırmızı-mor, medulla oblongata (IX–XII) mavi
@@ -510,9 +511,9 @@ export function createBrain({ stage, model, state, refresh, defer, ui, viewLayer
           const off = (p, dx, dy, dz) => p.clone().add(new THREE.Vector3(dx, dy, dz));
           list = [
             P['L3/L4'] && { text: '<b>L3/L4</b>', p: off(P['L3/L4'], 0, 0.6, -2.6), at: P['L3/L4'], cls: 'on' }, P['L4/L5'] && { text: '<b>L4/L5</b>', p: off(P['L4/L5'], 0, -0.6, -2.6), at: P['L4/L5'], cls: 'on' },
-            P.conus && { text: `Conus medullaris <small>(modelde ${esc(lp.conusLevel)}, normalde L1/L2)</small>`, p: off(P.conus, 0, 0, 4.5), at: P.conus },
-            P.sac && { text: 'Saccus duralis sonu ≈ S2 <small>(şematik)</small>', p: off(P.sac, 0, 0, 4.5), at: P.sac },
-            P.jacoby && { text: `Jacoby-Linie${lev ? ' → ' + esc(lev) : ''}${lvl.length && !lvl.includes('L4') ? ' <small>(bu modelde; ders kitabı: L4)</small>' : ''}`, p: off(P.jacoby, 1.2, 1.6, -0.5), at: P.jacoby },
+            P.conus && { text: `Conus medullaris <small>(${tx(`modelde ${esc(lp.conusLevel)}, normalde L1/L2`, `${esc(lp.conusLevel)} in the model, normally L1/L2`)})</small>`, p: off(P.conus, 0, 0, 4.5), at: P.conus },
+            P.sac && { text: tx('Saccus duralis sonu ≈ S2 <small>(şematik)</small>', 'End of Saccus duralis ≈ S2 <small>(schematic)</small>'), p: off(P.sac, 0, 0, 4.5), at: P.sac },
+            P.jacoby && { text: `Jacoby-Linie${lev ? ' → ' + esc(lev) : ''}${lvl.length && !lvl.includes('L4') ? tx(' <small>(bu modelde; ders kitabı: L4)</small>', ' <small>(in this model; textbook: L4)</small>') : ''}`, p: off(P.jacoby, 1.2, 1.6, -0.5), at: P.jacoby },
           ].filter(Boolean);
         }
       } else {
@@ -729,62 +730,64 @@ export function createBrain({ stage, model, state, refresh, defer, ui, viewLayer
   const pickedHTML = () => {
     const r = b.pickedId ? model.items.get(b.pickedId) : null; if (!r) return '';
     const extra = data.csf.parts?.[r.n]?.tr;
-    return `<div class="field"><div class="k">Tıklanan yapı</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${extra ? `<br><small>${esc(extra)}</small>` : r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</div></div>`;
+    return `<div class="field"><div class="k">${tx('Tıklanan yapı', 'Clicked structure')}</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${extra ? `<br><small data-content>${esc(extra)}</small>` : r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</div></div>`;
   };
-  const waiting = key => (busy.has(key) ? '<p class="htext dim">Noktalar modelden hesaplanıyor…</p>' : failed.has(key) ? '<p class="htext dim">Bu görünümün noktaları hesaplanamadı; yapılar yine de gösteriliyor.</p>' : '');
+  const waiting = key => (busy.has(key) ? `<p class="htext dim">${tx('Noktalar modelden hesaplanıyor…', 'Computing points from the model…')}</p>` : failed.has(key) ? `<p class="htext dim">${tx('Bu görünümün noktaları hesaplanamadı; yapılar yine de gösteriliyor.', 'Could not compute the points for this view; the structures are still shown.')}</p>` : '');
   // modelde olmayan yapılar (içerik ajanlarının ve denetçilerin listesi)
-  const notIn = l => (l?.length ? `<details class="clinic notin"><summary>Modelde olmayanlar (${l.length})</summary>${l.map(x => `<p><b lang="la">${esc(x.la || x.for || '')}</b>${x.de ? ` · <span lang="de">${esc(x.de)}</span>` : ''}${x.tr ? `<br><small>${esc(x.tr)}</small>` : ''}</p>`).join('')}</details>` : '');
+  const notIn = l => (l?.length ? `<details class="clinic notin"><summary>${tx('Modelde olmayanlar', 'Not in the model')} (${l.length})</summary>${l.map(x => `<p><b lang="la">${esc(x.la || x.for || '')}</b>${x.de ? ` · <span lang="de">${esc(x.de)}</span>` : ''}${x.tr ? `<br><small data-content>${esc(x.tr)}</small>` : ''}</p>`).join('')}</details>` : '');
   function csfHTML() {
     const steps = data.csf.steps, s = csfStep();
     const row = (k, v) => (v ? `<tr><td>${k}</td><td>${v}</td></tr>` : '');
+    const ct = v => (v ? `<span data-content>${v}</span>` : '');   // verideki Türkçe metin (içerik)
     const lp = s.view === 'lumbar' ? `<table class="cnfacts">
-        ${row('Seviye', esc(s.level))}${row('Neden', esc(s.why))}${row('İşaret', esc(s.landmark))}${row('Hedef', esc(s.target))}
-        ${row('Katmanlar', `<span lang="de">${(s.layers_de || []).map(esc).join(' → ')}</span>`)}${row('Modelde', esc(s.model_note))}</table>` : '';
+        ${row(tx('Seviye', 'Level'), ct(esc(s.level)))}${row(tx('Neden', 'Why'), ct(esc(s.why)))}${row(tx('İşaret', 'Landmark'), ct(esc(s.landmark)))}${row(tx('Hedef', 'Target'), ct(esc(s.target)))}
+        ${row(tx('Katmanlar', 'Layers'), `<span lang="de">${(s.layers_de || []).map(esc).join(' → ')}</span>`)}${row(tx('Modelde', 'In the model'), ct(esc(s.model_note)))}</table>` : '';
     return `
-      <div class="stepnav"><button data-ba="prev" title="Önceki adım">◀</button><span>Adım ${b.step + 1} / ${steps.length}</span><button data-ba="next" title="Sonraki adım">▶</button>
-        <button data-ba="play" class="${b.playing ? 'active' : ''}">${b.playing ? '❚❚ Durdur' : '▶ Oynat'}</button></div>
+      <div class="stepnav"><button data-ba="prev" title="${tx('Önceki adım', 'Previous step')}">◀</button><span>${tx('Adım', 'Step')} ${b.step + 1} / ${steps.length}</span><button data-ba="next" title="${tx('Sonraki adım', 'Next step')}">▶</button>
+        <button data-ba="play" class="${b.playing ? 'active' : ''}">${b.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button></div>
       <h1 class="name" lang="la">${esc(s.la)}</h1>
       <div class="name-de" lang="de">${esc(s.de)}</div>
-      ${s.schematic ? `<div class="chips"><span class="chip">${s.view === 'lumbar' ? 'Dural kese ve sisterna modelde yok: şematik' : 'Modelde yok: yeri hesaplanmış / şematik'}</span></div>` : ''}
+      ${s.schematic ? `<div class="chips"><span class="chip">${s.view === 'lumbar' ? tx('Dural kese ve sisterna modelde yok: şematik', 'Dural sac and cistern are not in the model: schematic') : tx('Modelde yok: yeri hesaplanmış / şematik', 'Not in the model: computed position / schematic')}</span></div>` : ''}
       ${s.view === 'lumbar' ? waiting('lp') : waiting('csf1') || waiting('csf2')}
-      <p class="htext">${esc(s.tr)}</p>
+      <p class="htext" data-content>${esc(s.tr)}</p>
       ${lp}
       ${s.facts_de?.length ? `<ul class="facts" lang="de">${s.facts_de.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-      ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}
+      ${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}
       <ol class="flowlist">${steps.map((f, i) => `<li class="${i === b.step ? 'on' : ''} ${f.kind || 'c'}" data-step="${i}">${esc(f.lab)}</li>`).join('')}</ol>
-      <div class="legend"><span class="sw c"></span>BOS <span class="sw s"></span>şematik yol <span class="sw v"></span>venöz kan</div>
-      ${data.csf.clinic?.length ? `<details class="clinic"><summary>Klinik</summary>${data.csf.clinic.map(c => `<p><b lang="de">${esc(c.de)}</b>: ${esc(c.tr)}</p>`).join('')}</details>` : ''}
+      <div class="legend"><span class="sw c"></span>${tx('BOS', 'CSF')} <span class="sw s"></span>${tx('şematik yol', 'schematic path')} <span class="sw v"></span>${tx('venöz kan', 'venous blood')}</div>
+      ${data.csf.clinic?.length ? `<details class="clinic"><summary>${tx('Klinik', 'Clinical')}</summary>${data.csf.clinic.map(c => `<p><b lang="de">${esc(c.de)}</b>: <span data-content>${esc(c.tr)}</span></p>`).join('')}</details>` : ''}
       ${notIn(data.csf.notInModel)}
-      <p class="htext dim small">Modelde düz ve oksipital sinüs 4,5 cm önde, beyinciğin içinde duruyor; bu yüzden burada gösterilmiyor. Küçük beyaz noktalar modelde olmayan delikleri (iki Foramen interventriculare, Apertura mediana ve aperturae laterales) ve Confluens sinuum'u gösterir.</p>`;
+      <p class="htext dim small">${tx('Modelde düz ve oksipital sinüs 4,5 cm önde, beyinciğin içinde duruyor; bu yüzden burada gösterilmiyor. Küçük beyaz noktalar modelde olmayan delikleri (iki Foramen interventriculare, Apertura mediana ve aperturae laterales) ve Confluens sinuum\'u gösterir.', 'In the model the straight and occipital sinuses sit 4.5 cm too far forward, inside the cerebellum, so they are not shown here. Small white dots mark openings that are not in the model (both Foramina interventricularia, Apertura mediana and Aperturae laterales) and the Confluens sinuum.')}</p>`;
   }
   function cnHTML() {
     const list = data.nerves.list, n = list[b.cn];
     const row = (k, v) => (v ? `<tr><td>${k}</td><td>${v}</td></tr>` : '');
     const small = s => (s ? `<br><small lang="de">${esc(s)}</small>` : '');
+    const ct = v => (v ? `<span data-content>${v}</span>` : '');   // verideki Türkçe metin (içerik)
     const skull = (n.skull || []).map(s => `<b lang="la">${esc(s.la)}</b>${s.what ? `<br><small lang="de">${esc(s.what)}</small>` : ''}`).join('<br>');
-    const br = n.branches?.length ? `<details class="clinic"><summary>Dallar ve parçalar (${n.branches.length})</summary>${n.branches.map(x => `<p><b lang="la">${esc(x.la)}</b>${x.de ? ` · <span lang="de">${esc(x.de)}</span>` : ''}${x.skull_la ? `<br><small lang="la">${esc(x.skull_la)}</small>` : ''}${x.tr ? `<br>${esc(x.tr)}` : ''}</p>`).join('')}</details>` : '';
+    const br = n.branches?.length ? `<details class="clinic"><summary>${tx('Dallar ve parçalar', 'Branches and parts')} (${n.branches.length})</summary>${n.branches.map(x => `<p><b lang="la">${esc(x.la)}</b>${x.de ? ` · <span lang="de">${esc(x.de)}</span>` : ''}${x.skull_la ? `<br><small lang="la">${esc(x.skull_la)}</small>` : ''}${x.tr ? `<br><span data-content>${esc(x.tr)}</span>` : ''}</p>`).join('')}</details>` : '';
     const mn = data.nerves.mnemonics || [];
     return `
       ${seg(CN_VIEWS, b.cnView, 'data-bv')}
-      <div class="stepnav"><button data-ba="prev" title="Önceki sinir">◀</button><span>${esc(n.num)} / XII</span><button data-ba="next" title="Sonraki sinir">▶</button></div>
+      <div class="stepnav"><button data-ba="prev" title="${tx('Önceki sinir', 'Previous nerve')}">◀</button><span>${esc(n.num)} / XII</span><button data-ba="next" title="${tx('Sonraki sinir', 'Next nerve')}">▶</button></div>
       <h1 class="name" lang="la"><span class="cnnum" style="color:${hex(CN_COLOR[n.num])}">${esc(n.num)}</span> ${esc(n.la)}</h1>
       <div class="name-de" lang="de">${esc(n.de)}</div>
       ${waiting('cn')}
       <table class="cnfacts">
-        ${row('Nitelik', esc(n.quality_tr) + small(n.quality_de))}
-        ${row('Çıkış', esc(n.brain_tr) + small(n.brain_de))}
-        ${row('Kafatası', skull)}
-        ${row('Çekirdekler', esc(n.nuclei_tr || ''))}
-        ${row('İşlev', esc(n.function_tr))}
-        ${row('Hasar', esc(n.lesion_tr))}
-        ${row('Modelde', esc(n.modelNote || ''))}
+        ${row(tx('Nitelik', 'Fiber type'), ct(esc(n.quality_tr)) + small(n.quality_de))}
+        ${row(tx('Çıkış', 'Exit'), ct(esc(n.brain_tr)) + small(n.brain_de))}
+        ${row(tx('Kafatası', 'Skull'), skull)}
+        ${row(tx('Çekirdekler', 'Nuclei'), ct(esc(n.nuclei_tr || '')))}
+        ${row(tx('İşlev', 'Function'), ct(esc(n.function_tr)))}
+        ${row(tx('Hasar', 'Lesion'), ct(esc(n.lesion_tr)))}
+        ${row(tx('Modelde', 'In the model'), ct(esc(n.modelNote || '')))}
       </table>
-      ${n.tip ? `<div class="tip">${esc(n.tip)}</div>` : ''}
+      ${n.tip ? `<div class="tip" data-content>${esc(n.tip)}</div>` : ''}
       ${br}
       <div class="cnlist">${list.map((x, i) => `<button data-cn="${i}" class="${i === b.cn ? 'on' : ''}" style="--c:${hex(CN_COLOR[x.num])}" title="${esc(x.la)}">${esc(x.num)}</button>`).join('')}</div>
-      ${data.nerves.levelsTip_tr ? `<p class="htext small">${esc(data.nerves.levelsTip_tr)}</p>` : ''}
+      ${data.nerves.levelsTip_tr ? `<p class="htext small" data-content>${esc(data.nerves.levelsTip_tr)}</p>` : ''}
       ${mn[0] ? `<div class="mnemonic" lang="de">„${esc(mn[0].text)}“</div>` : ''}
-      ${mn.length > 1 ? `<details class="clinic"><summary>Kodlamalar (${mn.length})</summary>${mn.map(m => `<p><b>${esc(m.for)}</b>: <span lang="${m.lang === 'en' ? 'en' : 'de'}">„${esc(m.text)}“</span>${m.key ? `<br><small>${esc(m.key)}</small>` : ''}${m.tr ? `<br>${esc(m.tr)}` : ''}</p>`).join('')}</details>` : ''}
+      ${mn.length > 1 ? `<details class="clinic"><summary>${tx('Kodlamalar', 'Mnemonics')} (${mn.length})</summary>${mn.map(m => `<p><b>${esc(m.for)}</b>: <span lang="${m.lang === 'en' ? 'en' : 'de'}">„${esc(m.text)}“</span>${m.key ? `<br><small data-content>${esc(m.key)}</small>` : ''}${m.tr ? `<br><span data-content>${esc(m.tr)}</span>` : ''}</p>`).join('')}</details>` : ''}
       ${notIn(data.nerves.notInModel)}`;
   }
   function artHTML() {
@@ -796,35 +799,35 @@ export function createBrain({ stage, model, state, refresh, defer, ui, viewLayer
         ${seg(ART_VIEWS, b.artView, 'data-bv')}
         ${waiting('terr')}
         <div class="legend">${sw(TERR[0], 'ACA')} ${sw(TERR[1], 'MCA')} ${sw(TERR[2], 'PCA')}</div>
-        <p class="htext">${esc(b.artView === 'medial' ? T.views?.medial_tr : T.views?.lateral_tr || T.scheme_tr)}</p>
-        ${T.watershed_tr ? `<p class="htext small">${esc(T.watershed_tr)}</p>` : ''}
-        ${T.tip ? `<div class="tip">${esc(T.tip)}</div>` : ''}
-        ${Object.keys(cmap).length ? `<div class="legend">Beyincik: ${sw(ART_COLOR.sca, 'SCA')} ${sw(ART_COLOR.aica, 'AICA')} ${sw(ART_COLOR.pica, 'PICA')}</div>${T.cerebellum_tr ? `<p class="htext small">${esc(T.cerebellum_tr)}</p>` : ''}` : ''}
-        <p class="htext dim small">Renkler ders kitabı tablosuna göre girus girus verildi; iki alan arasında kalan girusta sınır, komşu tek alanlı girustan yayılarak çizildi. Gerçek sınırlar kişiden kişiye değişir.</p>`;
+        <p class="htext" data-content>${esc(b.artView === 'medial' ? T.views?.medial_tr : T.views?.lateral_tr || T.scheme_tr)}</p>
+        ${T.watershed_tr ? `<p class="htext small" data-content>${esc(T.watershed_tr)}</p>` : ''}
+        ${T.tip ? `<div class="tip" data-content>${esc(T.tip)}</div>` : ''}
+        ${Object.keys(cmap).length ? `<div class="legend">${tx('Beyincik:', 'Cerebellum:')} ${sw(ART_COLOR.sca, 'SCA')} ${sw(ART_COLOR.aica, 'AICA')} ${sw(ART_COLOR.pica, 'PICA')}</div>${T.cerebellum_tr ? `<p class="htext small" data-content>${esc(T.cerebellum_tr)}</p>` : ''}` : ''}
+        <p class="htext dim small">${tx('Renkler ders kitabı tablosuna göre girus girus verildi; iki alan arasında kalan girusta sınır, komşu tek alanlı girustan yayılarak çizildi. Gerçek sınırlar kişiden kişiye değişir.', 'Colors follow a textbook table, gyrus by gyrus; where a gyrus lies between two territories, the border was drawn by spreading from the neighboring single-territory gyrus. Real borders vary between people.')}</p>`;
     }
     const list = A.list;
     return `
       ${seg(ART_VIEWS, b.artView, 'data-bv')}
       ${waiting('art')}
-      ${A.intro_tr ? `<p class="htext small">${esc(A.intro_tr)}</p>` : ''}
+      ${A.intro_tr ? `<p class="htext small" data-content>${esc(A.intro_tr)}</p>` : ''}
       <div class="corlist">${list.map((a, i) => `<div class="cor${i === b.art ? ' on' : ''}" data-art="${i}"><span class="sw" style="background:${hex(ART_COLOR[a.key] || ART_COLOR.ica)}"></span><div><b lang="la">${esc(a.la)}</b>${a.abbr ? ` <small>${esc(a.abbr)}</small>` : ''}<br><small lang="de">${esc(a.de)}</small>${i === b.art ? `
-        ${a.origin_tr ? `<p>${esc(a.origin_tr)}</p>` : ''}
-        ${Array.isArray(a.segments) && a.segments.length ? `<p class="segs">${a.segments.map(s => `<b>${esc(s.k)}</b> <span lang="la">${esc(s.la || '')}</span>${s.tr ? `: ${esc(s.tr)}` : ''}`).join('<br>')}</p>` : ''}
-        ${a.segments_note ? `<p class="segs dim">${esc(a.segments_note)}</p>` : ''}
-        ${a.supply_tr ? `<p><b>Beslediği alan:</b> ${esc(a.supply_tr)}</p>` : ''}${a.infarct_tr ? `<p class="inf"><b>Tıkanırsa:</b> ${esc(a.infarct_tr)}</p>` : ''}${a.tip ? `<div class="tip">${esc(a.tip)}</div>` : ''}` : ''}</div></div>`).join('')}</div>
-      ${A.willis ? `<div class="field"><div class="k">Circulus arteriosus cerebri (Willisi)</div><div class="v">${esc(A.willis.tr)}${A.willis.facts_de?.length ? `<ul class="facts" lang="de">${A.willis.facts_de.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${A.willis.tip ? `<div class="tip">${esc(A.willis.tip)}</div>` : ''}</div></div>` : ''}
+        ${a.origin_tr ? `<p data-content>${esc(a.origin_tr)}</p>` : ''}
+        ${Array.isArray(a.segments) && a.segments.length ? `<p class="segs">${a.segments.map(s => `<b>${esc(s.k)}</b> <span lang="la">${esc(s.la || '')}</span>${s.tr ? `: <span data-content>${esc(s.tr)}</span>` : ''}`).join('<br>')}</p>` : ''}
+        ${a.segments_note ? `<p class="segs dim" data-content>${esc(a.segments_note)}</p>` : ''}
+        ${a.supply_tr ? `<p><b>${tx('Beslediği alan:', 'Supplies:')}</b> <span data-content>${esc(a.supply_tr)}</span></p>` : ''}${a.infarct_tr ? `<p class="inf"><b>${tx('Tıkanırsa:', 'If occluded:')}</b> <span data-content>${esc(a.infarct_tr)}</span></p>` : ''}${a.tip ? `<div class="tip" data-content>${esc(a.tip)}</div>` : ''}` : ''}</div></div>`).join('')}</div>
+      ${A.willis ? `<div class="field"><div class="k">Circulus arteriosus cerebri (Willisi)</div><div class="v"><span data-content>${esc(A.willis.tr)}</span>${A.willis.facts_de?.length ? `<ul class="facts" lang="de">${A.willis.facts_de.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${A.willis.tip ? `<div class="tip" data-content>${esc(A.willis.tip)}</div>` : ''}</div></div>` : ''}
       ${notIn(A.notInModel)}
-      <p class="htext dim small">Modelde A. communicans anterior iki ACA'ya ulaşmıyor (yaklaşık 0,6 cm boşluk); A1/A2 birleşiminin yaklaşık 1,2 cm gerisinde, kiazmanın ön yüzüne dayalı duruyor. Burada gizlendi ve A1/A2 birleşiminde açık yeşil şematik tüple çizildi. A. communicans posterior'lar ICA'ya 1,4 mm ulaşmıyor; bu aralık PCoA renginde kısa bir tüple kapatıldı.</p>`;
+      <p class="htext dim small">${tx('Modelde A. communicans anterior iki ACA\'ya ulaşmıyor (yaklaşık 0,6 cm boşluk); A1/A2 birleşiminin yaklaşık 1,2 cm gerisinde, kiazmanın ön yüzüne dayalı duruyor. Burada gizlendi ve A1/A2 birleşiminde açık yeşil şematik tüple çizildi. A. communicans posterior\'lar ICA\'ya 1,4 mm ulaşmıyor; bu aralık PCoA renginde kısa bir tüple kapatıldı.', 'In the model the A. communicans anterior does not reach the two ACAs (a gap of about 0.6 cm); it lies about 1.2 cm behind the A1/A2 junction, against the front of the chiasm. Here it is hidden and drawn as a light green schematic tube at the A1/A2 junction. The Aa. communicantes posteriores stop 1.4 mm short of the ICA; this gap is closed with a short tube in the PCoA color.')}</p>`;
   }
   function panelHTML() {
-    if (!data || !set) return '<p class="htext">Beyin çalışma modu yükleniyor…</p>';
+    if (!data || !set) return `<p class="htext">${tx('Beyin çalışma modu yükleniyor…', 'Loading brain study mode…')}</p>`;
     const body = b.tab === 'csf' ? csfHTML() : b.tab === 'nerves' ? cnHTML() : b.tab === 'arteries' ? artHTML() : b.tab === 'micro' ? micro.html() : test.html();
     return `
-      <div class="chips"><span class="chip brain">Beyin çalışma modu</span></div>
+      <div class="chips"><span class="chip brain">${tx('Beyin çalışma modu', 'Brain study mode')}</span></div>
       <div class="seg small htabs bk">${TABS.map(([k, t]) => `<button data-bt="${k}" class="${b.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
       ${body}
       ${b.tab !== 'quiz' && b.tab !== 'micro' ? pickedHTML() : ''}
-      <div class="btns"><button data-ba="exit" title="Beyin modundan çık (Esc)">Beyin modundan çık</button></div>`;
+      <div class="btns"><button data-ba="exit" title="${tx('Beyin modundan çık (Esc)', 'Exit brain mode (Esc)')}">${tx('Beyin modundan çık', 'Exit brain mode')}</button></div>`;
   }
   function click(e) {
     if (b.tab === 'quiz' && test.click(e)) return;

@@ -19,6 +19,7 @@
 // Mod izole görünümle yaşar: izolasyondan çıkılınca renkler ve etiketler kaldırılır (sync).
 import * as THREE from 'three';
 import { titleName, subtitleName, esc, SEX } from './text.js';
+import { tx, isEn } from './uilang.js';
 import { tint, solid, hex, nameIndex, anchorOf, centerOf, isExploded, createLabels, createStudyQuiz } from './study.js';
 import { getLang, langAttr, Tin } from './testlang.js';
 
@@ -31,6 +32,17 @@ const TAB_DE = {
   larynx: 'Kehlkopf', lung: 'Lunge', pleura: 'Atmung', mediastinum: 'Mediastinum',
   kidney: 'Niere', male: 'Männlich', female: 'Weiblich', pelvis: 'Becken',
   armart: 'Armarterien', armven: 'Armvenen', legart: 'Beinarterien', legven: 'Beinvenen',
+};
+
+// İngilizce arayüzde sekme adları (sekme anahtarına göre): [düğmedeki kısa ad, başlık]. Tabloda olmayan sekme veri
+// dosyasının Türkçe adını kullanır.
+const TAB_EN = {
+  arteries: ['Abdominal arteries'], portal: ['Portal system'], peritoneum: ['Peritoneal relations'], liver: ['Liver', 'Liver, bile ducts, pancreas'],
+  larynx: ['Larynx'], lung: ['Lung'], pleura: ['Respiration'], mediastinum: ['Mediastinum'],
+  kidney: ['Kidney'], male: ['Male', 'Male reproductive organs'], female: ['Female', 'Female reproductive organs'], pelvis: ['Pelvis'],
+  orbita: ['Orbit', 'Orbit, eye'], ear: ['Ear & VII'], mouth: ['Mouth & pharynx'], neck: ['Neck'],
+  armart: ['Arm arteries'], armven: ['Arm veins'], legart: ['Leg arteries'], legven: ['Leg veins'],
+  organs: ['Lymphoid organs'], headneck: ['Head & neck'], trunk: ['Trunk'], pelvisleg: ['Pelvis & leg'],
 };
 
 // açıkça ayrışan grup renkleri (sırayla)
@@ -125,7 +137,7 @@ export function createTour({ key, title, chip, dataUrl, stage, model, state, ref
 
   const load = () => loading ||= fetch(dataUrl).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!Array.isArray(j?.tabs) || !j.tabs.length) throw new Error('sekme yok'); D = j; })
-    .catch(e => { loading = null; console.warn(`${title} verisi yüklenemedi:`, e); ui?.notify?.(`${chip} verisi yüklenemedi`); throw e; });
+    .catch(e => { loading = null; console.warn(`${title} verisi yüklenemedi:`, e); ui?.notify?.(tx(`${chip} verisi yüklenemedi`, `Could not load the ${chip} data`)); throw e; });
 
   // --- veri erişimi ---
   const tabOf = k => D.tabs.find(t => t.key === k);
@@ -465,7 +477,7 @@ export function createTour({ key, title, chip, dataUrl, stage, model, state, ref
     viewLayers(Object.fromEntries(need.filter(x => !model.failed?.has(x)).map(x => [x, 'show'])));
     applyTab();
     refresh();
-    if (switched) ui?.notify?.(`${SEX[t.sex].label} modele geçildi`);
+    if (switched) ui?.notify?.(tx(`${SEX[t.sex].label} modele geçildi`, `Switched to the ${SEX[t.sex].label.toLowerCase()} model`));
     frame();
     scrollPanel(prevTab !== tab || !sub);
   }
@@ -479,7 +491,7 @@ export function createTour({ key, title, chip, dataUrl, stage, model, state, ref
     if (!active) return;
     if (state.primary?.type !== key) {
       // beden değişince sekmenin bütün yapıları kaybolduysa (ana kod izolasyonu boşaltıp modu kapattı) kullanıcıya söylenir
-      if (state.primary == null && m.sex !== state.sex && !state.isolate) ui?.notify?.(`Bu sekmenin yapıları ${SEX[state.sex]?.label.toLowerCase() || 'bu'} modelde yok`);
+      if (state.primary == null && m.sex !== state.sex && !state.isolate) ui?.notify?.(tx(`Bu sekmenin yapıları ${SEX[state.sex]?.label.toLowerCase() || 'bu'} modelde yok`, `This tab’s structures are not in the ${SEX[state.sex] ? SEX[state.sex].label.toLowerCase() + ' ' : ''}model`));
       cleanup(); return;
     }
     if (m.sex !== state.sex) { m.sex = state.sex; m.pickedId = null; applyTab(); }
@@ -562,12 +574,12 @@ export function createTour({ key, title, chip, dataUrl, stage, model, state, ref
     return `<div class="tsel" style="--c:${hex(c)}">
       <h1 class="name" lang="la">${esc(it.la)}</h1>
       ${it.de ? `<div class="name-de" lang="de">${esc(it.de)}</div>` : ''}
-      ${has ? '' : '<p class="htext small">Bu yapı bu bedende ya da modelde yok; yalnız metni var.</p>'}
-      ${field('Seviye', it.level_de ? `<span lang="de">${esc(it.level_de)}</span>` : '')}
-      ${field(DRAIN.test(it.la || '') ? 'Drenajı' : 'Çıkışı', it.from_la ? `<span lang="la">${esc(it.from_la)}</span>` : '')}
-      ${it.tr ? `<p class="htext">${esc(it.tr)}</p>` : ''}
-      ${it.tip ? `<div class="tip">${esc(it.tip)}</div>` : ''}
-      ${it.clinic_tr ? `<p class="htext tclin"><b>Klinik:</b> ${esc(it.clinic_tr)}</p>` : ''}</div>`;
+      ${has ? '' : `<p class="htext small">${tx('Bu yapı bu bedende ya da modelde yok; yalnız metni var.', 'This structure is not in this body or in the model; only its text is available.')}</p>`}
+      ${field(tx('Seviye', 'Level'), it.level_de ? `<span lang="de">${esc(it.level_de)}</span>` : '')}
+      ${field(DRAIN.test(it.la || '') ? tx('Drenajı', 'Drains to') : tx('Çıkışı', 'Arises from'), it.from_la ? `<span lang="la">${esc(it.from_la)}</span>` : '')}
+      ${it.tr ? `<p class="htext" data-content>${esc(it.tr)}</p>` : ''}
+      ${it.tip ? `<div class="tip" data-content>${esc(it.tip)}</div>` : ''}
+      ${it.clinic_tr ? `<p class="htext tclin"><b>${tx('Klinik:', 'Clinical:')}</b> <span data-content>${esc(it.clinic_tr)}</span></p>` : ''}</div>`;
   }
   // grubun bu bedende (ve sekmenin tarafında) çizilen bir parçası var mı
   const groupHas = (t, g) => t.items.some(it => it.group === g && trecs(t, it.n).length);
@@ -575,46 +587,49 @@ export function createTour({ key, title, chip, dataUrl, stage, model, state, ref
     const t = cur(), f = m.filter[t.key] || null, sel = selItem(t);
     const legend = `<div class="tlegend">${t.groups.map(g => {
       const c = colorOf(t, g.key), none = !groupHas(t, g.key);
-      return `<button data-tg="${esc(g.key)}" class="${f === g.key ? 'on' : f ? 'off' : ''}${none ? ' none' : ''}"${none ? ' disabled' : ''} style="--c:${hex(c)}" title="${esc((g.tr || '') + (none ? '\nBu bedende ya da modelde parçası yok' : '\nTıkla: yalnız bu grubu göster'))}">${sw(c)}<span><b lang="la">${esc(g.la)}</b><small lang="de">${esc(g.de || '')}</small>${none ? '<small>(bu bedende yok)</small>' : ''}</span></button>`;
+      return `<button data-tg="${esc(g.key)}" class="${f === g.key ? 'on' : f ? 'off' : ''}${none ? ' none' : ''}"${none ? ' disabled' : ''} style="--c:${hex(c)}" title="${esc((g.tr || '') + (none ? tx('\nBu bedende ya da modelde parçası yok', '\nNo part of it in this body or in the model') : tx('\nTıkla: yalnız bu grubu göster', '\nClick: show only this group')))}">${sw(c)}<span><b lang="la">${esc(g.la)}</b><small lang="de">${esc(g.de || '')}</small>${none ? `<small>${tx('(bu bedende yok)', '(not in this body)')}</small>` : ''}</span></button>`;
     }).join('')}</div>`;
     const lists = t.groups.map(g => {
       const its = t.items.filter(it => it.group === g.key); if (!its.length) return '';
       return `<div class="tgrp${f && f !== g.key ? ' off' : ''}"><div class="k">${sw(colorOf(t, g.key))}<span lang="la">${esc(g.la)}</span></div>${its.map(it => {
         const has = trecs(t, it.n).length > 0;
-        return `<button class="titem${it === sel ? ' on' : ''}" data-ti="${esc(it.key)}" title="${esc(it.de || '')}"><span lang="la">${esc(it.la)}</span>${has ? '' : ' <small>(modelde yok)</small>'}</button>`;
+        return `<button class="titem${it === sel ? ' on' : ''}" data-ti="${esc(it.key)}" title="${esc(it.de || '')}"><span lang="la">${esc(it.la)}</span>${has ? '' : ` <small>${tx('(modelde yok)', '(not in model)')}</small>`}</button>`;
       }).join('')}</div>`;
     }).join('');
     const orphans = t.items.filter(it => !t.groups.some(g => g.key === it.group));
     return `
-      <h1 class="name">${esc(t.title_tr || t.key)}</h1>
+      <h1 class="name">${esc(tabTitle(t))}</h1>
       ${t.title_de ? `<div class="name-de" lang="de">${esc(t.title_de)}</div>` : ''}
-      ${t.intro_tr ? `<p class="htext">${esc(t.intro_tr)}</p>` : ''}
+      ${t.intro_tr ? `<p class="htext" data-content>${esc(t.intro_tr)}</p>` : ''}
       ${legend}
-      ${f ? `<p class="htext small">Süzgeç: yalnız bu grup opak. Kaldırmak için gruba yeniden tıkla.</p>` : ''}
-      ${sel ? itemHTML(t, sel) : '<p class="htext small">Bir yapıyı listeden seç ya da 3B görünümde tıkla.</p>'}
+      ${f ? `<p class="htext small">${tx('Süzgeç: yalnız bu grup opak. Kaldırmak için gruba yeniden tıkla.', 'Filter: only this group is opaque. Click the group again to remove it.')}</p>` : ''}
+      ${sel ? itemHTML(t, sel) : `<p class="htext small">${tx('Bir yapıyı listeden seç ya da 3B görünümde tıkla.', 'Pick a structure from the list or click it in the 3D view.')}</p>`}
       <div class="tlist">${lists}${orphans.length ? `<div class="tgrp">${orphans.map(it => `<button class="titem${it === sel ? ' on' : ''}" data-ti="${esc(it.key)}">${esc(it.la)}</button>`).join('')}</div>` : ''}</div>
-      ${details(`Ek bilgiler (${(t.extras || []).length})`, (t.extras || []).map(e => `<p>${e.title_de ? `<b lang="de">${esc(e.title_de)}</b>: ` : ''}${esc(e.tr || '')}</p>`).join(''))}
-      ${details(`Klinik (${(t.clinic || []).length})`, (t.clinic || []).map(c => `<p>${c.de ? `<b lang="de">${esc(c.de)}</b>: ` : ''}${esc(c.tr || '')}</p>`).join(''))}
-      ${details(`Modelde olmayanlar (${(t.notInModel || []).length})`, (t.notInModel || []).map(x => `<p>${esc(x)}</p>`).join(''))}`;
+      ${details(`${tx('Ek bilgiler', 'More details')} (${(t.extras || []).length})`, (t.extras || []).map(e => `<p>${e.title_de ? `<b lang="de">${esc(e.title_de)}</b>: ` : ''}<span data-content>${esc(e.tr || '')}</span></p>`).join(''))}
+      ${details(`${tx('Klinik', 'Clinical')} (${(t.clinic || []).length})`, (t.clinic || []).map(c => `<p>${c.de ? `<b lang="de">${esc(c.de)}</b>: ` : ''}<span data-content>${esc(c.tr || '')}</span></p>`).join(''))}
+      ${details(`${tx('Modelde olmayanlar', 'Not in the model')} (${(t.notInModel || []).length})`, (t.notInModel || []).map(x => `<p data-content>${esc(x)}</p>`).join(''))}`;
   }
   const pickedHTML = () => {
     const r = m.pickedId ? model.items.get(m.pickedId) : null; if (!r) return '';
-    return `<div class="field tpicked"><div class="k">Tıklanan yapı</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</div></div>`;
+    return `<div class="field tpicked"><div class="k">${tx('Tıklanan yapı', 'Clicked structure')}</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</div></div>`;
   };
   const tabName = t => t.short_tr || (t.title_tr || t.key).split(/[,(]/)[0].trim();
+  // arayüz dilinde sekme düğmesi ve başlığı (test dilindeki sahne adları sceneName / sceneTitle ile ayrı)
+  const uiTabName = t => (isEn() && TAB_EN[t.key] ? TAB_EN[t.key][0] : tabName(t));
+  const tabTitle = t => (isEn() && TAB_EN[t.key] ? TAB_EN[t.key][1] || TAB_EN[t.key][0] : t.title_tr || t.key);
   const de = () => getLang() === 'de';
   const sceneName = t => (de() ? t.short_de || TAB_DE[t.key] || (t.title_de || '').split(/[,(:]/)[0].trim() || tabName(t) : tabName(t));
   const sceneTitle = t => (de() ? t.title_de || Tin('de', 'tab.' + t.key) || t.title_tr || '' : t.title_tr || '');
   function panelHTML() {
-    if (!D || !built) return `<p class="htext">${esc(title)} yükleniyor…</p>`;
+    if (!D || !built) return `<p class="htext">${esc(tx(`${title} yükleniyor…`, `Loading ${title}…`))}</p>`;
     const body = m.tab === 'quiz'
       ? `<div class="seg tiny bview tscene"${langAttr()}>${D.tabs.map(t => `<button data-ts="${esc(t.key)}" class="${m.scene === t.key ? 'active' : ''}" title="${esc(sceneTitle(t))}">${esc(sceneName(t))}</button>`).join('')}</div>${quizOf(tabOf(m.scene) || D.tabs[0]).html()}`
       : contentHTML() + pickedHTML();
     return `
       <div class="chips"><span class="chip tour">${esc(chip)}</span></div>
-      <div class="seg small htabs ttabs">${D.tabs.map(t => `<button data-tt="${esc(t.key)}" class="${m.tab === t.key ? 'active' : ''}" title="${esc(t.title_tr || '')}">${esc(tabName(t))}</button>`).join('')}<button data-tt="quiz" class="${m.tab === 'quiz' ? 'active' : ''}">Test</button></div>
+      <div class="seg small htabs ttabs">${D.tabs.map(t => `<button data-tt="${esc(t.key)}" class="${m.tab === t.key ? 'active' : ''}" title="${esc(isEn() ? tabTitle(t) : t.title_tr || '')}">${esc(uiTabName(t))}</button>`).join('')}<button data-tt="quiz" class="${m.tab === 'quiz' ? 'active' : ''}">Test</button></div>
       ${body}
-      <div class="btns"><button data-ta="exit" title="${esc(title)}ndan çık (Esc)">Moddan çık</button></div>`;
+      <div class="btns"><button data-ta="exit" title="${esc(tx(`${title}ndan çık (Esc)`, `Exit ${title} (Esc)`))}">${tx('Moddan çık', 'Exit mode')}</button></div>`;
   }
   function click(e) {
     if (m.tab === 'quiz' && quizOf(tabOf(m.scene) || D.tabs[0]).click(e)) return;

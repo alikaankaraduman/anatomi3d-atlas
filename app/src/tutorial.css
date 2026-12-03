@@ -1,0 +1,82 @@
+/* İlk açılış rehberi (src/tutorial.js). Örtü ve halkalar tıklamaları geçirir (sayfa kullanılabilir kalır); yalnız
+   baloncuk ve "New here?" bildirimi tıklanır. Katman: uygulamanın bütün panellerinin (#app içinde, en üstte karşılama
+   kartı 40) ve bildirimlerin üstünde, açılan pencerelerin (dialog, üst katman) altında: pencere açılınca rehber kapanır. */
+.tut-root { position: fixed; inset: 0; z-index: 35; pointer-events: none; }
+.tut-dim { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tut-shade { fill: #05070a; fill-opacity: var(--tut-dim, 0.62); transition: fill-opacity 0.2s; }
+.tut-rings { position: fixed; inset: 0; pointer-events: none; }
+.tut-ring {
+  position: fixed; border: 2px solid var(--accent, #19c8f5); border-radius: 10px; pointer-events: none;
+  box-shadow: 0 0 0 4px rgba(25, 200, 245, 0.16), 0 0 22px rgba(25, 200, 245, 0.35);
+  animation: tut-pulse 1.8s ease-in-out infinite;
+}
+@keyframes tut-pulse { 50% { box-shadow: 0 0 0 7px rgba(25, 200, 245, 0.1), 0 0 28px rgba(25, 200, 245, 0.45); } }
+
+.tut-bubble {
+  position: fixed; left: 0; top: 0; z-index: 1; pointer-events: auto;
+  width: min(360px, calc(100vw - 20px)); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow: auto;
+  padding: 14px 16px 12px; border-radius: 12px;
+  background: var(--panel-solid, #2c2f36); color: var(--text, #dfe2e8);
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(25, 200, 245, 0.12);
+  font-size: 13px; line-height: 1.5; outline: none;
+}
+.tut-bubble:focus-visible { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--accent, #19c8f5); }
+.tut-count { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--accent, #19c8f5); margin-bottom: 2px; }
+.tut-bubble h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.tut-body p { margin: 0 0 6px; color: #c9cdd6; }
+.tut-body p:last-child { margin-bottom: 0; }
+.tut-body b { color: var(--text, #dfe2e8); font-weight: 650; }
+.tut-body .tut-note { font-size: 12px; color: var(--dim, #979daa); }
+
+.tut-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 12px; color: var(--dim, #979daa); }
+.tut-lang[hidden] { display: none; }
+.tut-lang small { flex-basis: 100%; font-size: 11.5px; }
+.tut-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line, rgba(255, 255, 255, 0.08)); }
+.tut-seg button { border: 0; background: transparent; color: var(--dim, #979daa); padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+.tut-seg button:hover { color: var(--text, #dfe2e8); background: rgba(255, 255, 255, 0.06); }
+.tut-seg button[aria-pressed="true"] { background: var(--accent, #19c8f5); color: var(--accent-ink, #06222b); }
+
+.tut-nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.tut-sp { flex: 1; }
+.tut-nav button {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; padding: 6px 14px; font-weight: 650;
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.16)); background: rgba(255, 255, 255, 0.06);
+}
+.tut-nav button[hidden] { display: none; }
+.tut-nav button:hover { border-color: var(--accent, #19c8f5); }
+.tut-nav .tut-next { background: var(--accent, #19c8f5); color: var(--accent-ink, #06222b); border-color: var(--accent, #19c8f5); min-width: 74px; }
+.tut-nav .tut-next:hover { filter: brightness(1.08); }
+.tut-nav .tut-skip { border-color: transparent; background: none; color: var(--dim, #979daa); padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 2px; }
+.tut-nav .tut-skip:hover { color: var(--text, #dfe2e8); border-color: transparent; }
+.tut-nav button:focus-visible, .tut-seg button:focus-visible { outline: 2px solid var(--accent, #19c8f5); outline-offset: 2px; }
+
+/* derin bağlantıyla gelen yeni ziyaretçiye bir kez */
+.tut-offer {
+  position: fixed; z-index: 35; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 24px); padding: 4px 4px 4px 6px; border-radius: 999px;
+  background: var(--panel-solid, #2c2f36); border: 1px solid var(--accent, #19c8f5); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: tut-in 0.3s ease-out;
+}
+.tut-offer-go { border: 0; background: none; color: var(--text, #dfe2e8); font-weight: 650; padding: 6px 10px; text-align: left; }
+.tut-offer-go:hover { color: #eafaff; }
+.tut-offer-x { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.08); color: var(--dim, #979daa); font-size: 16px; line-height: 1; }
+.tut-offer-x:hover { color: var(--text, #dfe2e8); }
+@keyframes tut-in { from { opacity: 0; transform: translateY(8px); } }
+/* telefonda alttaki bilgi panelinin düğmelerini örtmesin: üst çubuğun altında */
+@media (max-width: 760px) { .tut-offer { bottom: auto; top: calc(var(--panel-top, 64px) + 8px); } }
+
+@media (pointer: coarse) {
+  .tut-nav button { min-height: 40px; }
+  .tut-seg button { min-height: 36px; }
+  .tut-offer-go { min-height: 40px; }
+  .tut-offer-x { width: 36px; height: 36px; }
+}
+@media (max-width: 420px) {
+  .tut-bubble { padding: 12px 13px 10px; }
+  .tut-bubble h2 { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-ring, .tut-offer { animation: none; }
+  .tut-shade { transition: none; }
+}

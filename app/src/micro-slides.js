@@ -11,6 +11,17 @@
 // (ya da "Hepsini indir" ile) önbelleğe alır.
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
+
+// lisans satırındaki "değiştirildi" notu (verideki `changed` Türkçedir): İngilizce arayüzde bilinen notların karşılığı,
+// bilinmeyen not olduğu gibi kalır
+const CHANGED_EN = {
+  'küçültüldü': 'resized', 'yeniden kaydedildi (JPEG)': 're-saved (JPEG)', 'kırpıldı ve küçültüldü': 'cropped and resized',
+  'kırpıldı (şeklin B paneli)': 'cropped (panel B of the figure)', 'JPEG olarak yeniden kaydedildi': 're-saved as JPEG',
+  'kırpıldı (şeklin A ve B panelleri)': 'cropped (panels A and B of the figure)', 'küçültüldü, JPEG olarak kaydedildi': 'resized, saved as JPEG',
+  'alttaki yazı şeridi (büyütme, site adı, tarih) kırpıldı': 'text strip at the bottom (magnification, site name, date) cropped',
+};
+export const changedText = c => tx(c, CHANGED_EN[c] || c);
 
 export function createSlides({ stage, root, labels, refresh, url }) {
   let S = null, loading = null;
@@ -122,20 +133,20 @@ export function createSlides({ stage, root, labels, refresh, url }) {
   // basamağın görünüm seçici satırı: Şema ve o basamağın preparatları
   function switchHTML(lv) {
     const L = list(lv); if (!L.length) return '';
-    return `<div class="sl-switch"><button data-slv="" class="${st.key ? '' : 'active'}">Şema</button>${L.map(s => `<button data-slv="${esc(s.key)}" class="${st.key === s.key ? 'active' : ''}" lang="de" title="${esc(s.title_de)}">◉ ${esc(s.tab_de || s.title_de)}</button>`).join('')}</div>`;
+    return `<div class="sl-switch"><button data-slv="" class="${st.key ? '' : 'active'}">${tx('Şema', 'Diagram')}</button>${L.map(s => `<button data-slv="${esc(s.key)}" class="${st.key === s.key ? 'active' : ''}" lang="de" title="${esc(s.title_de)}">◉ ${esc(s.tab_de || s.title_de)}</button>`).join('')}</div>`;
   }
   function html() {
     const s = cur(); if (!s) return '';
     const ul = a => (a?.length ? `<ul class="mk-facts" lang="de">${a.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '');
     return `<div class="sl-box">
       <div class="ch-title" lang="de">${esc(s.title_de)}</div>
-      <div class="chips"><span class="chip sl-real">Gerçek preparat</span>${s.stain_de ? `<span class="chip" lang="de">${esc(s.stain_de)}</span>` : ''}${s.mag ? `<span class="chip">${esc(s.mag)}</span>` : ''}</div>
-      ${st.state === 'loading' ? '<p class="htext dim">Fotoğraf yükleniyor…</p>' : st.state === 'error' ? '<p class="htext dim">Fotoğraf yüklenemedi (çevrimdışıysan önce bir kez çevrimiçi açılmalı).</p>' : ''}
-      ${s.tr ? `<p class="htext">${esc(s.tr)}</p>` : ''}
-      <label class="hc-toggle"><input type="checkbox" data-slh="1" ${st.hide ? 'checked' : ''}> Adları gizle <small>(kendini sına: numaraya tıkla, adı açılır)</small></label>
-      <ol class="sl-marks">${s.marks.map((mk, i) => { const open = !st.hide || st.shown.has(i) || st.sel === i; return `<li data-slm="${i}" class="${st.sel === i ? 'on' : ''}">${open ? `<b lang="de">${esc(mk.de)}</b>${mk.tr && st.sel === i ? `<p>${esc(mk.tr)}</p>` : ''}` : '<span class="dim">?</span>'}</li>`; }).join('')}</ol>
+      <div class="chips"><span class="chip sl-real">${tx('Gerçek preparat', 'Real Präparat')}</span>${s.stain_de ? `<span class="chip" lang="de">${esc(s.stain_de)}</span>` : ''}${s.mag ? `<span class="chip">${esc(s.mag)}</span>` : ''}</div>
+      ${st.state === 'loading' ? `<p class="htext dim">${tx('Fotoğraf yükleniyor…', 'Loading photo…')}</p>` : st.state === 'error' ? `<p class="htext dim">${tx('Fotoğraf yüklenemedi (çevrimdışıysan önce bir kez çevrimiçi açılmalı).', 'Could not load the photo (to use it offline, open it once while online).')}</p>` : ''}
+      ${s.tr ? `<p class="htext" data-content>${esc(s.tr)}</p>` : ''}
+      <label class="hc-toggle"><input type="checkbox" data-slh="1" ${st.hide ? 'checked' : ''}> ${tx('Adları gizle', 'Hide names')} <small>${tx('(kendini sına: numaraya tıkla, adı açılır)', '(test yourself: click a number to reveal its name)')}</small></label>
+      <ol class="sl-marks">${s.marks.map((mk, i) => { const open = !st.hide || st.shown.has(i) || st.sel === i; return `<li data-slm="${i}" class="${st.sel === i ? 'on' : ''}">${open ? `<b lang="de">${esc(mk.de)}</b>${mk.tr && st.sel === i ? `<p data-content>${esc(mk.tr)}</p>` : ''}` : '<span class="dim">?</span>'}</li>`; }).join('')}</ol>
       ${s.diag_de?.length ? `<details class="mk-more"><summary lang="de">Erkennungsmerkmale und Differenzialdiagnose</summary>${ul(s.diag_de)}</details>` : ''}
-      <p class="sl-credit">Foto: ${esc(s.credit)} · <a href="${esc(s.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(s.license)}</a> · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${/commons\.wikimedia\.org/.test(s.source || '') ? 'Wikimedia Commons' : 'Kaynak'}</a>${s.changed ? ` · ${esc(s.changed)}` : ''}</p>
+      <p class="sl-credit">${tx('Foto', 'Photo')}: ${esc(s.credit)} · <a href="${esc(s.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(s.license)}</a> · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${/commons\.wikimedia\.org/.test(s.source || '') ? 'Wikimedia Commons' : tx('Kaynak', 'Source')}</a>${s.changed ? ` · ${esc(changedText(s.changed))}` : ''}</p>
     </div>`;
   }
   // panel tıklaması; dönen: 'view' (görünüm değişti: çağıran yeniden kurar ve kadrajlar), true (işlendi), false

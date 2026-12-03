@@ -25,6 +25,7 @@
 //      beside: { dx (sahnenin organ ortasından +x uzaklığı; verilmezse organın kenarından gap kadar ötede), gap, scale }
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { tint, centerOf } from './study.js';
 import { hiddenMat, createPicker, meshesOf } from './micro-kit.js';
 import { createSlides } from './micro-slides.js';
@@ -53,7 +54,7 @@ export function createMicroView({ stage, model, state, root, labels, ui, refresh
       })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn(name + ': histoloji verisi yüklenemedi:', e); ui?.notify?.('Mikro sekmesinin verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn(name + ': histoloji verisi yüklenemedi:', e); ui?.notify?.(tx('Mikro sekmesinin verisi yüklenemedi', 'Could not load the Micro tab data')); }
         throw e;
       });
     return loading;
@@ -204,7 +205,7 @@ export function createMicroView({ stage, model, state, root, labels, ui, refresh
     const on = m.sel === it.key;
     return `<div class="mk-item${on ? ' on' : ''}" data-mi="${esc(it.key)}">
       <div class="mk-h"><b lang="la">${esc(it.la || it.de)}</b>${it.de && it.la ? `<small lang="de">${esc(it.de)}</small>` : ''}</div>
-      ${on ? `<p>${esc(it.tr || '')}</p>${facts_(it.facts_de)}${it.tip ? `<div class="tip">${esc(it.tip)}</div>` : ''}` : ''}</div>`;
+      ${on ? `<p data-content>${esc(it.tr || '')}</p>${facts_(it.facts_de)}${it.tip ? `<div class="tip" data-content>${esc(it.tip)}</div>` : ''}` : ''}</div>`;
   }
   // verideki genel ek tablolar (extras): basamağın altında açılır; çok sütunlu tablo kendi kutusunda yatay kayar
   const cells = (r, tag) => (Array.isArray(r) ? r : []).map(c => `<${tag}>${esc(c ?? '')}</${tag}>`).join('');
@@ -212,20 +213,20 @@ export function createMicroView({ stage, model, state, root, labels, ui, refresh
       <div class="mk-scroll"><table class="mk-cmp mk-x${(x.head_de?.length || 0) > 4 ? ' mk-wide' : ''}" lang="de">${x.head_de?.length ? `<tr>${cells(x.head_de, 'th')}</tr>` : ''}
       ${(Array.isArray(x.rows_de) ? x.rows_de : []).map(r => `<tr>${cells(r, 'td')}</tr>`).join('')}</table></div></details>`).join('');
   function html() {
-    if (!D) return `<p class="htext dim">${failed ? 'Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-ma="retry">Yeniden dene</button>' : 'Yükleniyor…'}</p>`;
+    if (!D) return `<p class="htext dim">${failed ? `${tx('Bu sekmenin verisi yüklenemedi.', 'Could not load the data for this tab.')} <button class="btnlink" data-ma="retry">${tx('Yeniden dene', 'Retry')}</button>` : tx('Yükleniyor…', 'Loading…')}</p>`;
     const L = level(), n = D.levels.length;
     return `
-      <div class="stepnav"><button data-ma="prev" title="Önceki basamak">◀</button><span>Basamak ${m.lv + 1} / ${n}</span><button data-ma="next" title="Sonraki basamak">▶</button></div>
+      <div class="stepnav"><button data-ma="prev" title="${tx('Önceki basamak', 'Previous level')}">◀</button><span>${tx('Basamak', 'Level')} ${m.lv + 1} / ${n}</span><button data-ma="next" title="${tx('Sonraki basamak', 'Next level')}">▶</button></div>
       <ol class="flowlist mk-ladder">${D.levels.map((l, i) => `<li class="${i === m.lv ? 'on' : ''}" data-ml="${i}"><span lang="de">${esc(l.title_de)}</span>${l.scale ? ` <small>${esc(l.scale)}</small>` : ''}</li>`).join('')}</ol>
       <h1 class="name" lang="de">${esc(L.title_de)}</h1>
-      <div class="name-de">${esc(L.title_tr || '')}</div>
+      <div class="name-de" data-content>${esc(L.title_tr || '')}</div>
       ${slides.switchHTML(L.key)}
       ${slides.active() ? slides.html() : `
-      <div class="chips"><span class="chip">Şematik çizim: ölçek gerçek değil</span>${L.scale ? `<span class="chip">${esc(L.scale)}</span>` : ''}${D.placeholder ? '<span class="chip dim">Geçici içerik (yer tutucu)</span>' : ''}</div>
-      ${L.intro_tr ? `<p class="htext">${esc(L.intro_tr)}</p>` : ''}
-      ${drawn[L.key] ? `<p class="ch-note">${esc(drawn[L.key])}</p>` : ''}
+      <div class="chips"><span class="chip">${tx('Şematik çizim: ölçek gerçek değil', 'Schematic drawing, not to scale')}</span>${L.scale ? `<span class="chip">${esc(L.scale)}</span>` : ''}${D.placeholder ? `<span class="chip dim">${tx('Geçici içerik (yer tutucu)', 'Temporary content (placeholder)')}</span>` : ''}</div>
+      ${L.intro_tr ? `<p class="htext" data-content>${esc(L.intro_tr)}</p>` : ''}
+      ${drawn[L.key] ? `<p class="ch-note" data-content>${esc(drawn[L.key])}</p>` : ''}
       <div class="mk-list">${L.items.map(itemHTML).join('')}</div>
-      ${L.clinic?.length ? `<table class="cnfacts mk-clin">${L.clinic.map(c => `<tr><td lang="de">${esc(c.de)}</td><td>${esc(c.tr)}</td></tr>`).join('')}</table>` : ''}
+      ${L.clinic?.length ? `<table class="cnfacts mk-clin">${L.clinic.map(c => `<tr><td lang="de">${esc(c.de)}</td><td data-content>${esc(c.tr)}</td></tr>`).join('')}</table>` : ''}
       ${extrasOf(L.key)}${extrasHTML ? extrasHTML(L.key, D) || '' : ''}`}`;
   }
   function click(e) {

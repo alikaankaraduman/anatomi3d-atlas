@@ -22,6 +22,7 @@
 // mod yalnız çakışmada bu biçimi yazar).
 import * as THREE from 'three';
 import { esc, SEX, SIDE } from './text.js';
+import { tx } from './uilang.js';
 import { tint, nameIndex, centerOf, anchorOf, isExploded, createLabels, createStudyQuiz } from './study.js';
 import { createMicroView } from './micro-view.js';
 import * as PROSTATE from './micro-scenes-prostate.js';
@@ -78,44 +79,52 @@ const LEFT_SEGMENTAL = ['Apicoposterior segmental bronchus of left lung (BI+BII)
   'Lateral basal segmental bronchus of left lung (BIX)', 'Posterior basal segmental bronchus of left lung (BX)'];
 export const ORGANS = {
   prostate: {
-    title: 'Prostat', la: 'Prostata', short: 'Prostat (mikro)',
-    hint: 'Prostatın mikroskobik anatomisi: McNeal bölgeleri, bezler ve stroma, bez epiteli, BPH ve karsinom, test',
+    title: tx('Prostat', 'Prostate'), la: 'Prostata', short: tx('Prostat (mikro)', 'Prostate (micro)'),
+    hint: tx('Prostatın mikroskobik anatomisi: McNeal bölgeleri, bezler ve stroma, bez epiteli, BPH ve karsinom, test',
+      'Microscopic anatomy of the prostate: McNeal zones, glands and stroma, glandular epithelium, BPH and carcinoma, test'),
     sex: 'm', sys: ['organ'],
     parts: ['Prostate'], near: ['Urinary bladder', 'Seminal gland', 'Ejaculatory duct'], far: ['Urethra'],
     dataUrl: 'data/micro-prostate.json', slidesUrl: 'data/prostate-slides.json', scenes: PROSTATE,
     lens: [3, 0, 3], color: 0xe0907f, nearColor: 0xd9b9a8,
   },
   kidney: {
-    title: 'Böbrek', la: 'Ren', short: 'Böbrek (mikro)',
-    hint: 'Böbreğin mikroskobik anatomisi: korteks ve medulla, nefron, böbrek cisimciği, filtrasyon bariyeri, tübül kesitleri, jukstaglomerüler aygıt; Nefron sekmesi: taşıyıcılar, idrarın yoğunlaştırılması, diüretikler; test',
+    title: tx('Böbrek', 'Kidney'), la: 'Ren', short: tx('Böbrek (mikro)', 'Kidney (micro)'),
+    hint: tx('Böbreğin mikroskobik anatomisi: korteks ve medulla, nefron, böbrek cisimciği, filtrasyon bariyeri, tübül kesitleri, jukstaglomerüler aygıt; Nefron sekmesi: taşıyıcılar, idrarın yoğunlaştırılması, diüretikler; test',
+      'Microscopic anatomy of the kidney: cortex and medulla, nephron, renal corpuscle, filtration barrier, tubule cross-sections, juxtaglomerular apparatus; Nephron tab: transporters, urine concentration, diuretics; test'),
     sys: ['organ'], side: 'l',
     parts: ['Kidney'], near: ['Renal pelvis', 'Suprarenal gland'], far: ['Ureter'],
     dataUrl: 'data/micro-kidney.json', slidesUrl: 'data/kidney-slides.json', scenes: KIDNEY,
     lens: [4, 0, 1], color: 0xc9705f, nearColor: 0xd9b9a8,
-    physio: { key: 'nephron', label: 'Nefron', cat: 'neph', create: createNephron },
+    physio: { key: 'nephron', label: tx('Nefron', 'Nephron'), cat: 'neph', create: createNephron },
   },
   lung: {
-    title: 'Akciğer', la: 'Pulmo', short: 'Akciğer (mikro)',
-    hint: 'Akciğerin mikroskobik anatomisi: bronş ağacı, trakea ve bronş duvarı, bronşiyol ve asinus, alveol, kan-hava bariyeri, hastalıklar; Solunum sekmesi: solunum mekaniği ve akciğer hacimleri, gaz değişimi ve taşınması, klinik tablolar; test',
+    title: tx('Akciğer', 'Lung'), la: 'Pulmo', short: tx('Akciğer (mikro)', 'Lung (micro)'),
+    hint: tx('Akciğerin mikroskobik anatomisi: bronş ağacı, trakea ve bronş duvarı, bronşiyol ve asinus, alveol, kan-hava bariyeri, hastalıklar; Solunum sekmesi: solunum mekaniği ve akciğer hacimleri, gaz değişimi ve taşınması, klinik tablolar; test',
+      'Microscopic anatomy of the lung: bronchial tree, tracheal and bronchial wall, bronchiole and acinus, alveolus, blood-air barrier, diseases; Respiration tab: respiratory mechanics and lung volumes, gas exchange and transport, clinical conditions; test'),
     sys: ['organ'], side: 'l',
     parts: ['Superior lobe of left lung', 'Inferior lobe of left lung'],
     near: ['Left main bronchus', 'Left superior lobar bronchus', 'Left inferior lobar bronchus', ...LEFT_SEGMENTAL], far: ['Trachea'],
     card: ['Superior lobe of left lung', 'Inferior lobe of left lung', 'Superior lobe of right lung', 'Middle lobe of right lung', 'Inferior lobe of right lung'],
     dataUrl: 'data/micro-lung.json', slidesUrl: 'data/lung-slides.json', scenes: LUNG,
     lens: [9, -2, 1], lensR: 1.1, beside: { gap: 3, scale: 2 }, color: 0xd98f95, nearColor: 0xd9b9a8,
-    physio: { key: 'resp', label: 'Solunum', cat: 'resp', create: createBreath },
+    physio: { key: 'resp', label: tx('Solunum', 'Respiration'), cat: 'resp', create: createBreath },
   },
   liver: {
-    title: 'Karaciğer', la: 'Hepar', short: 'Karaciğer (mikro)',
-    hint: 'Karaciğerin mikroskobik anatomisi: yapı, damarlar ve safra yolları, karaciğer lobülü ve asinus, sinüzoid ve Disse aralığı, hepatosit, safra yolları ve safra kesesi, hastalıklar; Safra sekmesi: bilirubin metabolizması, safra asitleri ve enterohepatik dolaşım, ikter türleri; test',
+    title: tx('Karaciğer', 'Liver'), la: 'Hepar', short: tx('Karaciğer (mikro)', 'Liver (micro)'),
+    hint: tx('Karaciğerin mikroskobik anatomisi: yapı, damarlar ve safra yolları, karaciğer lobülü ve asinus, sinüzoid ve Disse aralığı, hepatosit, safra yolları ve safra kesesi, hastalıklar; Safra sekmesi: bilirubin metabolizması, safra asitleri ve enterohepatik dolaşım, ikter türleri; test',
+      'Microscopic anatomy of the liver: structure, vessels and bile ducts, liver lobule and acinus, sinusoid and space of Disse, hepatocyte, bile ducts and gallbladder, diseases; Bile tab: bilirubin metabolism, bile acids and enterohepatic circulation, types of jaundice; test'),
     sys: ['organ'],
     parts: ['Liver'], near: ['Gallbladder', 'Bile duct'], far: [],
     card: ['Liver', ...LIVER_SEGMENTS, 'Gallbladder'],
     dataUrl: 'data/micro-liver.json', slidesUrl: 'data/liver-slides.json', scenes: LIVER,
     lens: [4, -2, 9], lensR: 0.9, beside: { gap: 3, scale: 2 }, color: 0xb8684f, nearColor: 0xd9b9a8,
-    physio: { key: 'bili', label: 'Safra', cat: 'bili', create: createBile },
+    physio: { key: 'bili', label: tx('Safra', 'Bile'), cat: 'bili', create: createBile },
   },
 };
+// İngilizce arayüzün beden ve yan adları (bildirim cümlesi ve yan çipi; Türkçede text.js SEX / SIDE kullanılır)
+const SEX_EN = { m: 'male', f: 'female' }, SIDE_EN = { l: 'Left', r: 'Right' };
+const sexLabel = s => tx(SEX[s]?.label || '', SEX_EN[s] ? SEX_EN[s][0].toUpperCase() + SEX_EN[s].slice(1) : '');
+const sideLabel = s => tx(SIDE[s] || '', SIDE_EN[s] || '');
 const FIRST = Object.keys(ORGANS)[0];
 const has = k => Object.hasOwn(ORGANS, k);   // '#m=micro:constructor' gibi bağlantılar organ sayılmasın
 
@@ -199,7 +208,7 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     if (switched) setSex(O.sex);
     const x = organOf(key);
     build(x);
-    if (!x.set.parts.length) { ui?.notify?.(`${O.title} modelde bulunamadı`); return; }
+    if (!x.set.parts.length) { ui?.notify?.(tx(`${O.title} modelde bulunamadı`, `${O.title} not found in the model`)); return; }
     if (active && o.organ !== key) { const p = cur(); p.view.leave(); p.physio?.leave(); p.test.clear(); }
     // sekme: ilk parça 'quiz', ek sekmenin anahtarı ya da 'micro' (açık biçim) ise o; değilse Mikro ve parça basamaktır
     const tab = part[0] === 'quiz' ? 'quiz' : P && part[0] === P.key ? P.key : 'micro';
@@ -211,7 +220,7 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     viewLayers(Object.fromEntries(O.sys.map(s => [s, 'show'])));
     applyTab();
     refresh();
-    if (switched) ui?.notify?.(`${SEX[O.sex].label} modele geçildi`);
+    if (switched) ui?.notify?.(tx(`${SEX[O.sex].label} modele geçildi`, `Switched to the ${SEX_EN[O.sex]} model`));
     frame();
   }
   function cleanup() {
@@ -228,7 +237,7 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
       if (o.sex !== state.sex && !cur().O.sex) { o.sex = state.sex; build(cur()); applyTab(); }
       return;
     }
-    if (state.primary == null && o.sex !== state.sex && !state.isolate) ui?.notify?.(`${cur().O.title} ${SEX[state.sex]?.label.toLowerCase() || 'bu'} modelde yok`);
+    if (state.primary == null && o.sex !== state.sex && !state.isolate) ui?.notify?.(tx(`${cur().O.title} ${SEX[state.sex]?.label.toLowerCase() || 'bu'} modelde yok`, `${cur().O.title} is not in the ${SEX_EN[state.sex] || 'current'} model`));
     cleanup();
   }
   // Parıltı: seçili öğenin şematik parçası
@@ -251,18 +260,18 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
   });
 
   // --- panel ---
-  const tabsOf = O => [['micro', 'Mikro'], ...(O.physio ? [[O.physio.key, O.physio.label]] : []), ['quiz', 'Test']];
+  const tabsOf = O => [['micro', tx('Mikro', 'Micro')], ...(O.physio ? [[O.physio.key, O.physio.label]] : []), ['quiz', 'Test']];
   function panelHTML() {
     const x = cur(), O = x.O, keys = Object.keys(ORGANS), s = sub(x);
     // Test: sorular Mikro verisiyle gelir; veri henüz yoksa (ya da yüklenemediyse) görünümün "Yükleniyor / Yeniden dene" satırı
     const body = s ? s.html() : !x.view.data ? x.view.html() : x.test.html();
     return `
-      <div class="chips"><span class="chip micro">Mikro (histoloji)</span>${O.sex ? `<span class="chip">${SEX[O.sex].sign} ${SEX[O.sex].label}</span>` : ''}${O.side ? `<span class="chip side ${O.side}" title="Çift organ: mod ${SIDE[O.side].toLowerCase()} yandakini gösterir">${SIDE[O.side]}</span>` : ''}</div>
+      <div class="chips"><span class="chip micro">${tx('Mikro (histoloji)', 'Micro (histology)')}</span>${O.sex ? `<span class="chip">${SEX[O.sex].sign} ${sexLabel(O.sex)}</span>` : ''}${O.side ? `<span class="chip side ${O.side}" title="${tx(`Çift organ: mod ${SIDE[O.side].toLowerCase()} yandakini gösterir`, `Paired organ: the mode shows the ${SIDE_EN[O.side].toLowerCase()} one`)}">${sideLabel(O.side)}</span>` : ''}</div>
       ${keys.length > 1 ? `<div class="seg tiny mm-organs">${keys.map(k => `<button data-mmo="${k}" class="${k === o.organ ? 'active' : ''}">${esc(ORGANS[k].title)}</button>`).join('')}</div>` : ''}
       <div class="mm-organ"><b lang="la">${esc(O.la)}</b>${O.title !== O.la ? ` <small>${esc(O.title)}</small>` : ''}</div>
       <div class="seg small htabs">${tabsOf(O).map(([k, t]) => `<button data-mmt="${k}" class="${o.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
       ${body}
-      <div class="btns"><button data-mmx="exit" title="Mikro modundan çık (Esc)">Mikro modundan çık</button></div>`;
+      <div class="btns"><button data-mmx="exit" title="${tx('Mikro modundan çık (Esc)', 'Exit micro mode (Esc)')}">${tx('Mikro modundan çık', 'Exit micro mode')}</button></div>`;
   }
   function click(e) {
     const x = cur();

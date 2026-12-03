@@ -15,18 +15,19 @@
 // renkler, işaretler ve etiketler kaldırılır (sync).
 import * as THREE from 'three';
 import { titleName, subtitleName, esc } from './text.js';
+import { tx } from './uilang.js';
 import { tint, solid, hex, nameIndex, anchorOf, isExploded, createLabels, createStudyQuiz, shuffle } from './study.js';
 import { T, langAttr } from './testlang.js';
 import { cardHTML } from './muscles.js';
 
-const TABS = [['nerves', 'Sinir'], ['passages', 'Geçit'], ['muscles', 'Kas'], ['joints', 'Eklem'], ['quiz', 'Test']];
-const REGIONS = [['arm', 'Kol'], ['leg', 'Bacak']];
-const TEST_REGIONS = [...REGIONS, ['other', 'Gövde, baş']];   // test: gövde ve baş-boyun kasları ayrı sahnede
-const BATCHES = [['upper', 'Kol'], ['lower', 'Bacak'], ['trunk', 'Gövde'], ['headneck', 'Baş-boyun']];
+const TABS = [['nerves', tx('Sinir', 'Nerves')], ['passages', tx('Geçit', 'Passages')], ['muscles', tx('Kas', 'Muscles')], ['joints', tx('Eklem', 'Joints')], ['quiz', 'Test']];
+const REGIONS = [['arm', tx('Kol', 'Arm')], ['leg', tx('Bacak', 'Leg')]];
+const TEST_REGIONS = [...REGIONS, ['other', tx('Gövde, baş', 'Trunk, head')]];   // test: gövde ve baş-boyun kasları ayrı sahnede
+const BATCHES = [['upper', tx('Kol', 'Arm')], ['lower', tx('Bacak', 'Leg')], ['trunk', tx('Gövde', 'Trunk')], ['headneck', tx('Baş-boyun', 'Head & neck')]];
 const JOINT_SHORT = { schulter: 'Schulter', ellenbogen: 'Ellenbogen', hand: 'Hand', huefte: 'Hüfte', knie: 'Knie', sprunggelenke: 'Sprunggelenk', wirbelsaeule: 'Wirbelsäule', fuss: 'Fuß', iliosakralgelenk: 'ISG' };
-const PASS_REGION = { neck: 'Boyun', shoulder: 'Omuz', arm: 'Kol', hand: 'El', groin: 'Kasık', hip: 'Kalça', thigh: 'Uyluk', knee: 'Diz', foot: 'Ayak' };
+const PASS_REGION = { neck: tx('Boyun', 'Neck'), shoulder: tx('Omuz', 'Shoulder'), arm: tx('Kol', 'Arm'), hand: tx('El', 'Hand'), groin: tx('Kasık', 'Groin'), hip: tx('Kalça', 'Hip'), thigh: tx('Uyluk', 'Thigh'), knee: tx('Diz', 'Knee'), foot: tx('Ayak', 'Foot') };
 // geçitlerin içinden geçenler: türüne göre renk
-const KIND = { n: [0xf5d742, 'sinir'], a: [0xe0473f, 'arter'], v: [0x3f7fe0, 'ven'], t: [0xd9a066, 'tendon / kas'], l: [0x4fc46a, 'lenf'], o: [0xd8d8e0, 'diğer'] };
+const KIND = { n: [0xf5d742, tx('sinir', 'nerve')], a: [0xe0473f, tx('arter', 'artery')], v: [0x3f7fe0, tx('ven', 'vein')], t: [0xd9a066, tx('tendon / kas', 'tendon / muscle')], l: [0x4fc46a, tx('lenf', 'lymph')], o: [0xd8d8e0, tx('diğer', 'other')] };
 const BOUND_COLORS = [0x7fd6c8, 0xc8a0e8, 0xe8c07a, 0x9fc8f0, 0xf0a0b8, 0xb8e08a, 0xd0d0a0];
 const LIG_COLORS = [0xf2d13a, 0x3fc46a, 0xd94bd0, 0xf07a2a, 0x5b8fd6, 0x4fc8b0, 0xe8487f, 0xb08ae0, 0x9be07a, 0xf0c030, 0x46c8e0, 0xe0705a];
 const COL = { nerve: 0xf5d742, active: 0xd9705f, lost: 0x8389a8 };
@@ -61,7 +62,7 @@ export function createLoco({ stage, model, state, refresh, defer, viewLayers, en
   const load = () => loading ||= Promise.all([
     fetch('data/locomotor.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), musclesReady,
   ]).then(([j, mu]) => { if (!mu) throw new Error('muscles.json yok'); D = j; MU = mu; })
-    .catch(e => { loading = null; console.warn('hareket sistemi verisi yüklenemedi:', e); ui?.notify?.('Hareket sistemi verisi yüklenemedi'); throw e; });
+    .catch(e => { loading = null; console.warn('hareket sistemi verisi yüklenemedi:', e); ui?.notify?.(tx('Hareket sistemi verisi yüklenemedi', 'Could not load the locomotor system data')); throw e; });
 
   // --- veri erişimi ---
   const nervesOf = region => D.nerves.list.filter(n => n.region === region);
@@ -414,13 +415,15 @@ export function createLoco({ stage, model, state, refresh, defer, viewLayers, en
   const row = (k, v) => (v ? `<tr><td>${k}</td><td>${v}</td></tr>` : '');
   const nameOf = n => { const r = recs([n])[0]; return r ? titleName(r) : n; };
   const details = (title, body) => (body ? `<details class="clinic"><summary>${title}</summary>${body}</details>` : '');
-  const lesionsHTML = l => (!l ? '' : (Array.isArray(l) ? l : [l]).map(x => `<p>${esc(typeof x === 'string' ? x : [x.de, x.tr].filter(Boolean).join(': '))}</p>`).join(''));
-  const clinic = l => details('Klinik', (l || []).map(c => `<p><b lang="de">${esc(c.de)}</b>: ${esc(c.tr)}</p>`).join(''));
-  const notIn = l => details(`Modelde olmayanlar (${(l || []).length})`, (l || []).map(x => `<p>${esc(typeof x === 'string' ? x : [x.la, x.de, x.tr].filter(Boolean).join(' · '))}</p>`).join(''));
+  const lesionsHTML = l => (!l ? '' : (Array.isArray(l) ? l : [l]).map(x => `<p data-content>${esc(typeof x === 'string' ? x : [x.de, x.tr].filter(Boolean).join(': '))}</p>`).join(''));
+  const clinic = l => details(tx('Klinik', 'Clinical'), (l || []).map(c => `<p><b lang="de">${esc(c.de)}</b>: <span data-content>${esc(c.tr)}</span></p>`).join(''));
+  const notIn = l => details(`${tx('Modelde olmayanlar', 'Not in the model')} (${(l || []).length})`, (l || []).map(x => `<p data-content>${esc(typeof x === 'string' ? x : [x.la, x.de, x.tr].filter(Boolean).join(' · '))}</p>`).join(''));
+  const ct = v => (v ? `<span data-content>${v}</span>` : '');   // verideki Türkçe metin (içerik)
+  const noModel = () => ` <small>${tx('(modelde yok)', '(not in model)')}</small>`;
   const pickedHTML = () => {
     const r = m.pickedId ? model.items.get(m.pickedId) : null; if (!r) return '';
     const card = MU.muscles[r.n], nv = card ? nerveOfCard(card) : null;
-    return `<div class="field"><div class="k">Tıklanan yapı</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</div>
+    return `<div class="field"><div class="k">${tx('Tıklanan yapı', 'Clicked structure')}</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</div>
       ${card ? cardHTML([card]) : ''}${nv && m.tab === 'nerves' && nv !== curNerve() ? `<div class="btns"><button data-go="nerves:${nv.key}">→ ${esc(nv.la)}</button></div>` : ''}</div>`;
   };
   function nervesHTML() {
@@ -433,29 +436,29 @@ export function createLoco({ stage, model, state, refresh, defer, viewLayers, en
       <div class="cnlist nvlist">${list.map(n => `<button data-nv="${n.key}" class="${n === nv ? 'on' : ''}" style="--c:${hex(COL.nerve)}" title="${esc(n.de || '')}">${esc(chip(n))}</button>`).join('')}</div>
       <h1 class="name" lang="la">${esc(nv.la)}</h1>
       <div class="name-de" lang="de">${esc(nv.de || '')}</div>
-      <div class="legend">${sw(COL.nerve, 'sinir')} ${sw(COL.active, 'innerve ettiği kaslar')} ${site ? sw(COL.lost, 'felçli') : ''}</div>
-      ${(nv.sites || []).length ? `<div class="field"><div class="k">Lezyon yeri</div><div class="sites"><button data-site="-1" class="${m.site < 0 ? 'on' : ''}">yok</button>${nv.sites.map((s, i) => `<button data-site="${i}" class="${i === m.site ? 'on' : ''}" lang="de" title="${esc(s.de || s.la || '')}">${esc(siteName(s))}</button>`).join('')}</div></div>` : ''}
+      <div class="legend">${sw(COL.nerve, tx('sinir', 'nerve'))} ${sw(COL.active, tx('innerve ettiği kaslar', 'muscles it supplies'))} ${site ? sw(COL.lost, tx('felçli', 'paralyzed')) : ''}</div>
+      ${(nv.sites || []).length ? `<div class="field"><div class="k">${tx('Lezyon yeri', 'Lesion site')}</div><div class="sites"><button data-site="-1" class="${m.site < 0 ? 'on' : ''}">${tx('yok', 'none')}</button>${nv.sites.map((s, i) => `<button data-site="${i}" class="${i === m.site ? 'on' : ''}" lang="de" title="${esc(s.de || s.la || '')}">${esc(siteName(s))}</button>`).join('')}</div></div>` : ''}
       ${site ? `<div class="lesion">
           ${site.lesion_de ? `<h2 lang="de">${esc(site.lesion_de)}</h2>` : ''}
-          <p class="htext">${esc(site.lesion_tr || '')}</p>
+          <p class="htext" data-content>${esc(site.lesion_tr || '')}</p>
           <table class="cnfacts">
-            ${row('Yer', esc(site.where_tr || '') + (site.la ? `<br><small lang="la">${esc(site.la)}</small>` : '') + (D.geo?.sites?.[`${nv.key}@${site.key}`]?.ok === false ? '<br><small>Modelde sinir burada ders kitabındaki yerinden biraz farklı geçiyor; işaret yaklaşık.</small>' : ''))}
-            ${row('Neden', site.cause_de ? `<span lang="de">${esc(site.cause_de)}</span>` : '')}
-            ${row('Felçli', lostNames.length ? `<span lang="la">${lostNames.map(esc).join(', ')}</span>` : 'kas felci yok')}
-            ${row('Sağlam', esc(site.spared_tr || ''))}
-            ${row('Duyu', esc(site.sensory_loss_tr || ''))}
-            ${row('Bulgular', (site.signs_de || []).length ? `<span lang="de">${site.signs_de.map(esc).join('<br>')}</span>` : '')}
+            ${row(tx('Yer', 'Site'), ct(esc(site.where_tr || '')) + (site.la ? `<br><small lang="la">${esc(site.la)}</small>` : '') + (D.geo?.sites?.[`${nv.key}@${site.key}`]?.ok === false ? `<br><small>${tx('Modelde sinir burada ders kitabındaki yerinden biraz farklı geçiyor; işaret yaklaşık.', 'Here the nerve runs slightly off its textbook course in the model; the marker is approximate.')}</small>` : ''))}
+            ${row(tx('Neden', 'Cause'), site.cause_de ? `<span lang="de">${esc(site.cause_de)}</span>` : '')}
+            ${row(tx('Felçli', 'Paralyzed'), lostNames.length ? `<span lang="la">${lostNames.map(esc).join(', ')}</span>` : tx('kas felci yok', 'no muscle paralysis'))}
+            ${row(tx('Sağlam', 'Spared'), ct(esc(site.spared_tr || '')))}
+            ${row(tx('Duyu', 'Sensory'), ct(esc(site.sensory_loss_tr || '')))}
+            ${row(tx('Bulgular', 'Signs'), (site.signs_de || []).length ? `<span lang="de">${site.signs_de.map(esc).join('<br>')}</span>` : '')}
           </table></div>` : ''}
       <table class="cnfacts">
-        ${row('Kökler', esc(nv.roots || '') + (nv.origin_de ? `<br><small lang="de">${esc(nv.origin_de)}</small>` : ''))}
-        ${row('Seyir', esc(nv.course_tr || ''))}
-        ${row('Kaslar', (nv.muscle_groups || []).map(g => `<b lang="de">${esc(g.label_de)}</b>: <span lang="la">${[...new Set(g.n)].map(n => `<a data-mus="${esc(n)}">${esc(nameOf(n))}</a>`).join(', ')}</span>${g.note_tr ? ` <small>(${esc(g.note_tr)})</small>` : ''}`).join('<br>'))}
-        ${row('Duyu', esc(nv.sensory_tr || '') + (nv.autonom_de ? `<br><small lang="de">${esc(nv.autonom_de)}</small>` : ''))}
-        ${row('Refleks', nv.reflex_de ? `<span lang="de">${esc(nv.reflex_de)}</span>` : '')}
+        ${row(tx('Kökler', 'Roots'), esc(nv.roots || '') + (nv.origin_de ? `<br><small lang="de">${esc(nv.origin_de)}</small>` : ''))}
+        ${row(tx('Seyir', 'Course'), ct(esc(nv.course_tr || '')))}
+        ${row(tx('Kaslar', 'Muscles'), (nv.muscle_groups || []).map(g => `<b lang="de">${esc(g.label_de)}</b>: <span lang="la">${[...new Set(g.n)].map(n => `<a data-mus="${esc(n)}">${esc(nameOf(n))}</a>`).join(', ')}</span>${g.note_tr ? ` <small data-content>(${esc(g.note_tr)})</small>` : ''}`).join('<br>'))}
+        ${row(tx('Duyu', 'Sensory'), ct(esc(nv.sensory_tr || '')) + (nv.autonom_de ? `<br><small lang="de">${esc(nv.autonom_de)}</small>` : ''))}
+        ${row(tx('Refleks', 'Reflex'), nv.reflex_de ? `<span lang="de">${esc(nv.reflex_de)}</span>` : '')}
       </table>
-      ${nv.tip ? `<div class="tip">${esc(nv.tip)}</div>` : ''}
-      ${details(m.region === 'arm' ? 'Plexus brachialis' : 'Plexus lumbosacralis', plexus ? `${plexus.roots ? `<p><b>${esc(plexus.roots)}</b></p>` : ''}<p>${esc(plexus.tr || '')}</p>${lesionsHTML(plexus.lesions_tr)}${plexus.tip ? `<div class="tip">${esc(plexus.tip)}</div>` : ''}` : '')}
-      ${details('Kennmuskeln', (D.nerves.kennNote ? `<p><small>${esc(D.nerves.kennNote)}</small></p>` : '') + (D.nerves.kennmuskeln || []).map(k => `<p><b>${esc(k.seg)}</b>: <span lang="de">${esc(k.muscle_de)}</span>${k.reflex_de ? ` <small lang="de">(${esc(k.reflex_de)})</small>` : ''}</p>`).join(''))}
+      ${nv.tip ? `<div class="tip" data-content>${esc(nv.tip)}</div>` : ''}
+      ${details(m.region === 'arm' ? 'Plexus brachialis' : 'Plexus lumbosacralis', plexus ? `${plexus.roots ? `<p><b>${esc(plexus.roots)}</b></p>` : ''}<p data-content>${esc(plexus.tr || '')}</p>${lesionsHTML(plexus.lesions_tr)}${plexus.tip ? `<div class="tip" data-content>${esc(plexus.tip)}</div>` : ''}` : '')}
+      ${details('Kennmuskeln', (D.nerves.kennNote ? `<p><small data-content>${esc(D.nerves.kennNote)}</small></p>` : '') + (D.nerves.kennmuskeln || []).map(k => `<p><b>${esc(k.seg)}</b>: <span lang="de">${esc(k.muscle_de)}</span>${k.reflex_de ? ` <small lang="de">(${esc(k.reflex_de)})</small>` : ''}</p>`).join(''))}
       ${notIn(nv.notInModel)}`;
   }
   function passagesHTML() {
@@ -463,68 +466,69 @@ export function createLoco({ stage, model, state, refresh, defer, viewLayers, en
     const regs = [...new Set(list.map(p => p.region))];
     const has = n => lrecs(n).length > 0;
     return `
-      <div class="selrow"><button data-pa="prev" title="Önceki geçit">◀</button>
+      <div class="selrow"><button data-pa="prev" title="${tx('Önceki geçit', 'Previous passage')}">◀</button>
         <select data-sel="pass">${regs.map(rg => `<optgroup label="${esc(PASS_REGION[rg] || rg)}">${list.filter(p => p.region === rg).map(p => `<option value="${p.key}"${p === ps ? ' selected' : ''}>${esc(p.de || p.la)}</option>`).join('')}</optgroup>`).join('')}</select>
-        <button data-pa="next" title="Sonraki geçit">▶</button></div>
+        <button data-pa="next" title="${tx('Sonraki geçit', 'Next passage')}">▶</button></div>
       <h1 class="name" lang="la">${esc(ps.la)}</h1>
       <div class="name-de" lang="de">${esc(ps.de || '')}</div>
-      <p class="htext">${esc(ps.short_tr || '')}</p>
-      <div class="field"><div class="k">Sınırlar</div><div class="corlist plist">${ps.bounds.map((b, i) => `<div class="cor">${sw(BOUND_COLORS[i % BOUND_COLORS.length])}<div><b lang="la">${esc(b.la || '')}</b>${has(b.n) ? '' : ' <small>(modelde yok)</small>'}<br><small>${esc(b.role_tr || '')}${b.role_de ? ` · <span lang="de">${esc(b.role_de)}</span>` : ''}</small></div></div>`).join('')}</div></div>
-      <div class="field"><div class="k">İçinden geçenler</div><ol class="plist pcont">${ps.contents.map(c => `<li>${sw((KIND[c.kind] || KIND.o)[0])}<b lang="la">${esc(c.la || '')}</b>${c.de ? ` · <span lang="de">${esc(c.de)}</span>` : ''}${has(c.n) ? '' : ' <small>(modelde yok)</small>'}${D.geo?.passages?.[ps.key]?.contents?.[c.key]?.passes === false ? ' <small>(modelde geçidin biraz dışında)</small>' : ''}${c.note_tr ? `<br><small>${esc(c.note_tr)}</small>` : ''}</li>`).join('')}</ol>
+      <p class="htext" data-content>${esc(ps.short_tr || '')}</p>
+      <div class="field"><div class="k">${tx('Sınırlar', 'Boundaries')}</div><div class="corlist plist">${ps.bounds.map((b, i) => `<div class="cor">${sw(BOUND_COLORS[i % BOUND_COLORS.length])}<div><b lang="la">${esc(b.la || '')}</b>${has(b.n) ? '' : noModel()}<br><small><span data-content>${esc(b.role_tr || '')}</span>${b.role_de ? ` · <span lang="de">${esc(b.role_de)}</span>` : ''}</small></div></div>`).join('')}</div></div>
+      <div class="field"><div class="k">${tx('İçinden geçenler', 'Contents')}</div><ol class="plist pcont">${ps.contents.map(c => `<li>${sw((KIND[c.kind] || KIND.o)[0])}<b lang="la">${esc(c.la || '')}</b>${c.de ? ` · <span lang="de">${esc(c.de)}</span>` : ''}${has(c.n) ? '' : noModel()}${D.geo?.passages?.[ps.key]?.contents?.[c.key]?.passes === false ? ` <small>${tx('(modelde geçidin biraz dışında)', '(slightly outside the passage in the model)')}</small>` : ''}${c.note_tr ? `<br><small data-content>${esc(c.note_tr)}</small>` : ''}</li>`).join('')}</ol>
         <div class="legend">${Object.values(KIND).slice(0, 4).map(([c, t]) => sw(c, t)).join(' ')}</div></div>
-      ${ps.order_tr ? `<p class="htext">${esc(ps.order_tr)}</p>` : ''}
-      ${ps.tip ? `<div class="tip">${esc(ps.tip)}</div>` : ''}
-      ${ps.sex_tr ? `<p class="htext small">${esc(ps.sex_tr)}</p>` : ''}
+      ${ps.order_tr ? `<p class="htext" data-content>${esc(ps.order_tr)}</p>` : ''}
+      ${ps.tip ? `<div class="tip" data-content>${esc(ps.tip)}</div>` : ''}
+      ${ps.sex_tr ? `<p class="htext small" data-content>${esc(ps.sex_tr)}</p>` : ''}
       ${clinic(ps.clinic)}
       ${notIn(ps.notInModel)}`;
   }
   function musclesHTML() {
     const groups = groupsOf(m.batch), g = curGroup(), ws = wholesOf(m.batch, g), w = curWhole();
-    if (!w) return `${seg(BATCHES, m.batch, 'data-mb')}<p class="htext">Bu bölgede kas kartı yok.</p>`;
+    if (!w) return `${seg(BATCHES, m.batch, 'data-mb')}<p class="htext">${tx('Bu bölgede kas kartı yok.', 'No muscle cards for this region.')}</p>`;
     const cards = cardsOf(w), r = recs(w.parts)[0], nv = cards.map(nerveOfCard).find(Boolean);
     const hidden = m.hide ? new Set(['o', 'i', 'n', 'f'].filter(k => !m.revealed.has(k))) : null;
     return `
       ${seg(BATCHES, m.batch, 'data-mb')}
       <select class="wide" data-sel="group">${groups.map(x => `<option value="${esc(x)}"${x === g ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>
-      <div class="selrow"><button data-ma="prev" title="Önceki kas">◀</button>
+      <div class="selrow"><button data-ma="prev" title="${tx('Önceki kas', 'Previous muscle')}">◀</button>
         <select data-sel="whole">${ws.map(x => `<option value="${esc(x.whole_la)}"${x === w ? ' selected' : ''}>${esc(x.whole_la)}</option>`).join('')}</select>
-        <button data-ma="next" title="Sonraki kas">▶</button></div>
+        <button data-ma="next" title="${tx('Sonraki kas', 'Next muscle')}">▶</button></div>
       <h1 class="name" lang="la">${esc(w.whole_la)}</h1>
       <div class="name-de" lang="de">${esc(w.parts.length === 1 && r ? subtitleName(r) : g || '')}</div>
-      <label class="selftest"><input type="checkbox" data-ma="hide"${m.hide ? ' checked' : ''}> Kendini sına: satırları gizle</label>
+      <label class="selftest"><input type="checkbox" data-ma="hide"${m.hide ? ' checked' : ''}> ${tx('Kendini sına: satırları gizle', 'Self-test: hide the rows')}</label>
       ${cardHTML(cards, { hidden })}
-      <div class="legend">${sw(0xe0473f, 'Ursprung')} ${sw(0x3f7fe0, 'Ansatz')} ${sw(COL.nerve, 'sinir')}</div>
-      ${nv && (!m.hide || m.revealed.has('n')) ? `<div class="btns"><button data-go="nerves:${nv.key}" title="Bu sinirin bütün kasları ve lezyonları">Sinirine git: ${esc(nv.la.replace(/^Nervus /, 'N. '))}</button></div>` : ''}`;
+      <div class="legend">${sw(0xe0473f, 'Ursprung')} ${sw(0x3f7fe0, 'Ansatz')} ${sw(COL.nerve, tx('sinir', 'nerve'))}</div>
+      ${nv && (!m.hide || m.revealed.has('n')) ? `<div class="btns"><button data-go="nerves:${nv.key}" title="${tx('Bu sinirin bütün kasları ve lezyonları', 'All muscles and lesions of this nerve')}">${tx('Sinirine git:', 'Go to nerve:')} ${esc(nv.la.replace(/^Nervus /, 'N. '))}</button></div>` : ''}`;
   }
   function jointsHTML() {
     const list = D.joints.list, j = curJoint(), lig = j.ligaments[m.lig], mv = j.movements?.[m.move];
     const has = n => lrecs(n).length > 0;
+    const axes = n => tx(`${esc(String(n))} hareket ekseni`, `${esc(String(n))} ${+n === 1 ? 'axis' : 'axes'} of motion`);
     return `
       <div class="cnlist nvlist">${list.map(x => `<button data-jt="${x.key}" class="${x === j ? 'on' : ''}" style="--c:#e8dcc0" lang="de" title="${esc(x.de || '')}">${esc(JOINT_SHORT[x.key] || (x.de || x.la).split(/[ (:,]/)[0])}</button>`).join('')}</div>
       <h1 class="name" lang="la">${esc(j.la)}</h1>
       <div class="name-de" lang="de">${esc(j.de || '')}</div>
       <table class="cnfacts">
-        ${row('Tür', `<span lang="de">${esc(j.type_de || '')}</span>${j.type_tr ? `<br><small>${esc(j.type_tr)}</small>` : ''}`)}
-        ${row('Eksen', j.freiheitsgrade ? `${esc(String(j.freiheitsgrade))} hareket ekseni` : '')}
-        ${row('Yüzeyler', esc(j.partner_tr || ''))}
+        ${row(tx('Tür', 'Type'), `<span lang="de">${esc(j.type_de || '')}</span>${j.type_tr ? `<br><small data-content>${esc(j.type_tr)}</small>` : ''}`)}
+        ${row(tx('Eksen', 'Axes'), j.freiheitsgrade ? axes(j.freiheitsgrade) : '')}
+        ${row(tx('Yüzeyler', 'Surfaces'), ct(esc(j.partner_tr || '')))}
       </table>
-      <div class="field"><div class="k">Bağlar</div><ol class="plist ligs">${j.ligaments.map((l, i) => `<li data-lig="${i}" class="${i === m.lig ? 'on' : ''}">${sw(LIG_COLORS[i % LIG_COLORS.length])}<b lang="la">${esc(l.la || '')}</b>${has(l.n) ? '' : ' <small>(modelde yok)</small>'}${i === m.lig ? `<br><small lang="de">${esc(l.de || '')}</small><p>${esc(l.course_tr || '')}</p><p>${esc(l.function_tr || '')}</p>${l.test_de ? `<p><small lang="de">${esc(l.test_de)}</small></p>` : ''}` : ''}</li>`).join('')}</ol></div>
-      ${(j.extras || []).length ? `<div class="field"><div class="k">Diğer yapılar</div><div class="v">${j.extras.map(x => `${sw(0x9fd6e0)}<b lang="la">${esc(x.la || '')}</b>${has(x.n) ? '' : ' <small>(modelde yok)</small>'}: ${esc(x.tr || '')}`).join('<br>')}</div></div>` : ''}
-      ${(j.movements || []).length ? `<div class="field"><div class="k">Hareketler <small>(tıkla: ana kasları göster)</small></div><table class="cnfacts moves">${j.movements.map((x, i) => `<tr data-mv="${i}" class="${i === m.move ? 'on' : ''}"><td lang="de">${esc(x.de)}</td><td>${esc(x.tr || '')}${x.range_de ? ` <small lang="de">${esc(x.range_de)}</small>` : ''}${i === m.move ? `<br><span lang="la">${(x.muscles || []).map(n => esc(nameOf(n))).join(', ')}</span>${x.note_tr ? `<br><small>${esc(x.note_tr)}</small>` : ''}` : ''}</td></tr>`).join('')}</table></div>` : ''}
-      ${j.tip ? `<div class="tip">${esc(j.tip)}</div>` : ''}
+      <div class="field"><div class="k">${tx('Bağlar', 'Ligaments')}</div><ol class="plist ligs">${j.ligaments.map((l, i) => `<li data-lig="${i}" class="${i === m.lig ? 'on' : ''}">${sw(LIG_COLORS[i % LIG_COLORS.length])}<b lang="la">${esc(l.la || '')}</b>${has(l.n) ? '' : noModel()}${i === m.lig ? `<br><small lang="de">${esc(l.de || '')}</small><p data-content>${esc(l.course_tr || '')}</p><p data-content>${esc(l.function_tr || '')}</p>${l.test_de ? `<p><small lang="de">${esc(l.test_de)}</small></p>` : ''}` : ''}</li>`).join('')}</ol></div>
+      ${(j.extras || []).length ? `<div class="field"><div class="k">${tx('Diğer yapılar', 'Other structures')}</div><div class="v">${j.extras.map(x => `${sw(0x9fd6e0)}<b lang="la">${esc(x.la || '')}</b>${has(x.n) ? '' : noModel()}: <span data-content>${esc(x.tr || '')}</span>`).join('<br>')}</div></div>` : ''}
+      ${(j.movements || []).length ? `<div class="field"><div class="k">${tx('Hareketler <small>(tıkla: ana kasları göster)</small>', 'Movements <small>(click: show the main muscles)</small>')}</div><table class="cnfacts moves">${j.movements.map((x, i) => `<tr data-mv="${i}" class="${i === m.move ? 'on' : ''}"><td lang="de">${esc(x.de)}</td><td><span data-content>${esc(x.tr || '')}</span>${x.range_de ? ` <small lang="de">${esc(x.range_de)}</small>` : ''}${i === m.move ? `<br><span lang="la">${(x.muscles || []).map(n => esc(nameOf(n))).join(', ')}</span>${x.note_tr ? `<br><small data-content>${esc(x.note_tr)}</small>` : ''}` : ''}</td></tr>`).join('')}</table></div>` : ''}
+      ${j.tip ? `<div class="tip" data-content>${esc(j.tip)}</div>` : ''}
       ${clinic(j.clinic)}
       ${notIn(j.notInModel)}`;
   }
   function panelHTML() {
-    if (!D || !built) return '<p class="htext">Hareket sistemi modu yükleniyor…</p>';
+    if (!D || !built) return `<p class="htext">${tx('Hareket sistemi modu yükleniyor…', 'Loading movement mode…')}</p>`;
     const body = m.tab === 'nerves' ? nervesHTML() : m.tab === 'passages' ? passagesHTML() : m.tab === 'muscles' ? musclesHTML() : m.tab === 'joints' ? jointsHTML()
       : `<div class="tlbox"${langAttr()}>${seg(TEST_REGIONS.map(([k]) => [k, esc(T('reg.' + k))]), m.testRegion, 'data-tr')}</div>${test.html()}`;
     return `
-      <div class="chips"><span class="chip loco">Hareket sistemi modu</span></div>
+      <div class="chips"><span class="chip loco">${tx('Hareket sistemi modu', 'Movement (locomotor system)')}</span></div>
       <div class="seg small htabs">${TABS.map(([k, t]) => `<button data-lt="${k}" class="${m.tab === k ? 'active' : ''}"${hasTab(k) ? '' : ' disabled'}>${t}</button>`).join('')}</div>
       ${body}
       ${m.tab !== 'quiz' ? pickedHTML() : ''}
-      <div class="btns"><button data-la="exit" title="Hareket sistemi modundan çık (Esc)">Moddan çık</button></div>`;
+      <div class="btns"><button data-la="exit" title="${tx('Hareket sistemi modundan çık (Esc)', 'Exit movement mode (Esc)')}">${tx('Moddan çık', 'Exit mode')}</button></div>`;
   }
   const redo = (reframe = false) => { applyTab(); refresh(); if (reframe) frame(); };
   const stepIn = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];

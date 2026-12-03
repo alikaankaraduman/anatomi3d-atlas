@@ -8,6 +8,7 @@
 // Kesit düzlemi ve dolu kesit yüzü section.js'te; burada yalnızca denetimler bağlanır. "Dolu" seçimi tarayıcıda hatırlanır.
 import * as THREE from 'three';
 import { createSection } from './section.js';
+import { tx } from './uilang.js';
 
 const EXPLODE_K = 1.4;            // kaydırıcı sonuna gelince her parça merkezinden 1.4 kat uzaklaşır
 const CAP_KEY = 'anatomi3d.cap';
@@ -63,7 +64,7 @@ export function createTools({ stage, model, glow, state }) {
     for (const f of userHooks) { try { f(kind); } catch (e) { console.error(e); } }
   };
 
-  const label = () => { el.explodeVal.textContent = '%' + el.explode.value; };
+  const label = () => { el.explodeVal.textContent = tx('%' + el.explode.value, el.explode.value + '%'); };   // Türkçe %40, İngilizce 40%
   // kesit düzlemi görünür sınırların kesridir; sınırlar açılmayla değiştiği için düzlem de yeniden yerleştirilir
   el.explode.addEventListener('input', () => { explode = +el.explode.value / 100; label(); applyExplode(); if (cut.axis) applyCut(); });
   // fareyle sürüklemeden sonra odak kaydırıcıda kalmasın: kısayollar (I, H, F, Home) sahneye gitsin

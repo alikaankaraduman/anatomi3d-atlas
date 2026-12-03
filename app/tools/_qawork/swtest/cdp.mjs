@@ -26,5 +26,15 @@ export async function connect() {
       : e.method === 'Log.entryAdded' ? 'LOG ' + e.params.entry.text.slice(0, 300) + ' ' + (e.params.entry.url || '')
       : 'CON ' + e.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300));
   await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+  // Arayüz dili (src/uilang.js, 2026-12-03): yeni profilde uygulama İngilizce açılır. Sınamalar varsayılan olarak Türkçe
+  // arayüzle çalışır (kayıt yoksa 'tr' yazılır); UI_LANG=en ya da UI_LANG=tr her sayfa açılışında o dili zorlar;
+  // UI_LANG=auto hiçbir şey yazmaz (ilk açılış kuralının sınaması).
+  const UI = process.env.UI_LANG || '';
+  if (UI !== 'auto') {
+    const force = UI === 'en' || UI === 'tr';
+    const v = force ? UI : 'tr';
+    // ilk açılış rehberi (src/tutorial.js) de görülmüş sayılır: rehber ve bildirimi öteki sınamaların tıklamalarını yakalamasın
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { if (${force} || !localStorage.getItem('anatomi3d.uiLang.v1')) localStorage.setItem('anatomi3d.uiLang.v1', '${v}'); if (!localStorage.getItem('anatomi3d.tutorial.v1')) localStorage.setItem('anatomi3d.tutorial.v1', 'done'); } catch (e) {}` });
+  }
   return { send, evalJs, events, errors, sleep, shot, close: () => ws.close() };
 }

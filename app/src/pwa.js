@@ -7,8 +7,9 @@
 //    (PerformanceObserver, workerStart 0 olan istekler), böylece bir kez açılan her şey çevrimdışı da açılır.
 //  - Hakkında penceresindeki "Çevrimdışı kullanım": önbellek durumu, bütün modelleri ve verileri indirme (ilerlemeyle),
 //    önbelleği temizleme.
+import { tx, isEn } from './uilang.js';
 const $ = s => document.querySelector(s);
-const MB = n => (n / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const MB = n => (n / 1048576).toLocaleString(isEn() ? 'en-US' : 'tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
 // Uygulama kabuğunda aynı kökenli bir belge bağlantısı (target=_blank olsa da) WebView'de uygulamanın yerine açılır ve
 // Android'in Geri tuşu uygulamayı kapatır, iOS'ta geri düğmesi yoktur: bu bağlantılar #doc penceresinde gösterilir.
@@ -31,15 +32,15 @@ function nativeDocs() {
       // de beyaz kalır (Android emülatöründe ölçüldü: beyaz zemine beyaz yazı). Metin okunur ve uygulamanın kendi
       // renkleriyle bir <pre> içinde gösterilir.
       const pre = document.createElement('pre');
-      pre.className = 'doc-text'; pre.tabIndex = 0; pre.textContent = 'Yükleniyor…';
+      pre.className = 'doc-text'; pre.tabIndex = 0; pre.textContent = tx('Yükleniyor…', 'Loading…');
       box.replaceChildren(pre);
       fetch(u.href).then(r => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
-        .then(t => { pre.textContent = t; }).catch(() => { pre.textContent = 'Belge açılamadı.'; });
+        .then(t => { pre.textContent = t; }).catch(() => { pre.textContent = tx('Belge açılamadı.', 'The document could not be opened.'); });
       if (!dlg.open) dlg.showModal();
       return;
     }
     const frame = document.createElement('iframe');
-    frame.title = 'Belge';
+    frame.title = tx('Belge', 'Document');
     frame.setAttribute('sandbox', 'allow-same-origin');
     frame.addEventListener('load', () => {
       try { frame.contentDocument?.querySelectorAll('a[target="_top"], a[target="_parent"]').forEach(x => x.remove()); } catch { /* erişilemezse bağlantı zaten çalışmaz */ }
@@ -72,9 +73,9 @@ export function setupPWA({ notify }) {
     // geliştirme sunucusu ya da uygulama kabuğu: aynı kökende daha önce kaydedilmiş bir service worker kalmasın
     if (supported) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
     el.status.textContent = !supported
-      ? 'Bu tarayıcı çevrimdışı kullanımı desteklemiyor (service worker yok ya da sayfa güvenli bağlantıyla açılmadı).'
-      : native ? 'Uygulama sürümünde bütün dosyalar zaten cihazda; ayrıca indirmek gerekmez.'
-      : 'Geliştirme sunucusunda çevrimdışı kullanım kapalı; derlenmiş uygulamada (npm run build) çalışır.';
+      ? tx('Bu tarayıcı çevrimdışı kullanımı desteklemiyor (service worker yok ya da sayfa güvenli bağlantıyla açılmadı).', 'This browser does not support offline use (no service worker, or the page was not opened over a secure connection).')
+      : native ? tx('Uygulama sürümünde bütün dosyalar zaten cihazda; ayrıca indirmek gerekmez.', 'In the app version all files are already on the device; no separate download is needed.')
+      : tx('Geliştirme sunucusunda çevrimdışı kullanım kapalı; derlenmiş uygulamada (npm run build) çalışır.', 'Offline use is off on the development server; it works in the built app (npm run build).');
     el.all.disabled = el.clear.disabled = true;
     return { refreshStatus() {} };
   }
@@ -91,20 +92,20 @@ export function setupPWA({ notify }) {
   let regFailed = false;
   ready.catch(err => {
     regFailed = true; el.all.disabled = el.clear.disabled = true;
-    console.warn('Service worker kaydedilemedi:', err); el.status.textContent = 'Çevrimdışı kullanım bu tarayıcıda açılamadı (service worker kaydedilemedi). Uygulama çevrimiçi çalışmaya devam eder.';
+    console.warn('Service worker kaydedilemedi:', err); el.status.textContent = tx('Çevrimdışı kullanım bu tarayıcıda açılamadı (service worker kaydedilemedi). Uygulama çevrimiçi çalışmaya devam eder.', 'Offline use could not be turned on in this browser (the service worker could not be registered). The app keeps working online.');
   });
 
   // mesaj gönder, MessageChannel ile cevabı bekle. Kayıt başarısızsa ya da service worker etkinleşmezse beklemez.
   async function ask(msg) {
     const r = await Promise.race([
       ready.then(() => navigator.serviceWorker.ready),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('service worker hazır değil')), 20000)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error(tx('service worker hazır değil', 'service worker not ready'))), 20000)),
     ]);
-    const sw = r.active; if (!sw) throw new Error('service worker etkin değil');
+    const sw = r.active; if (!sw) throw new Error(tx('service worker etkin değil', 'service worker not active'));
     return new Promise((res, rej) => {
       const ch = new MessageChannel();
-      const t = setTimeout(() => rej(new Error('zaman aşımı')), 180000);
-      ch.port1.onmessage = e => { clearTimeout(t); if (e.data?.ok) res(e.data); else rej(new Error(e.data?.error || 'hata')); };
+      const t = setTimeout(() => rej(new Error(tx('zaman aşımı', 'timeout'))), 180000);
+      ch.port1.onmessage = e => { clearTimeout(t); if (e.data?.ok) res(e.data); else rej(new Error(e.data?.error || tx('hata', 'error'))); };
       sw.postMessage(msg, [ch.port2]);
     });
   }
@@ -125,13 +126,13 @@ export function setupPWA({ notify }) {
   // ---------- güncelleme bildirimi ----------
   const bar = document.createElement('div');
   bar.id = 'update-bar'; bar.hidden = true; bar.setAttribute('role', 'status');
-  bar.innerHTML = '<span>Yeni sürüm hazır</span><button type="button">Yenile</button>';
+  bar.innerHTML = `<span>${tx('Yeni sürüm hazır', 'New version ready')}</span><button type="button">${tx('Yenile', 'Reload')}</button>`;
   document.getElementById('app').appendChild(bar);
   const btn = bar.querySelector('button');
   let reloading = false, hadController = !!navigator.serviceWorker.controller;
   btn.addEventListener('click', () => {
     const w = reg?.waiting; if (!w) { location.reload(); return; }
-    btn.disabled = true; btn.textContent = 'Yenileniyor…';
+    btn.disabled = true; btn.textContent = tx('Yenileniyor…', 'Reloading…');
     w.postMessage({ type: 'skip-waiting' });
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -163,15 +164,15 @@ export function setupPWA({ notify }) {
       const all = s.files, done = all.filter(f => f.cached);
       const tot = all.reduce((a, f) => a + f.size, 0), have = done.reduce((a, f) => a + f.size, 0);
       const models = all.filter(f => f.p.startsWith('models/')), mDone = models.filter(f => f.cached).length;
-      el.status.innerHTML = `Önbellekte ${MB(have)} / ${MB(tot)} MB · modeller ${mDone} / ${models.length}${done.length === all.length ? ' · <b>tamamı çevrimdışı açılır</b>' : ''}`
-        + `<br><span class="dim">Sürüm ${s.version}</span>`;
+      el.status.innerHTML = tx(`Önbellekte ${MB(have)} / ${MB(tot)} MB · modeller ${mDone} / ${models.length}${done.length === all.length ? ' · <b>tamamı çevrimdışı açılır</b>' : ''}`, `Cached ${MB(have)} / ${MB(tot)} MB · models ${mDone} / ${models.length}${done.length === all.length ? ' · <b>everything opens offline</b>' : ''}`)
+        + `<br><span class="dim">${tx('Sürüm', 'Version')} ${s.version}</span>`;
       el.fill.style.width = (tot ? 100 * have / tot : 0).toFixed(1) + '%';
       el.bar.hidden = false;
-      el.all.textContent = `Hepsini indir (≈${Math.round(tot / 1048576)} MB)`;
+      el.all.textContent = tx(`Hepsini indir (≈${Math.round(tot / 1048576)} MB)`, `Download all (≈${Math.round(tot / 1048576)} MB)`);
       el.all.disabled = done.length === all.length;
       return s;
     } catch (err) {
-      el.status.textContent = 'Önbellek durumu okunamadı: ' + (err?.message || err);
+      el.status.textContent = tx('Önbellek durumu okunamadı: ', 'Could not read the cache status: ') + (err?.message || err);
       return null;
     }
   }
@@ -186,29 +187,29 @@ export function setupPWA({ notify }) {
     const todo = s.files.filter(f => !f.cached).sort((a, b) => a.size - b.size);
     let failed = 0;
     for (const f of todo) {
-      el.status.textContent = `İndiriliyor: ${f.p} (${MB(have)} / ${MB(tot)} MB)`;
+      el.status.textContent = `${tx('İndiriliyor', 'Downloading')}: ${f.p} (${MB(have)} / ${MB(tot)} MB)`;
       try { await ask({ type: 'cache', paths: [f.p] }); have += f.size; } catch (err) { failed++; console.warn('Önbelleğe alınamadı:', f.p, err); }
       el.fill.style.width = (100 * have / tot).toFixed(1) + '%';
     }
     busy = false; el.clear.disabled = false;
     await refreshStatus();
-    notify(failed ? `${failed} dosya indirilemedi` : 'Bütün modeller ve veriler çevrimdışı kullanılabilir');
+    notify(failed ? tx(`${failed} dosya indirilemedi`, `${failed} ${failed === 1 ? 'file' : 'files'} could not be downloaded`) : tx('Bütün modeller ve veriler çevrimdışı kullanılabilir', 'All models and data are available offline'));
   }
   let armTimer = 0;
   async function clearAll() {
     if (busy) return;
     if (!el.clear.classList.contains('armed')) {   // iki adımlı: ilk tıklama onay ister
-      el.clear.classList.add('armed'); el.clear.textContent = 'Emin misin? Tekrar tıkla';
-      armTimer = setTimeout(() => { el.clear.classList.remove('armed'); el.clear.textContent = 'Önbelleği temizle'; }, 4000);
+      el.clear.classList.add('armed'); el.clear.textContent = tx('Emin misin? Tekrar tıkla', 'Sure? Click again');
+      armTimer = setTimeout(() => { el.clear.classList.remove('armed'); el.clear.textContent = tx('Önbelleği temizle', 'Clear cache'); }, 4000);
       return;
     }
-    clearTimeout(armTimer); el.clear.classList.remove('armed'); el.clear.textContent = 'Önbelleği temizle';
-    try { await ask({ type: 'clear' }); notify('Önbellek temizlendi; uygulama çevrimiçi açıldıkça yeniden dolar'); }
-    catch (err) { notify('Önbellek temizlenemedi'); console.warn(err); }
+    clearTimeout(armTimer); el.clear.classList.remove('armed'); el.clear.textContent = tx('Önbelleği temizle', 'Clear cache');
+    try { await ask({ type: 'clear' }); notify(tx('Önbellek temizlendi; uygulama çevrimiçi açıldıkça yeniden dolar', 'Cache cleared; it fills up again as the app is used online')); }
+    catch (err) { notify(tx('Önbellek temizlenemedi', 'The cache could not be cleared')); console.warn(err); }
     refreshStatus();
   }
   el.all.addEventListener('click', downloadAll);
   el.clear.addEventListener('click', clearAll);
-  el.status.textContent = 'Önbellek durumu okunuyor…';
+  el.status.textContent = tx('Önbellek durumu okunuyor…', 'Reading cache status…');
   return { refreshStatus };
 }

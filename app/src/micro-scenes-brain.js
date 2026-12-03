@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { std, basic, V, box, sphere, rod, capsule, tag, thru, bandTexture } from './micro-kit.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tx } from './uilang.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // ortak yerel yardımcılar
@@ -883,10 +884,10 @@ export const LAB = {
 };
 // sahnenin neyi çizdiğine dair kısa not (basamak anahtarı -> Türkçe metin): çizim verideki anlatımdan dar olduğunda
 export const DRAWN = {
-  cortex: "Tek sütunda iki korteks tipinin özellikleri birleştirildi: Lamina IV duyusal (granüler) korteksteki gibi belirgin, Lamina V'te motor korteksteki gibi bir Betz hücresi var.",
-  neuron: "Perikaryon'un ön yarısı saydam çizildi (çekirdek ve Nissl-Schollen görünsün). Sarı ışık uyarıdır: Initialsegment'te doğar ve boğumdan boğuma atlar.",
-  glia: 'Kılcal damar enine kesilmiş, katmanları öne doğru kademeli açılmış olarak çizildi (içten dışa: Endothel, Basalmembran ve Perizyt, Astrozytenendfüße). Oligodendrozyt yalnız üç aksonla gösterildi.',
-  synapse: 'Uyarıcı (glutamaterg) bir sinaps çizildi. Hareketli noktalar: sarı Ca²⁺, turuncu aktarıcı, açık mavi Na⁺; sarı bant gelen aksiyon potansiyelidir.',
-  cerebellum: 'Blok iki yüzüyle çizildi. Ön yüz sagittal kesittir: Purkinje dendrit ağaçları yelpaze gibi açılır, Parallelfasern nokta olarak kesilir. Sağ yan yüz Folium eksenine koşut kesittir: Parallelfasern boyuna gider (T biçiminde ayrılma), Purkinje ağaçları kenardan dar görünür.',
-  meninges: 'Kesit orta hattan geçer: Sinus sagittalis superior ve Falx cerebri sağda, geniş yarım küre solda. Epidural ve subdural aralık çizilmedi (normalde yoktur; yalnız kanamayla açılır).',
+  cortex: tx("Tek sütunda iki korteks tipinin özellikleri birleştirildi: Lamina IV duyusal (granüler) korteksteki gibi belirgin, Lamina V'te motor korteksteki gibi bir Betz hücresi var.", 'One column combines features of two cortex types: Lamina IV is prominent as in sensory (granular) cortex, and Lamina V holds a Betz cell as in motor cortex.'),
+  neuron: tx("Perikaryon'un ön yarısı saydam çizildi (çekirdek ve Nissl-Schollen görünsün). Sarı ışık uyarıdır: Initialsegment'te doğar ve boğumdan boğuma atlar.", 'The front half of the Perikaryon is drawn transparent so the nucleus and Nissl-Schollen show. The yellow light is the impulse: it starts at the Initialsegment and jumps from node to node.'),
+  glia: tx('Kılcal damar enine kesilmiş, katmanları öne doğru kademeli açılmış olarak çizildi (içten dışa: Endothel, Basalmembran ve Perizyt, Astrozytenendfüße). Oligodendrozyt yalnız üç aksonla gösterildi.', 'The capillary is cut across, its layers stepped open toward the front (inside to outside: Endothel, Basalmembran and Perizyt, Astrozytenendfüße). The Oligodendrozyt is shown with only three axons.'),
+  synapse: tx('Uyarıcı (glutamaterg) bir sinaps çizildi. Hareketli noktalar: sarı Ca²⁺, turuncu aktarıcı, açık mavi Na⁺; sarı bant gelen aksiyon potansiyelidir.', 'An excitatory (glutamatergic) synapse is drawn. Moving dots: yellow Ca²⁺, orange transmitter, light blue Na⁺; the yellow band is the arriving action potential.'),
+  cerebellum: tx('Blok iki yüzüyle çizildi. Ön yüz sagittal kesittir: Purkinje dendrit ağaçları yelpaze gibi açılır, Parallelfasern nokta olarak kesilir. Sağ yan yüz Folium eksenine koşut kesittir: Parallelfasern boyuna gider (T biçiminde ayrılma), Purkinje ağaçları kenardan dar görünür.', 'The block is drawn with two faces. The front face is a sagittal cut: Purkinje dendritic trees fan out and Parallelfasern are cut as dots. The right side face is cut parallel to the Folium axis: Parallelfasern run lengthwise (T-shaped branching) and the Purkinje trees look narrow, seen edge-on.'),
+  meninges: tx('Kesit orta hattan geçer: Sinus sagittalis superior ve Falx cerebri sağda, geniş yarım küre solda. Epidural ve subdural aralık çizilmedi (normalde yoktur; yalnız kanamayla açılır).', 'The cut runs through the midline: Sinus sagittalis superior and Falx cerebri on the right, the wide hemisphere on the left. Epidural and subdural spaces are not drawn (normally absent; they open only with bleeding).'),
 };

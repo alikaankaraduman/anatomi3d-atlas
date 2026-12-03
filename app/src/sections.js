@@ -38,6 +38,7 @@
 // oranı ve (main.js) katmanları geri gelir.
 import * as THREE from 'three';
 import { titleName, subtitleName, esc, SEX, SYS_ORDER } from './text.js';
+import { tx, isEn } from './uilang.js';
 import { isExploded, createLabels, quizBar, weakEmpty, factHTML, resHTML, shuffle } from './study.js';
 import { T, langAttr, shortText, getLang, tipLang } from './testlang.js';
 import { record, weak, stats, pickWeighted, factId, weakIds, onChange } from './progress.js';
@@ -51,6 +52,8 @@ const short = (s, n = 24) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s 
 // koronal önden (ön yan kesilir). Aksiyalde z'deki küçük pay, ekranın üstünü ventral yapar (stage.frameBox ve OrbitControls).
 const VIEW = { y: [0, -1, 1e-4], x: [1, 0, 0], z: [0, 0, 1] };
 const FLIP = { y: true, x: false, z: false };
+// İngilizce arayüzde bölge düğmeleri: [kısa ad, title]. Tabloda olmayan bölge verinin Türkçe adını kullanır.
+const REGION_EN = { head: ['Head and neck'], thorax: ['Thorax'], abdomen: ['Abdomen'], pelvis: ['Pelvis'], limbs: ['Limbs'] };
 
 export function createSections({ stage, model, state, refresh, defer, cancel, viewLayers, endStudy, setSex, ui, tools, onData }) {
   let D = null, loading = null, enterSeq = 0, active = false;
@@ -64,7 +67,7 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
 
   const load = () => loading ||= fetch('data/sections.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!Array.isArray(j?.regions) || !j.regions.length) throw new Error('bölge yok'); D = j; })
-    .catch(e => { loading = null; console.warn('Kesit atlası verisi yüklenemedi:', e); ui?.notify?.('Kesit atlası verisi yüklenemedi'); throw e; });
+    .catch(e => { loading = null; console.warn('Kesit atlası verisi yüklenemedi:', e); ui?.notify?.(tx('Kesit atlası verisi yüklenemedi', 'Could not load the section atlas data')); throw e; });
 
   // --- veri erişimi ---
   const regionOf = k => D.regions.find(r => r.key === k);
@@ -210,7 +213,7 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
     viewLayers(Object.fromEntries(SYS_ORDER.filter(x => !model.failed?.has(x)).map(x => [x, 'show'])));
     if (tab === 'test') { if (!z.cur) nextQ(false); showQ({ force: true }); refresh(); toQuestion(); }
     else showLevel(L);
-    if (switched) ui?.notify?.(`${SEX[L.sex].label} modele geçildi`);
+    if (switched) ui?.notify?.(tx(`${SEX[L.sex].label} modele geçildi`, `Switched to the ${SEX[L.sex].label.toLowerCase()} model`));
   }
   function cleanup() {
     active = false; enterSeq++;
@@ -282,7 +285,7 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
     const v = document.getElementById('sect-off-v'); if (v) v.textContent = offText();
   });
   document.addEventListener('change', e => { if (active && e.target?.id === 'sect-off') { e.target.blur(); refresh(); } });
-  const offText = () => (m.off ? `${m.off > 0 ? '+' : '−'}${Math.abs(m.off).toFixed(1).replace('.', ',')} cm` : 'seviyede');
+  const offText = () => (m.off ? `${m.off > 0 ? '+' : '−'}${isEn() ? Math.abs(m.off).toFixed(1) : Math.abs(m.off).toFixed(1).replace('.', ',')} cm` : tx('seviyede', 'at level'));
 
   // etiketler düzlem seviyede değilken ya da parçalarına ayrılmışken gizli
   let wasHidden = null;
@@ -484,7 +487,7 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
     return `${t ? `<p class="htext" lang="${t.de ? 'de' : 'tr'}">${esc(t.text)}</p>` : ''}${tp ? `<div class="tip" lang="${tp.de ? 'de' : tipLang(tp.text)}">${esc(tp.text)}</div>` : ''}`;
   };
   // bölge adı test dilinde (Almanca: sabit tablo; tabloda yoksa Türkçe ad)
-  const regionNameT = r => (getLang() === 'de' && T('sreg.' + r.key) !== 'sreg.' + r.key ? T('sreg.' + r.key) : regionName(r));
+  const regionNameT = r => (getLang() === 'de' && T('sreg.' + r.key) !== 'sreg.' + r.key ? T('sreg.' + r.key) : regionTr(r));
   function testHTML() {
     const c = z.cur, a = c?.answer;
     const ids = pool().map(x => idOf(x)), st = stats(ids);
@@ -523,12 +526,13 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
   }
 
   // --- panel ---
-  const regionName = r => (r.title_tr || r.key).split(/[(]/)[0].trim();
+  const regionTr = r => (r.title_tr || r.key).split(/[(]/)[0].trim();   // test dili Türkçeyken (testlang) Türkçe ad
+  const regionName = r => (isEn() && REGION_EN[r.key] ? REGION_EN[r.key][0] : regionTr(r));
   function levelNav(L) {
     const list = levelsOf(m.region), i = list.findIndex(l => l.key === L.key);
-    return `<div class="stepnav xnav"><button data-xa="prev"${i <= 0 ? ' disabled' : ''} title="Bir önceki seviye">◀ Önceki</button><span>${i + 1} / ${list.length}</span><button data-xa="next"${i < 0 || i >= list.length - 1 ? ' disabled' : ''} title="Bir sonraki seviye">Sonraki ▶</button></div>`;
+    return `<div class="stepnav xnav"><button data-xa="prev"${i <= 0 ? ' disabled' : ''} title="${tx('Bir önceki seviye', 'Previous level')}">${tx('◀ Önceki', '◀ Previous')}</button><span>${i + 1} / ${list.length}</span><button data-xa="next"${i < 0 || i >= list.length - 1 ? ' disabled' : ''} title="${tx('Bir sonraki seviye', 'Next level')}">${tx('Sonraki ▶', 'Next ▶')}</button></div>`;
   }
-  function pickedHTML(label = 'Tıklanan yapı') {
+  function pickedHTML(label = tx('Tıklanan yapı', 'Clicked structure')) {
     const r = m.picked ? model.items.get(m.picked) : null; if (!r) return '';
     return `<div class="field"><div class="k">${label}</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? `<br><span lang="de">${esc(subtitleName(r))}</span>` : ''}</div></div>`;
   }
@@ -536,36 +540,36 @@ export function createSections({ stage, model, state, refresh, defer, cancel, vi
     const sel = selItem(L);
     const levels = levelsOf(m.region);
     return `
-      <div class="seg tiny bview xregion">${D.regions.map(r => `<button data-xr="${esc(r.key)}" class="${m.region === r.key ? 'active' : ''}" title="${esc(r.title_tr)}">${esc(regionName(r))}</button>`).join('')}</div>
+      <div class="seg tiny bview xregion">${D.regions.map(r => `<button data-xr="${esc(r.key)}" class="${m.region === r.key ? 'active' : ''}" title="${esc(isEn() && REGION_EN[r.key] ? REGION_EN[r.key][1] || REGION_EN[r.key][0] : r.title_tr)}">${esc(regionName(r))}</button>`).join('')}</div>
       <div class="xlevels">${levels.map(l => `<button class="titem xlevel${l.key === L.key ? ' on' : ''}" data-xv="${esc(l.key)}" title="${esc(l.title_tr)}"><span lang="de">${esc(l.title_de)}</span>${l.level_de ? `<small lang="de">${esc(l.level_de)}</small>` : ''}</button>`).join('')}</div>
       ${levelNav(L)}
       <h1 class="name" lang="de">${esc(L.title_de)}</h1>
-      <div class="name-de">${esc(L.title_tr)}</div>
-      ${L.level_de ? `<div class="field"><div class="k">Seviye</div><div class="v" lang="de">${esc(L.level_de)}</div></div>` : ''}
-      ${L.intro_tr ? `<p class="htext">${esc(L.intro_tr)}</p>` : ''}
+      <div class="name-de" data-content>${esc(L.title_tr)}</div>
+      ${L.level_de ? `<div class="field"><div class="k">${tx('Seviye', 'Level')}</div><div class="v" lang="de">${esc(L.level_de)}</div></div>` : ''}
+      ${L.intro_tr ? `<p class="htext" data-content>${esc(L.intro_tr)}</p>` : ''}
       <div class="xtools">
-        <button data-xa="labels" class="${m.labels ? 'on' : ''}" aria-pressed="${m.labels}" title="Etiketleri gizle ya da göster (kendini sınamak için gizle)">Etiketler</button>
-        <button data-xa="view" title="Kamerayı kesite dik ve seviyeyi çerçeveleyecek şekilde getir">Kesite bak</button>
-        ${onLevel() ? '' : '<button data-xa="back" title="Düzlemi seviyenin yerine geri koy">Seviyeye dön</button>'}
+        <button data-xa="labels" class="${m.labels ? 'on' : ''}" aria-pressed="${m.labels}" title="${tx('Etiketleri gizle ya da göster (kendini sınamak için gizle)', 'Hide or show the labels (hide them to test yourself)')}">${tx('Etiketler', 'Labels')}</button>
+        <button data-xa="view" title="${tx('Kamerayı kesite dik ve seviyeyi çerçeveleyecek şekilde getir', 'Turn the camera square to the section and frame the level')}">${tx('Kesite bak', 'Face section')}</button>
+        ${onLevel() ? '' : `<button data-xa="back" title="${tx('Düzlemi seviyenin yerine geri koy', 'Put the plane back at the level')}">${tx('Seviyeye dön', 'Back to level')}</button>`}
       </div>
-      <label class="xoff" title="Düzlemi seviyeden 3 cm'ye kadar kaydır: kesitin nasıl değiştiğini gör">Kesiti kaydır <input id="sect-off" type="range" min="-30" max="30" step="1" value="${Math.round(m.off * 10)}"><span id="sect-off-v">${offText()}</span></label>
-      ${m.away ? '<p class="htext small">Düzlem sol paneldeki kesit denetimleriyle değiştirildi; etiketler gizli.</p>' : m.off ? '<p class="htext small">Düzlem seviyeden kaydırıldı; etiketler gizli.</p>' : ''}
+      <label class="xoff" title="${tx('Düzlemi seviyeden 3 cm\'ye kadar kaydır: kesitin nasıl değiştiğini gör', 'Shift the plane up to 3 cm from the level: see how the section changes')}">${tx('Kesiti kaydır', 'Shift section')} <input id="sect-off" type="range" min="-30" max="30" step="1" value="${Math.round(m.off * 10)}"><span id="sect-off-v">${offText()}</span></label>
+      ${m.away ? `<p class="htext small">${tx('Düzlem sol paneldeki kesit denetimleriyle değiştirildi; etiketler gizli.', 'The plane was changed with the section controls in the left panel; labels are hidden.')}</p>` : m.off ? `<p class="htext small">${tx('Düzlem seviyeden kaydırıldı; etiketler gizli.', 'The plane was shifted from the level; labels are hidden.')}</p>` : ''}
       ${sel ? `<div class="tsel xsel">
         <h1 class="name" lang="la">${esc(sel.la)}</h1>${sel.de ? `<div class="name-de" lang="de">${esc(sel.de)}</div>` : ''}
-        ${sel.tr ? `<p class="htext">${esc(sel.tr)}</p>` : ''}${sel.tip ? `<div class="tip" lang="${tipLang(sel.tip)}">${esc(sel.tip)}</div>` : ''}</div>`
-        : '<p class="htext small">Bir yapıyı listeden, etiketinden ya da kesit yüzüne tıklayarak seç.</p>'}
+        ${sel.tr ? `<p class="htext" data-content>${esc(sel.tr)}</p>` : ''}${sel.tip ? `<div class="tip" lang="${tipLang(sel.tip)}" data-content>${esc(sel.tip)}</div>` : ''}</div>`
+        : `<p class="htext small">${tx('Bir yapıyı listeden, etiketinden ya da kesit yüzüne tıklayarak seç.', 'Pick a structure from the list, by its label or by clicking its cut surface.')}</p>`}
       ${pickedHTML()}
       <div class="tlist xitems">${askOf(L).map((a, i) => `<button class="titem${a === sel ? ' on' : ''}" data-xi="${esc(a.key)}" title="${esc(a.de || '')}"><b class="xn">${i + 1}</b> <span lang="la">${esc(a.la)}</span></button>`).join('')}</div>`;
   }
   function panelHTML() {
-    if (!D || !active) return '<p class="htext">Kesit atlası yükleniyor…</p>';
+    if (!D || !active) return `<p class="htext">${tx('Kesit atlası yükleniyor…', 'Loading section atlas…')}</p>`;
     const L = cur();
     const body = m.tab === 'test' ? testHTML() : atlasHTML(L);
     return `
-      <div class="chips"><span class="chip tour">Kesit atlası</span>${m.tab === 'test' ? `<span class="chip"${langAttr()}>${esc(z.region === 'all' ? T('sx.allRegions') : regionNameT(regionOf(z.region)))}</span>` : `<span class="chip">${esc(regionName(regionOf(m.region)))}</span>`}</div>
-      <div class="seg small htabs xtabs"><button data-xt="atlas" class="${m.tab === 'atlas' ? 'active' : ''}">Atlas</button><button data-xt="test" class="${m.tab === 'test' ? 'active' : ''}" title="Kesit yüzünde yapı bul, yapıyı adlandır, seviyeyi tanı, bilgi soruları">Test</button></div>
+      <div class="chips"><span class="chip tour">${tx('Kesit atlası', 'Section atlas')}</span>${m.tab === 'test' ? `<span class="chip"${langAttr()}>${esc(z.region === 'all' ? T('sx.allRegions') : regionNameT(regionOf(z.region)))}</span>` : `<span class="chip">${esc(regionName(regionOf(m.region)))}</span>`}</div>
+      <div class="seg small htabs xtabs"><button data-xt="atlas" class="${m.tab === 'atlas' ? 'active' : ''}">Atlas</button><button data-xt="test" class="${m.tab === 'test' ? 'active' : ''}" title="${tx('Kesit yüzünde yapı bul, yapıyı adlandır, seviyeyi tanı, bilgi soruları', 'Find a structure on the cut surface, name it, recognize the level, knowledge questions')}">Test</button></div>
       ${body}
-      <div class="btns"><button data-xa="exit" title="Kesit atlasından çık (Esc)">Moddan çık</button></div>`;
+      <div class="btns"><button data-xa="exit" title="${tx('Kesit atlasından çık (Esc)', 'Exit section atlas (Esc)')}">${tx('Moddan çık', 'Exit mode')}</button></div>`;
   }
   function step(d) {
     const list = levelsOf(m.region), i = list.findIndex(l => l.key === m.level), L = list[i + d];

@@ -16,6 +16,8 @@
 // durumlarını değiştirmek zorunda kalmaz. Bu dosya DOM'a dokunmaz (Node testi: tools/_qawork/users-test.mjs).
 // Uygulamayla HİÇBİR kullanıcı gelmez: hesaplar kişilerin kendi cihazında oluşturulur.
 
+import { tx } from './uilang.js';
+
 export const REG_KEY = 'anatomi3d.users.v1';
 const TRIES_KEY = 'anatomi3d.users.tries.v1';
 const UNLOCK_KEY = 'anatomi3d.users.unlock.v1';
@@ -32,6 +34,7 @@ export const SESSION_KEYS = ['anatomi3d.examRun.v1'];
 const HIST_MAX = 20;   // exam.js ile aynı
 export const IMPORT_MAX = 2 * 1024 * 1024;   // içe aktarılan metin en çok 2 MB
 
+// İletiler arayüz dilinde (uilang.js); kodlar (code) değişmez, arayüz ve testler kodlara bakar.
 const err = (code, msg, extra) => Object.assign(new Error(msg), { code }, extra);
 const LS = () => globalThis.localStorage;
 const SS = () => globalThis.sessionStorage;
@@ -41,7 +44,7 @@ const ssSet = (k, v) => { try { SS().setItem(k, v); } catch { /* oturum depolama
 const ssDel = k => { try { SS().removeItem(k); } catch { /* yok */ } };
 // yazma başarısızsa (dolu, kapalı) Türkçe hata
 function lsSet(k, v) {
-  try { LS().setItem(k, v); } catch { throw err('storage', 'Cihazın depolaması dolu ya da kapalı; kaydedilemedi.'); }
+  try { LS().setItem(k, v); } catch { throw err('storage', tx('Cihazın depolaması dolu ya da kapalı; kaydedilemedi.', 'The device storage is full or turned off; could not save.')); }
 }
 const lsDel = k => { try { LS().removeItem(k); } catch { /* yok */ } };
 
@@ -176,8 +179,8 @@ async function check(u, pw) {
   return diff === 0;
 }
 function checkPw(pw) {
-  if (typeof pw !== 'string' || [...pw].length < MIN_PW) throw err('pw', `Şifre en az ${MIN_PW} karakter olmalı.`);
-  if (pw.length > 256) throw err('pw', 'Şifre çok uzun.');
+  if (typeof pw !== 'string' || [...pw].length < MIN_PW) throw err('pw', tx(`Şifre en az ${MIN_PW} karakter olmalı.`, `The password must have at least ${MIN_PW} characters.`));
+  if (pw.length > 256) throw err('pw', tx('Şifre çok uzun.', 'The password is too long.'));
 }
 
 // yanlış şifre sayacı
@@ -191,17 +194,17 @@ export function waitLeft(id) {
 }
 async function verify(u, pw) {
   const w = waitLeft(u.id);
-  if (w) throw err('wait', `Çok fazla yanlış deneme. ${w} saniye bekle.`, { seconds: w });
+  if (w) throw err('wait', tx(`Çok fazla yanlış deneme. ${w} saniye bekle.`, `Too many wrong attempts. Wait ${w} seconds.`), { seconds: w });
   const ok = typeof pw === 'string' && pw.length <= 256 && await check(u, pw);
   const t = readTries();
   if (ok) { if (t[u.id]) { delete t[u.id]; writeTries(t); } return; }
   const n = (Number.isInteger(t[u.id]?.n) ? t[u.id].n : 0) + 1;
   if (n >= MAX_TRIES) {
     t[u.id] = { n: 0, until: Date.now() + WAIT_MS }; writeTries(t);
-    throw err('wait', `Şifre yanlış. ${MAX_TRIES} yanlış denemeden sonra ${WAIT_MS / 1000} saniye bekle.`, { seconds: WAIT_MS / 1000 });
+    throw err('wait', tx(`Şifre yanlış. ${MAX_TRIES} yanlış denemeden sonra ${WAIT_MS / 1000} saniye bekle.`, `Wrong password. After ${MAX_TRIES} wrong attempts, wait ${WAIT_MS / 1000} seconds.`), { seconds: WAIT_MS / 1000 });
   }
   t[u.id] = { n, until: 0 }; writeTries(t);
-  throw err('wrong', `Şifre yanlış (kalan deneme: ${MAX_TRIES - n}).`, { left: MAX_TRIES - n });
+  throw err('wrong', tx(`Şifre yanlış (kalan deneme: ${MAX_TRIES - n}).`, `Wrong password (attempts left: ${MAX_TRIES - n}).`), { left: MAX_TRIES - n });
 }
 
 // ---------- ad ----------
@@ -211,9 +214,9 @@ export const cleanName = s => [...String(s ?? '').normalize('NFC')].filter(ch =>
 // karşılaştırma anahtarı: büyük/küçük harf ve i/ı/İ/I farkı yok sayılır ('IŞIK' = 'ışık' = 'isik')
 const nameKey = s => cleanName(s).toLocaleLowerCase('tr').replace(/ı/g, 'i');
 function checkName(name, reg, exceptId = null) {
-  if (!name) throw err('name', 'Bir ad yaz.');
-  if ([...name].length > NAME_MAX) throw err('name', `Ad en çok ${NAME_MAX} karakter olabilir.`);
-  if (reg.users.some(u => u.id !== exceptId && nameKey(u.name) === nameKey(name))) throw err('name', 'Bu adla bir kullanıcı bu cihazda zaten var.');
+  if (!name) throw err('name', tx('Bir ad yaz.', 'Enter a name.'));
+  if ([...name].length > NAME_MAX) throw err('name', tx(`Ad en çok ${NAME_MAX} karakter olabilir.`, `The name can have at most ${NAME_MAX} characters.`));
+  if (reg.users.some(u => u.id !== exceptId && nameKey(u.name) === nameKey(name))) throw err('name', tx('Bu adla bir kullanıcı bu cihazda zaten var.', 'A user with this name already exists on this device.'));
 }
 function newId(reg) {
   for (;;) {
@@ -223,9 +226,9 @@ function newId(reg) {
 }
 function need() {
   const a = available();
-  if (!a.ok) throw err(a.reason, a.reason === 'nocrypto' ? 'Bu bağlantıda kullanıcı profilleri kullanılamıyor (güvenli bağlantı gerekli).' : 'Tarayıcı depolaması kapalı; kullanıcı profilleri kullanılamıyor.');
+  if (!a.ok) throw err(a.reason, a.reason === 'nocrypto' ? tx('Bu bağlantıda kullanıcı profilleri kullanılamıyor (güvenli bağlantı gerekli).', 'User profiles cannot be used over this connection (a secure connection is required).') : tx('Tarayıcı depolaması kapalı; kullanıcı profilleri kullanılamıyor.', 'Browser storage is turned off; user profiles cannot be used.'));
 }
-const findUser = (reg, id) => { const u = reg.users.find(x => x.id === id); if (!u) throw err('nouser', 'Kullanıcı bulunamadı.'); return u; };
+const findUser = (reg, id) => { const u = reg.users.find(x => x.id === id); if (!u) throw err('nouser', tx('Kullanıcı bulunamadı.', 'User not found.')); return u; };
 
 // ---------- veriler ----------
 const isObj = v => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -308,7 +311,7 @@ export function remove(id, typedName) {
   // açık kullanıcı siliniyorsa bekleyen yazmalar silmeden ÖNCE boşaltılır (sonra boşaltılırsa silinen anahtar geri gelir)
   if (id === active) flushAll();
   const reg = readReg(), u = findUser(reg, id);
-  if (nameKey(typedName) !== nameKey(u.name)) throw err('confirm', 'Yazılan ad kullanıcının adıyla aynı değil.');
+  if (nameKey(typedName) !== nameKey(u.name)) throw err('confirm', tx('Yazılan ad kullanıcının adıyla aynı değil.', 'The typed name does not match the user\'s name.'));
   skipped = skipped.filter(x => !(x && typeof x === 'object' && x.id === id));
   reg.users = reg.users.filter(x => x.id !== id);
   if (reg.current === id) reg.current = null;
@@ -378,29 +381,29 @@ export function mergePatho(cur, imp) {
 const bad = msg => err('import', msg);
 // Metni denetle; geçerliyse temiz bir kopya döner, değilse Türkçe hata fırlatır
 export function parseImport(text) {
-  if (typeof text !== 'string') throw bad('Dosya okunamadı.');
-  if (text.length > IMPORT_MAX) throw bad('Dosya çok büyük (en çok 2 MB).');
+  if (typeof text !== 'string') throw bad(tx('Dosya okunamadı.', 'The file could not be read.'));
+  if (text.length > IMPORT_MAX) throw bad(tx('Dosya çok büyük (en çok 2 MB).', 'The file is too large (2 MB at most).'));
   let d;
   try {
-    d = JSON.parse(text, (k, v) => { if (BAD_KEYS.has(k)) throw bad('Dosyada izin verilmeyen bir alan var.'); return v; });
-  } catch (e) { throw e.code === 'import' ? e : bad('Dosya geçerli bir JSON değil.'); }
-  if (!isObj(d) || d.app !== 'anatomi3d' || d.kind !== 'profile' || d.v !== 1) throw bad('Bu bir Anatomi 3D profil dosyası değil.');
-  for (const k of Object.keys(d)) if (!TOP.has(k)) throw bad('Dosyada beklenmeyen bir alan var: ' + k.slice(0, 30));
-  if (typeof d.name !== 'string' || !cleanName(d.name) || d.name.length > 200) throw bad('Dosyadaki ad geçersiz.');
-  if (d.exported != null && (typeof d.exported !== 'string' || d.exported.length > 40)) throw bad('Dosyadaki tarih geçersiz.');
-  if (!isObj(d.progress)) throw bad('Dosyada ilerleme kaydı yok.');
+    d = JSON.parse(text, (k, v) => { if (BAD_KEYS.has(k)) throw bad(tx('Dosyada izin verilmeyen bir alan var.', 'The file contains a field that is not allowed.')); return v; });
+  } catch (e) { throw e.code === 'import' ? e : bad(tx('Dosya geçerli bir JSON değil.', 'The file is not valid JSON.')); }
+  if (!isObj(d) || d.app !== 'anatomi3d' || d.kind !== 'profile' || d.v !== 1) throw bad(tx('Bu bir Anatomi 3D profil dosyası değil.', 'This is not an Anatomi 3D profile file.'));
+  for (const k of Object.keys(d)) if (!TOP.has(k)) throw bad(tx('Dosyada beklenmeyen bir alan var: ', 'The file contains an unexpected field: ') + k.slice(0, 30));
+  if (typeof d.name !== 'string' || !cleanName(d.name) || d.name.length > 200) throw bad(tx('Dosyadaki ad geçersiz.', 'The name in the file is invalid.'));
+  if (d.exported != null && (typeof d.exported !== 'string' || d.exported.length > 40)) throw bad(tx('Dosyadaki tarih geçersiz.', 'The date in the file is invalid.'));
+  if (!isObj(d.progress)) throw bad(tx('Dosyada ilerleme kaydı yok.', 'The file has no progress record.'));
   const pk = Object.keys(d.progress);
-  if (pk.length > 100000) throw bad('Dosyada çok fazla kayıt var.');
+  if (pk.length > 100000) throw bad(tx('Dosyada çok fazla kayıt var.', 'The file has too many records.'));
   const progress = {};
   for (const k of pk) {
-    if (!validKey(k) || !validRec(d.progress[k])) throw bad('İlerleme kaydı geçersiz.');
+    if (!validKey(k) || !validRec(d.progress[k])) throw bad(tx('İlerleme kaydı geçersiz.', 'A progress record is invalid.'));
     progress[k] = d.progress[k].slice();
   }
-  if (d.exam != null && !isObj(d.exam)) throw bad('Sınav ayarları geçersiz.');
-  if (d.exam) for (const k of Object.keys(d.exam)) if (!['subj', 'n', 't', 'src', 'mode'].includes(k)) throw bad('Sınav ayarları geçersiz.');
-  if (d.history != null && (!Array.isArray(d.history) || d.history.length > 200 || !d.history.every(validHist))) throw bad('Sınav geçmişi geçersiz.');
+  if (d.exam != null && !isObj(d.exam)) throw bad(tx('Sınav ayarları geçersiz.', 'The exam settings are invalid.'));
+  if (d.exam) for (const k of Object.keys(d.exam)) if (!['subj', 'n', 't', 'src', 'mode'].includes(k)) throw bad(tx('Sınav ayarları geçersiz.', 'The exam settings are invalid.'));
+  if (d.history != null && (!Array.isArray(d.history) || d.history.length > 200 || !d.history.every(validHist))) throw bad(tx('Sınav geçmişi geçersiz.', 'The exam history is invalid.'));
   const patho = d.patho == null ? null : cleanPatho(d.patho);
-  if (d.patho != null && !patho) throw bad('Patoloji kaydı geçersiz.');
+  if (d.patho != null && !patho) throw bad(tx('Patoloji kaydı geçersiz.', 'The pathology record is invalid.'));
   return {
     name: cleanName(d.name).slice(0, NAME_MAX), exported: typeof d.exported === 'string' ? d.exported : null,
     progress, exam: cleanExam(d.exam),
@@ -452,7 +455,7 @@ export async function importNew(imp, name, pw) {
 // Açık kullanıcıya birleştir (önce bekleyen yazmalar boşaltılır); dönen değer: alınan soru kaydı sayısı
 export function importMerge(imp, id = active) {
   need();
-  if (!id) throw err('nouser', 'Birleştirmek için önce bir kullanıcıyla giriş yap.');
+  if (!id) throw err('nouser', tx('Birleştirmek için önce bir kullanıcıyla giriş yap.', 'Sign in as a user first to merge.'));
   findUser(readReg(), id);
   flushAll();
   const n = writeData(id, imp, true);

@@ -36,6 +36,11 @@ const LIVER_SIDE = `(() => { const f = rs => rs.map(r => r.n + ':' + (r.sd || '-
 const LIVER_SEGMENTS = ['Posterior segment of liver (I)', 'Left posterior lateral segment of liver (II)', 'Left anterior lateral segment of liver (III)',
   'Left medial segment of liver (IV)', 'Anterior medial segment of liver (V)', 'Anterior lateral segment of liver (VI)', 'Posterior lateral segment of liver (VII)',
   'Posterior medial segment of liver (VIII)'];
+// Arayüz dili (src/uilang.js; cdp.mjs UI_LANG): beklenen arayüz metinleri o dilde. EN: sekme, yan çipi, Araçlar düğmesi, kart
+// düğmesi, bildirimler ve arama hızlı görünümleri İngilizce; kart düğmesinde ve arama sonucunda Türkçe harf kalmamalı.
+const EN = process.env.UI_LANG === 'en';
+const L = (tr, en) => (EN ? en : tr);
+const TR_RE = /[ğışİçöüÇÖÜŞĞ]|Mikro/;
 const TARGETS = [
   { key: 'brain', name: 'beyin', hash: '#m=brain:micro', view: 'window.__anatomi.brain.micro', prim: 'brain', deep: ['#m=brain:micro:synapse', 'synapse'],
     tab: 'data-bt', exit: '#info [data-ba="exit"]' },
@@ -48,32 +53,35 @@ const TARGETS = [
   // sonucun yazısı]; sonuncusunun ilk sonucuna tıklanır ve `opens` sekmesi beklenir)
   { key: 'kidney', name: 'böbrek', hash: '#m=micro:kidney', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:kidney:corpuscle', 'corpuscle'],
     tab: 'data-mmt', exit: '#info [data-mmx="exit"]',
-    x: { physio: 'nephron', label: 'Nefron', cat: 'neph', views: ['conc', 'mod', 'seg'], def: 'seg',
+    x: { physio: 'nephron', label: L('Nefron', 'Nephron'), cat: 'neph', views: ['conc', 'mod', 'seg'], def: 'seg',
       side: `({ parts: ['Kidney:l'], core: ['Kidney:l', 'Renal pelvis:l', 'Suprarenal gland:l'], ghost: ['Kidney:l', 'Renal pelvis:l', 'Suprarenal gland:l', 'Ureter:l'], iso: 4 })`,
-      chip: 'Sol', lens: 'lateral',
+      chip: L('Sol', 'Left'), lens: 'lateral',
       explicit: ['#m=micro:kidney:micro:nephron', 'nephron', '#m=micro:kidney:micro:nephron'],   // 'nephron' hem basamak hem sekme anahtarı
       far: ['Ureter', other => [other + 'l']],   // beden değişince uzak komşu yeni bedenin kaydı olur (üreter bedene göre ayrı parça)
-      grid: 'Böbrek (mikro)', cards: [['Kidney', 'l', 'sol böbrek'], ['Kidney', 'r', 'sağ böbrek']], card: 'Mikro (histoloji): Böbrek',
-      search: [['böbrek histolojisi', 'Böbrek histolojisi (Mikro)'], ['nefron fizyolojisi', 'Nefron fizyolojisi (Böbrek)']], opens: 'nephron' } },
+      grid: L('Böbrek (mikro)', 'Kidney (micro)'), cards: [['Kidney', 'l', 'sol böbrek'], ['Kidney', 'r', 'sağ böbrek']], card: L('Mikro (histoloji): Böbrek', 'Micro (histology): Kidney'),
+      search: EN ? [['kidney histology', 'Kidney histology (Micro)'], ['nephron physiology', 'Nephron physiology (Kidney)']]
+        : [['böbrek histolojisi', 'Böbrek histolojisi (Mikro)'], ['nefron fizyolojisi', 'Nefron fizyolojisi (Böbrek)']], opens: 'nephron' } },
   { key: 'lung', name: 'akciğer', hash: '#m=micro:lung', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:lung:alveolus', 'alveolus'],
     tab: 'data-mmt', exit: '#info [data-mmx="exit"]',
-    x: { physio: 'resp', label: 'Solunum', cat: 'resp', views: ['gas', 'mod', 'mech'], def: 'mech',
-      side: LUNG_SIDE, chip: 'Sol', segs: 10, lens: 'lateral',
+    x: { physio: 'resp', label: L('Solunum', 'Respiration'), cat: 'resp', views: ['gas', 'mod', 'mech'], def: 'mech',
+      side: LUNG_SIDE, chip: L('Sol', 'Left'), segs: 10, lens: 'lateral',
       explicit: ['#m=micro:lung:micro:alveolus', 'alveolus', '#m=micro:lung:alveolus'],   // çakışma yok: açık biçim yalın adrese döner
       far: ['Trachea', () => ['--']],
-      grid: 'Akciğer (mikro)', card: 'Mikro (histoloji): Akciğer',
+      grid: L('Akciğer (mikro)', 'Lung (micro)'), card: L('Mikro (histoloji): Akciğer', 'Micro (histology): Lung'),
       cards: [['Superior lobe of left lung', null, 'sol üst lob'], ['Inferior lobe of left lung', null, 'sol alt lob'], ['Superior lobe of right lung', null, 'sağ üst lob'],
         ['Middle lobe of right lung', null, 'sağ orta lob'], ['Inferior lobe of right lung', null, 'sağ alt lob']],
-      search: [['akciğer histolojisi', 'Akciğer histolojisi (Mikro)'], ['solunum fizyolojisi', 'Solunum fizyolojisi (Akciğer)']], opens: 'resp' } },
+      search: EN ? [['lung histology', 'Lung histology (Micro)'], ['respiratory physiology', 'Respiratory physiology (Lung)']]
+        : [['akciğer histolojisi', 'Akciğer histolojisi (Mikro)'], ['solunum fizyolojisi', 'Solunum fizyolojisi (Akciğer)']], opens: 'resp' } },
   { key: 'liver', name: 'karaciğer', hash: '#m=micro:liver', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:liver:hepatocyte', 'hepatocyte'],
     tab: 'data-mmt', exit: '#info [data-mmx="exit"]',
-    x: { physio: 'bili', label: 'Safra', cat: 'bili', views: ['acid', 'mod', 'bil'], def: 'bil',
+    x: { physio: 'bili', label: L('Safra', 'Bile'), cat: 'bili', views: ['acid', 'mod', 'bil'], def: 'bil',
       side: LIVER_SIDE, chip: null, segs: 8, lens: 'front',
       explicit: ['#m=micro:liver:micro:sinusoid', 'sinusoid', '#m=micro:liver:sinusoid'],   // çakışma yok (basamak 'bile', sekme 'bili'): açık biçim yalın adrese döner
       far: null,
-      grid: 'Karaciğer (mikro)', card: 'Mikro (histoloji): Karaciğer',
+      grid: L('Karaciğer (mikro)', 'Liver (micro)'), card: L('Mikro (histoloji): Karaciğer', 'Micro (histology): Liver'),
       cards: [['Liver', null, 'karaciğer'], ...LIVER_SEGMENTS.map(n => [n, null, n.replace(/^.* \((\w+)\)$/, 'segment $1')]), ['Gallbladder', null, 'safra kesesi']],
-      search: [['karaciğer histolojisi', 'Karaciğer histolojisi (Mikro)'], ['safra ve bilirubin', 'Safra ve bilirubin (Karaciğer)']], opens: 'bili' } },
+      search: EN ? [['liver histology', 'Liver histology (Micro)'], ['bile and bilirubin', 'Bile and bilirubin (Liver)']]
+        : [['karaciğer histolojisi', 'Karaciğer histolojisi (Mikro)'], ['safra ve bilirubin', 'Safra ve bilirubin (Karaciğer)']], opens: 'bili' } },
 ].filter(t => !ONLY || t.key === ONLY);
 const c = await connect();
 const T = tools(c, W), { ev } = T;
@@ -135,7 +143,7 @@ async function organChecks(t) {
     const physio = () => ev(`(() => { const A = window.__anatomi, p = A.micro.physio; let micro = 0; A.stage.scene.traverse(o => { if (o.name && o.name.startsWith('micro-') && o.visible && o.parent?.visible) micro++; });
       const shown = g => { for (let q = g; q; q = q.parent) if (!q.visible) return false; return !!g; };
       return { tab: A.micro.tab(), hash: decodeURIComponent(location.hash), data: !!p?.data, group: shown(p?.group), spec: p?.spec() ?? null, labels: document.querySelectorAll('#labels .lbl').length, microScenes: micro,
-        isolate: A.state.isolate ? A.state.isolate.size : 0, panel: (document.getElementById('info').textContent || '').includes('Yükleniyor') ? 'yükleniyor' : 'var', active: document.querySelector('#info .htabs button.active')?.dataset.mmt || null }; })()`);
+        isolate: A.state.isolate ? A.state.isolate.size : 0, panel: /Yükleniyor|Loading/.test(document.getElementById('info').textContent || '') ? 'yükleniyor' : 'var', active: document.querySelector('#info .htabs button.active')?.dataset.mmt || null }; })()`);
     k.physio = await physio();
     if (k.physio.tab !== X.physio || k.physio.active !== X.physio || k.physio.hash !== tabUrl || !k.physio.data || !k.physio.group || !k.physio.labels || k.physio.microScenes || !k.physio.isolate || k.physio.panel !== 'var')
       bad(`${N}: ${X.label} sekmesi derin bağlantıyla açılmadı ${JSON.stringify(k.physio)}`);
@@ -183,7 +191,7 @@ async function organChecks(t) {
   k.body = await ev(`(() => { const A = window.__anatomi; return { sex: A.state.sex, prim: A.state.primary?.type || null, organ: A.micro.organ(), parts: A.micro.set.parts.map(r => r.n + ':' + (r.sd || '-')).sort(),
     far: ${X.far ? `A.micro.set.ghost.filter(r => r.n === ${JSON.stringify(X.far[0])}).map(r => (r.x || '-') + (r.sd || '-'))` : 'null'}, iso: A.state.isolate ? A.state.isolate.size : 0, labels: document.querySelectorAll('#labels .lbl [data-mk]').length }; })()`);
   k.body.toast = await toast();
-  if (k.body.sex !== other || k.body.prim !== 'micro' || k.body.organ !== t.key || !eq(k.body.parts, want.parts) || (X.far && !eq(k.body.far, X.far[1](other))) || k.body.iso !== want.iso || !k.body.labels || k.body.toast.includes('modelde yok')) bad(`${N}: beden değişince ${JSON.stringify(k.body)}`);
+  if (k.body.sex !== other || k.body.prim !== 'micro' || k.body.organ !== t.key || !eq(k.body.parts, want.parts) || (X.far && !eq(k.body.far, X.far[1](other))) || k.body.iso !== want.iso || !k.body.labels || /modelde yok|is not in the/.test(k.body.toast)) bad(`${N}: beden değişince ${JSON.stringify(k.body)}`);
   await ev(`(() => { window.__anatomi.actions.setSex('${sex0}'); return 1; })()`); await c.sleep(1200);
   // çıkış (ek sekmeden; ek sekmesi olmayan organda Test'ten): sekmenin sahnesi ve etiketleri de kalkar
   await tap(`#info [data-mmt="${X.physio || 'quiz'}"]`); await c.sleep(1200);
@@ -278,17 +286,17 @@ for (const t of TARGETS) {
   // modda kadın bedene geçiş: mod kapanır ve bildirilir
   await ev(`(() => { window.__anatomi.actions.setSex('f'); return 1; })()`); await c.sleep(900);
   entry.female = { prim: await ev(`window.__anatomi.state.primary?.type || null`), toast: await toast() };
-  if (entry.female.prim || !entry.female.toast.includes('modelde yok')) bad(`prostat: kadın bedene geçince ${JSON.stringify(entry.female)}`);
+  if (entry.female.prim || !entry.female.toast.includes(L('modelde yok', 'Prostate is not in the female model'))) bad(`prostat: kadın bedene geçince ${JSON.stringify(entry.female)}`);
   // kadın modelden giriş: erkek modele geçilir ve bildirilir
   await c.sleep(2600);
   await ev(`location.hash = '#m=micro:prostate'; 1`); await c.sleep(1200);
   entry.switch = { sex: await ev(`window.__anatomi.state.sex`), toast: await toast(), prim: await ev(`window.__anatomi.state.primary?.type || null`) };
-  if (entry.switch.sex !== 'm' || entry.switch.prim !== 'micro' || !entry.switch.toast.includes('Erkek modele geçildi')) bad(`prostat: kadın modelden giriş ${JSON.stringify(entry.switch)}`);
+  if (entry.switch.sex !== 'm' || entry.switch.prim !== 'micro' || !entry.switch.toast.includes(L('Erkek modele geçildi', 'Switched to the male model'))) bad(`prostat: kadın modelden giriş ${JSON.stringify(entry.switch)}`);
   await c.sleep(1500); await tap(t.exit); await c.sleep(600);
   // arama: hızlı görünümler
   entry.search = await ev(`(async () => { const i = document.getElementById('search'), r = document.getElementById('results'); const type = async v => { i.focus(); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(z => setTimeout(z, 700)); return r.hidden ? '' : (r.children[0]?.textContent || '').trim().slice(0, 50); };
-    const a = await type('prostat histolojisi'), b = await type('beyin histolojisi'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); return { prostat: a, beyin: b }; })()`).catch(e => ({ err: String(e).slice(0, 120) }));
-  if (!String(entry.search.prostat).includes('Prostat histolojisi (Mikro)') || !String(entry.search.beyin).includes('Beyin histolojisi (Mikro)')) bad(`arama hızlı görünümleri: ${JSON.stringify(entry.search)}`);
+    const a = await type(${JSON.stringify(L('prostat histolojisi', 'prostate histology'))}), b = await type(${JSON.stringify(L('beyin histolojisi', 'brain histology'))}); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); return { prostat: a, beyin: b }; })()`).catch(e => ({ err: String(e).slice(0, 120) }));
+  if (!String(entry.search.prostat).includes(L('Prostat histolojisi (Mikro)', 'Prostate histology (Micro)')) || !String(entry.search.beyin).includes(L('Beyin histolojisi (Mikro)', 'Brain histology (Micro)'))) bad(`arama hızlı görünümleri: ${JSON.stringify(entry.search)}`);
   o.entry = entry;
 }
 out.errors = c.errors().filter(e => !/setPointerCapture/.test(e)).slice(0, 10);

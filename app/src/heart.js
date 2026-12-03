@@ -15,6 +15,7 @@
 // Mod izole görünümle yaşar: izolasyondan çıkılınca (Esc, "Çık") renkler, çizgiler ve etiketler kaldırılır (sync).
 import * as THREE from 'three';
 import { titleName, subtitleName, esc } from './text.js';
+import { tx, isEn } from './uilang.js';
 import { createConduction } from './heart-conduction.js';
 import { createMicro } from './heart-micro.js';
 import { createChannels } from './heart-channels.js';
@@ -104,7 +105,7 @@ const QUIZ = [
 ];
 
 const ORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
-const TABS = [['flow', 'Kanın yolu'], ['valves', 'Kapaklar'], ['coronary', 'Koronerler'], ['conduction', 'İleti'], ['micro', 'Mikro'], ['channels', 'Kanallar'], ['quiz', 'Test']];
+const TABS = [['flow', tx('Kanın yolu', 'Blood flow')], ['valves', tx('Kapaklar', 'Valves')], ['coronary', tx('Koronerler', 'Coronaries')], ['conduction', tx('İleti', 'Conduction')], ['micro', tx('Mikro', 'Micro')], ['channels', tx('Kanallar', 'Channels')], ['quiz', 'Test']];
 const SCHEMA = new Set(['micro', 'channels']);   // modelin yerine şematik sahne çizen sekmeler
 
 export function createHeart({ stage, model, state, refresh, defer, ui, glow, viewLayers, endStudy }) {
@@ -348,42 +349,43 @@ export function createHeart({ stage, model, state, refresh, defer, ui, glow, vie
   });
 
   // --- panel ---
-  const tabsHTML = () => `<div class="seg small htabs hk">${TABS.map(([k, t]) => `<button data-ht="${k}" class="${h.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>`;
+  // İngilizce sekme adları daha uzun: sütunlar eşit (1fr) yerine içeriğe göre, "Conduction" kırpılmasın
+  const tabsHTML = () => `<div class="seg small htabs hk"${isEn() ? ' style="grid-template-columns: repeat(4, auto)"' : ''}>${TABS.map(([k, t]) => `<button data-ht="${k}" class="${h.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>`;
   const pickedHTML = () => {
     if (!h.picked) return '';
     const r = recs([h.picked])[0]; if (!r) return '';
-    return `<div class="field"><div class="k">Tıklanan yapı</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</div></div>`;
+    return `<div class="field"><div class="k">${tx('Tıklanan yapı', 'Clicked structure')}</div><div class="v"><b lang="la">${esc(titleName(r))}</b>${subtitleName(r) ? ` · <span lang="de">${esc(subtitleName(r))}</span>` : ''}${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</div></div>`;
   };
   function panelHTML() {
     let body = '';
     if (h.tab === 'flow') {
       const s = FLOW[h.step];
       body = `
-        <div class="stepnav"><button data-ha="prev" title="Önceki adım">◀</button><span>Adım ${h.step + 1} / ${FLOW.length}</span><button data-ha="next" title="Sonraki adım">▶</button>
-          <button data-ha="play" class="${h.playing ? 'active' : ''}">${h.playing ? '❚❚ Durdur' : '▶ Oynat'}</button></div>
+        <div class="stepnav"><button data-ha="prev" title="${tx('Önceki adım', 'Previous step')}">◀</button><span>${tx('Adım', 'Step')} ${h.step + 1} / ${FLOW.length}</span><button data-ha="next" title="${tx('Sonraki adım', 'Next step')}">▶</button>
+          <button data-ha="play" class="${h.playing ? 'active' : ''}">${h.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button></div>
         <h1 class="name" lang="la">${esc(s.la)}</h1>
         <div class="name-de" lang="de">${esc(s.de)}</div>
-        <p class="htext">${esc(s.tr)}</p>
-        ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}
+        <p class="htext" data-content>${esc(s.tr)}</p>
+        ${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}
         <ol class="flowlist">${FLOW.map((f, i) => `<li class="${i === h.step ? 'on' : ''} ${f.blood}" data-step="${i}">${esc(f.lab)}</li>`).join('')}</ol>
-        <div class="legend"><span class="sw v"></span>venöz kan <span class="sw a"></span>arteriyel kan</div>`;
+        <div class="legend"><span class="sw v"></span>${tx('venöz kan', 'venous blood')} <span class="sw a"></span>${tx('arteriyel kan', 'arterial blood')}</div>`;
     } else if (h.tab === 'valves') {
       body = `
         <div class="mnemonic" lang="de">„<b>A</b>nton <b>P</b>ulmann <b>t</b>rinkt <b>M</b>ilch um <b>22:45</b>“</div>
         <table class="ausk">${[...VALVES, ERB].map(vv => `<tr><td><span class="sw" style="background:#${vv.color.toString(16).padStart(6, '0')}"></span><b>${vv.k}</b></td><td lang="de">${esc(vv.de || vv.la)}</td><td lang="de">${esc(vv.where)}</td></tr>`).join('')}</table>
-        <p class="htext">Kesik çizgiler kapağın gerçek yerinden dinleme noktasına gider. Kapak sesi kanın akış yönünde iletilir; bu yüzden en iyi duyulduğu yer kapağın tam üstü değildir.</p>
-        <p class="htext">Yelken kapaklar (Segelklappen): triküspit 3, mitral 2 yaprakçık. Cep kapaklar (Taschenklappen): pulmoner ve aort, üçer cep. Dört kapak aynı düzlemde durur (Ventilebene).</p>`;
+        <p class="htext">${tx('Kesik çizgiler kapağın gerçek yerinden dinleme noktasına gider. Kapak sesi kanın akış yönünde iletilir; bu yüzden en iyi duyulduğu yer kapağın tam üstü değildir.', 'Dashed lines run from each valve’s true position to its auscultation point. Valve sounds travel in the direction of blood flow, so they are heard best away from the valve itself.')}</p>
+        <p class="htext" data-content>Yelken kapaklar (Segelklappen): triküspit 3, mitral 2 yaprakçık. Cep kapaklar (Taschenklappen): pulmoner ve aort, üçer cep. Dört kapak aynı düzlemde durur (Ventilebene).</p>`;
     } else if (h.tab === 'coronary') {
-      body = `<div class="corlist">${CORONARY.map(c => `<div class="cor"><span class="sw" style="background:#${c.color.toString(16).padStart(6, '0')}"></span><div><b lang="la">${esc(c.la)}</b><br><small lang="de">${esc(c.de)}</small><p>${esc(c.area)}</p></div></div>`).join('')}</div>`;
+      body = `<div class="corlist">${CORONARY.map(c => `<div class="cor"><span class="sw" style="background:#${c.color.toString(16).padStart(6, '0')}"></span><div><b lang="la">${esc(c.la)}</b><br><small lang="de">${esc(c.de)}</small><p data-content>${esc(c.area)}</p></div></div>`).join('')}</div>`;
     } else if (h.tab === 'conduction') body = cond.html();
     else if (sub()) body = sub().html();
     else body = test.html();
     return `
-      <div class="chips"><span class="chip heart">♥ Kalp çalışma modu</span></div>
+      <div class="chips"><span class="chip heart">${tx('♥ Kalp çalışma modu', '♥ Heart study mode')}</span></div>
       ${tabsHTML()}
       ${body}
       ${h.tab !== 'quiz' && !SCHEMA.has(h.tab) ? pickedHTML() : ''}
-      <div class="btns"><button data-ha="exit" title="Kalp modundan çık (Esc)">Kalp modundan çık</button></div>`;
+      <div class="btns"><button data-ha="exit" title="${tx('Kalp modundan çık (Esc)', 'Exit heart mode (Esc)')}">${tx('Kalp modundan çık', 'Exit heart mode')}</button></div>`;
   }
   function click(e) {
     if (test.click(e)) return;

@@ -10,12 +10,13 @@ import * as KA from './motion-kin.js';
 import * as KL from './motion-kin-leg.js';
 import * as KS from './motion-kin-spine.js';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { cardHTML } from './muscles.js';
 
 // Sürgüler: [koordinat, etiket, alt, üst, pozitif terim, negatif terim]
 const GROUPS = [
   ['Schultergürtel', [['girdleElev', 'Elevation / Depression', -10, 40, 'Elevation', 'Depression'], ['girdleProt', 'Protraktion / Retraktion', -16, 25, 'Protraktion', 'Retraktion']], ['gElev', 'gDep', 'gProt', 'gRetr']],
-  ['Schulter', [['elev', 'Elevation (kolu kaldırma)', 0, 180, '', ''], ['plane', 'Ebene: 0 = yana, 90 = öne, −90 = geriye', -100, 135, '', ''], ['rot', 'Innen- / Außenrotation', -70, 95, 'Innenrotation', 'Außenrotation']], ['abd', 'ante', 'retro', 'add', 'ar', 'ir']],
+  ['Schulter', [['elev', tx('Elevation (kolu kaldırma)', 'Elevation (raise the arm)'), 0, 180, '', ''], ['plane', tx('Ebene: 0 = yana, 90 = öne, −90 = geriye', 'Ebene: 0 = sideways, 90 = forward, −90 = backward'), -100, 135, '', ''], ['rot', 'Innen- / Außenrotation', -70, 95, 'Innenrotation', 'Außenrotation']], ['abd', 'ante', 'retro', 'add', 'ar', 'ir']],
   ['Ellenbogen', [['elbow', 'Flexion / Extension', -10, 150, 'Flexion', 'Extension']], ['flex', 'ext']],
   ['Unterarm', [['forearm', 'Pronation / Supination', -85, 85, 'Pronation', 'Supination']], ['pro', 'sup']],
   ['Hand', [['wristFlex', 'Palmarflexion / Dorsalextension', -60, 60, 'Palmarflexion', 'Dorsalextension'], ['wristDev', 'Ulnar- / Radialabduktion', -25, 35, 'Ulnarabduktion', 'Radialabduktion']], ['palmar', 'dorsal', 'radial', 'ulnar']],
@@ -87,13 +88,14 @@ const SPINE_GROUPS = [
 ];
 const REGION_DE = { c: 'HWS', t: 'BWS', l: 'LWS' };
 const SIDE_DE = { l: 'links', r: 'rechts' };
+const WHAT_EN = { arm: 'arm', leg: 'leg', spine: 'trunk' };   // hiddenHTML İngilizce cümlesi için
 // ders kitabı satırının yanı -> kas parçaları (bütün ▶ hareketleri sağa: gleiche Seite = sağdaki kas, Gegenseite = soldaki)
 const SIDE_KEYS = { beidseitig: ['.l', '.r'], 'gleiche Seite': ['.r'], Gegenseite: ['.l'] };
 // Uzuv tanımları: veri, kinematik, sürgüler, tutamaçlar, okuma, metinler. Mod kodu üçünde aynıdır.
 const LIMBS = {
   arm: {
-    key: 'arm', K: KA, url: 'data/motion.json', GROUPS, chip: 'Kol hareketi', side: 'sol kol', what: 'kol',
-    help: 'Turuncu topu (dirsek) sürükle: omuz hareket eder. Mavi topu (el) sürükle: dirsek bükülür. Ya da sürgüleri ve ▶ düğmelerini kullan.',
+    key: 'arm', K: KA, url: 'data/motion.json', GROUPS, chip: tx('Kol hareketi', 'Arm movement'), side: tx('sol kol', 'left arm'), what: 'kol',
+    help: tx('Turuncu topu (dirsek) sürükle: omuz hareket eder. Mavi topu (el) sürükle: dirsek bükülür. Ya da sürgüleri ve ▶ düğmelerini kullan.', 'Drag the orange ball (elbow): the shoulder moves. Drag the blue ball (hand): the elbow bends. Or use the sliders and ▶ buttons.'),
     handles: [{ k: 'hand', pt: 'wrist', color: 0x35c8f5, solve: (K, KM, pose, ray) => K.solveHand(KM, pose, ray).pose },
       { k: 'elbow', pt: 'elbow', color: 0xffa23a, solve: (K, KM, pose, ray, drag) => { const r = K.solveElbow(KM, pose, ray, { side: drag.side, edge: 0.9 }); drag.side = r.side; return r.pose; } }],
     guard: q => { if (q.elev > 2) { const p = KA.wrap180(q.plane); q.plane = p > PLANE_MAX ? PLANE_MAX : p < PLANE_MIN ? PLANE_MIN : p; } },
@@ -113,9 +115,9 @@ const LIMBS = {
     box: [[-6, 80, -20], [64, 186, 26], [0.28, 0.06, 1]],
   },
   leg: {
-    key: 'leg', K: KL, url: 'data/motion-leg.json', GROUPS: LEG_GROUPS, chip: 'Bacak hareketi', side: 'sol bacak', what: 'bacak',
+    key: 'leg', K: KL, url: 'data/motion-leg.json', GROUPS: LEG_GROUPS, chip: tx('Bacak hareketi', 'Leg movement'), side: tx('sol bacak', 'left leg'), what: 'bacak',
     root: 'pelvis',   // pelvis + femur'a değen kalça kapsülü ve bağları bükülsün (yalnız femurla katı dönmesin)
-    help: 'Turuncu topu (diz) sürükle: kalça hareket eder. Mavi topu (ayak) sürükle: diz bükülür. Ya da sürgüleri ve ▶ düğmelerini kullan. Kalça 130° ve diz 140° gibi en uç duruşta birkaç kısa kalça kası gizlenir (adları panelde).',
+    help: tx('Turuncu topu (diz) sürükle: kalça hareket eder. Mavi topu (ayak) sürükle: diz bükülür. Ya da sürgüleri ve ▶ düğmelerini kullan. Kalça 130° ve diz 140° gibi en uç duruşta birkaç kısa kalça kası gizlenir (adları panelde).', 'Drag the orange ball (knee): the hip moves. Drag the blue ball (foot): the knee bends. Or use the sliders and ▶ buttons. In extreme poses such as hip 130° and knee 140°, a few short hip muscles are hidden (names in the panel).'),
     handles: [{ k: 'foot', pt: 'toe', color: 0x35c8f5, solve: (K, KM, pose, ray) => K.solveFoot(KM, pose, ray).pose },
       { k: 'knee', pt: 'knee', color: 0xffa23a, solve: (K, KM, pose, ray) => K.solveKnee(KM, pose, ray).pose }],
     guard: () => {},
@@ -130,7 +132,7 @@ const LIMBS = {
   // ağırlıklarıyla kol ve bacağın koduyla bükülür (iki yan ayrı parça). Birden çok segmente tutunan eklem parçaları (diskler,
   // uzun bağlar) yalnız segmentleri farklı hareket ettiğinde uzaklaştırılır (multiRigid; bükülmezler).
   spine: {
-    key: 'spine', K: KS, url: 'data/motion-spine.json', GROUPS: SPINE_GROUPS, chip: 'Gövde hareketi', side: 'omurga, baş, göğüs kafesi', what: 'gövde',
+    key: 'spine', K: KS, url: 'data/motion-spine.json', GROUPS: SPINE_GROUPS, chip: tx('Gövde hareketi', 'Trunk movement'), side: tx('omurga, baş, göğüs kafesi', 'spine, head, rib cage'), what: 'gövde',
     root: 'pelvis', multiRigid: true, need: ['bone', 'joint', 'muscle'],
     // Bükme yolları (tools/_qawork/motion-spine-hide.mjs CONF ile aynı; kas adı, iki yan birlikte; ekransız ölçüyle seçildi):
     // linea alba orta çizgi boyunca (PATH: kaburga kıkırdaklarının yakınında düzey hızlı değişiyor, ince şerit yırtılıyordu);
@@ -145,7 +147,7 @@ const LIMBS = {
       keep: new Set(['Interspinales lumborum muscles', 'Interspinales colli muscles']),
       straight: new Set(['Sternocleidomastoid muscle', 'Splenius capitis muscle', 'Longissimus capitis muscle', 'Descending part of trapezius muscle', 'Longus capitis muscle', 'Spinalis capitis muscle', 'Rectus posterior major capitis muscle', 'Obliquus inferior capitis muscle']),
     },
-    help: 'Turuncu topu (baş) sürükle: boyun öne / arkaya ve yana eğilir (HWS). Sürgüler ve ▶ düğmeleriyle HWS, BWS ve LWS ayrı ayrı; her bölgenin açısı hareket segmentlerine ders kitabı tablosuna göre dağıtılır (ör. HWS rotasyonunun yarısı C1/C2). Pelvis ve bacaklar sabit. Kaslar kısalınca turuncuya, uzayınca maviye döner.',
+    help: tx('Turuncu topu (baş) sürükle: boyun öne / arkaya ve yana eğilir (HWS). Sürgüler ve ▶ düğmeleriyle HWS, BWS ve LWS ayrı ayrı; her bölgenin açısı hareket segmentlerine ders kitabı tablosuna göre dağıtılır (ör. HWS rotasyonunun yarısı C1/C2). Pelvis ve bacaklar sabit. Kaslar kısalınca turuncuya, uzayınca maviye döner.', 'Drag the orange ball (head): the neck bends forward / backward and sideways (HWS). The sliders and ▶ buttons move HWS, BWS and LWS separately; each region’s angle is split across its motion segments per the textbook table (e.g. half of HWS rotation at C1/C2). Pelvis and legs stay fixed. Muscles turn orange when they shorten and blue when they lengthen.'),
     handles: [{ k: 'head', pt: 'head', color: 0xffa23a, solve: (K, KM, pose, ray) => K.solveHead(KM, pose, ray).pose }],
     guard: () => {},
     from: m => ({ ...(m.from || {}) }),
@@ -155,9 +157,10 @@ const LIMBS = {
     },
     // ders kitabı ana kasları (motion-spine.json; muscles.json kas kartlarının Funktion satırıyla denetlenmiş liste; yan: SIDE_KEYS)
     mvTitle: mv => REGION_DE[mv.group] + ' ' + mv.de,
-    tbNo: 'modelde kısalmıyor (çizgi yaklaşımı)',
-    tbNote: mv => (/^(Rotation|Lateral)/.test(mv.de) ? `<p class="mv-dim mv-note"><span lang="de">„gleiche Seite“</span>: sağa hareket için sağdaki kas, <span lang="de">„Gegenseite“</span>: soldaki kas (tek taraflı kasılma).</p>` : '<p class="mv-dim mv-note">İki yandaki kaslar birlikte (beidseitig) kasılır; değer iki yanın ortalaması.</p>'),
-    note: D => `Geometrik bir modeldir, fizik değildir. Kaslar kemiğe uzaklığa göre omurlara bağlanır: omurga boyunca uzanan kas her yükseklikte o düzeydeki omurla gider, kaburgaya, kafatasına ya da pelvise değen ucu o kemikle. Kas boyu orta çizgiden okunur; transversospinal kaslarda ve karın yan duvarı kaslarında lif yönündeki çizgilerin ortalamasından. Kaburgalar kendi torakal omuruyla, sternum ${D.attach.sternum} ile, omuz kuşağı ve kollar ${D.attach.girdle} ile, hyoid ve gırtlak kıkırdakları ${D.attach.larynx} ile hareket eder (ölçülerek seçildi). Disk ve uzun bağlar gibi birden çok omura tutunan parçalar bükülmez, omurları farklı hareket ettiği sürece gizlenir. Dönme merkezleri: disklerde nucleus pulposus, C1/C2'de dens, C0/C1'de atlasın üst eklem yüzleri.`,
+    tbNo: tx('modelde kısalmıyor (çizgi yaklaşımı)', 'does not shorten in the model (line approximation)'),
+    tbNote: mv => (/^(Rotation|Lateral)/.test(mv.de) ? `<p class="mv-dim mv-note"><span lang="de">„gleiche Seite“</span>: ${tx('sağa hareket için sağdaki kas', 'for a movement to the right, the right-side muscle')}, <span lang="de">„Gegenseite“</span>: ${tx('soldaki kas (tek taraflı kasılma).', 'the left-side muscle (one-sided contraction).')}</p>` : `<p class="mv-dim mv-note">${tx('İki yandaki kaslar birlikte (beidseitig) kasılır; değer iki yanın ortalaması.', 'The muscles on both sides contract together (beidseitig); the value is the average of both sides.')}</p>`),
+    note: D => tx(`Geometrik bir modeldir, fizik değildir. Kaslar kemiğe uzaklığa göre omurlara bağlanır: omurga boyunca uzanan kas her yükseklikte o düzeydeki omurla gider, kaburgaya, kafatasına ya da pelvise değen ucu o kemikle. Kas boyu orta çizgiden okunur; transversospinal kaslarda ve karın yan duvarı kaslarında lif yönündeki çizgilerin ortalamasından. Kaburgalar kendi torakal omuruyla, sternum ${D.attach.sternum} ile, omuz kuşağı ve kollar ${D.attach.girdle} ile, hyoid ve gırtlak kıkırdakları ${D.attach.larynx} ile hareket eder (ölçülerek seçildi). Disk ve uzun bağlar gibi birden çok omura tutunan parçalar bükülmez, omurları farklı hareket ettiği sürece gizlenir. Dönme merkezleri: disklerde nucleus pulposus, C1/C2'de dens, C0/C1'de atlasın üst eklem yüzleri.`,
+      `A geometric model, not physics. Muscles are attached to the vertebrae by their distance to the bone: a muscle running along the spine moves at each height with the vertebra at that level, and its end touching a rib, the skull or the pelvis moves with that bone. Muscle length is read from the center line; for the transversospinal muscles and the lateral abdominal wall muscles, from the average of lines along the fiber direction. The ribs move with their own thoracic vertebra, the sternum with ${D.attach.sternum}, the shoulder girdle and arms with ${D.attach.girdle}, the hyoid and laryngeal cartilages with ${D.attach.larynx} (chosen by measurement). Parts attached to several vertebrae, such as discs and long ligaments, do not bend; they are hidden while their vertebrae move differently. Centers of rotation: the nucleus pulposus in the discs, the dens at C1/C2, the superior articular facets of the atlas at C0/C1.`),
     box: [[-25, 75, -25], [25, 175, 25], [0.55, 0.15, 1]],
   },
 };
@@ -509,18 +512,18 @@ function createLimb(L, { stage, model, state, refresh, defer, viewLayers, endStu
   function listsHTML() {
     const ch = lines.map((l, i) => ({ l, d: baseLen[i] > 0 ? (lenOf(out, l.len) - baseLen[i]) / baseLen[i] : 0 }));
     const sh = ch.filter(x => x.d <= -0.02).sort((a, b) => a.d - b.d).slice(0, 6), lo = ch.filter(x => x.d >= 0.02).sort((a, b) => b.d - a.d).slice(0, 4);
-    let h = `<p class="mv-base">Boylar şuna göre: ${mv ? '<b lang="de">' + esc(mv.de) + '</b> hareketinin başlangıcı' : 'model duruşu (modun açıldığı duruş)'}</p>`;
-    h += `<h4>En çok kısalan kaslar</h4>${sh.length ? `<ul class="mv-list">${sh.map(x => mrow(x.l, x.d)).join('')}</ul>` : '<p class="mv-dim">Belirgin kısalan kas yok (eşik % 2).</p>'}`;
-    h += `<h4>Uzayan kaslar</h4>${lo.length ? `<ul class="mv-list">${lo.map(x => mrow(x.l, x.d)).join('')}</ul>` : '<p class="mv-dim">Belirgin uzayan kas yok.</p>'}`;
+    let h = `<p class="mv-base">${tx('Boylar şuna göre:', 'Lengths compared with:')} ${mv ? tx('<b lang="de">' + esc(mv.de) + '</b> hareketinin başlangıcı', 'the start of the <b lang="de">' + esc(mv.de) + '</b> movement') : tx('model duruşu (modun açıldığı duruş)', 'the model pose (the pose when the mode opened)')}</p>`;
+    h += `<h4>${tx('En çok kısalan kaslar', 'Most shortened muscles')}</h4>${sh.length ? `<ul class="mv-list">${sh.map(x => mrow(x.l, x.d)).join('')}</ul>` : `<p class="mv-dim">${tx('Belirgin kısalan kas yok (eşik % 2).', 'No clearly shortened muscle (threshold 2 %).')}</p>`}`;
+    h += `<h4>${tx('Uzayan kaslar', 'Lengthened muscles')}</h4>${lo.length ? `<ul class="mv-list">${lo.map(x => mrow(x.l, x.d)).join('')}</ul>` : `<p class="mv-dim">${tx('Belirgin uzayan kas yok.', 'No clearly lengthened muscle.')}</p>`}`;
     if (mv?.textbook?.length) {
-      h += `<h4>Ders kitabına göre ana kaslar: <span lang="de">${esc(L.mvTitle ? L.mvTitle(mv) : mv.de)}</span></h4><ul class="mv-list">${mv.textbook.map(n => {
+      h += `<h4>${tx('Ders kitabına göre ana kaslar:', 'Main muscles per textbook:')} <span lang="de">${esc(L.mvTitle ? L.mvTitle(mv) : mv.de)}</span></h4><ul class="mv-list">${mv.textbook.map(n => {
         const x = tbItem(n, ch);
         if (!x) return `<li><span>${esc(typeof n === 'string' ? n : n.la)}</span><b class="mv-dim">–</b></li>`;
         const ok = x.d <= -0.02;
-        return `<li><span lang="la">${esc(x.la)}</span><small>${x.side ? `<span lang="de">${esc(x.side)}</span> · ` : ''}${ok ? 'modelde de kısalıyor' : L.tbNo || 'modelde kısalmıyor (düz çizgi yaklaşımı)'}</small><b class="${ok ? 'mv-sh' : 'mv-dim'}">${pct(x.d)}</b></li>`;
+        return `<li><span lang="la">${esc(x.la)}</span><small>${x.side ? `<span lang="de">${esc(x.side)}</span> · ` : ''}${ok ? tx('modelde de kısalıyor', 'also shortens in the model') : L.tbNo || tx('modelde kısalmıyor (düz çizgi yaklaşımı)', 'does not shorten in the model (straight-line approximation)')}</small><b class="${ok ? 'mv-sh' : 'mv-dim'}">${pct(x.d)}</b></li>`;
       }).join('')}</ul>`;
       if (L.tbNote) h += L.tbNote(mv);
-    } else if (mv) h += '<p class="mv-dim">Bu hareket için ders kitabı kas listesi yok.</p>';
+    } else if (mv) h += `<p class="mv-dim">${tx('Bu hareket için ders kitabı kas listesi yok.', 'No textbook muscle list for this movement.')}</p>`;
     return h;
   }
   // ders kitabı satırı -> boy değişimi. Kol / bacak: kas adı; gövde: { n, la, side } (beidseitig: iki yanın ortalaması)
@@ -532,7 +535,7 @@ function createLimb(L, { stage, model, state, refresh, defer, viewLayers, endStu
   // Bu duruşta gizlenen kaslar: eklemi sardıkları için bugünkü bükme yöntemiyle perde gibi geriliyorlar
   function hiddenHTML() {
     const h = (skins || []).filter(x => x.bad && !x.joint).map(x => x.la + (x.sd ? ' ' + SIDE_DE[x.sd] : '')).concat(hiddenNames);
-    return h.length ? `Bu duruşta çizilemeyen kaslar (${h.length}): <span lang="la">${h.map(esc).join(', ')}</span>. Eklemi sardıkları için bugünkü yöntemle bozuluyorlar; boy değişimleri yine listelerde.` : 'Bu duruşta bütün ' + L.what + ' kasları çiziliyor.';
+    return h.length ? tx(`Bu duruşta çizilemeyen kaslar (${h.length}): <span lang="la">${h.map(esc).join(', ')}</span>. Eklemi sardıkları için bugünkü yöntemle bozuluyorlar; boy değişimleri yine listelerde.`, `Muscles that cannot be drawn in this pose (${h.length}): <span lang="la">${h.map(esc).join(', ')}</span>. They wrap the joint, so the current method distorts them; their length changes are still in the lists.`) : tx('Bu duruşta bütün ' + L.what + ' kasları çiziliyor.', `All ${WHAT_EN[L.key]} muscles are drawn in this pose.`);
   }
   // Tıklanan kas: bükülmüş ağlar ışınla sınanır (yalnız tıklamada; ağın sınır küresi o an yeniden hesaplanır)
   function pickMuscle(x, y, id) {
@@ -555,27 +558,27 @@ function createLimb(L, { stage, model, state, refresh, defer, viewLayers, endStu
     K.fk(KM, pose, out); updateSkins(); stage.requestRender(); live(true);
   }
   function pickHTML() {
-    if (!picked) return '<p class="mv-dim">Bir kasa tıkla: adı ve boy değişimi burada görünür.</p>';
+    if (!picked) return `<p class="mv-dim">${tx('Bir kasa tıkla: adı ve boy değişimi burada görünür.', 'Click a muscle: its name and length change appear here.')}</p>`;
     const l = picked.li === undefined ? null : lines[picked.li], L0 = l ? baseLen[picked.li] : 0, d = L0 > 0 ? (lenOf(out, l.len) - L0) / L0 : 0;
-    return `<p class="mv-picked"><b lang="la">${esc(picked.la)}</b>${l?.de ? ` <small lang="de">${esc(l.de)}</small>` : ''}<br>Boy değişimi: <b class="${d < 0 ? 'mv-sh' : 'mv-lo'}">${pct(d)}</b>${picked.bad ? ' · bu duruşta çizilemiyor' : ''}</p>${MU?.muscles?.[picked.name] ? cardHTML([MU.muscles[picked.name]]) : ''}`;
+    return `<p class="mv-picked"><b lang="la">${esc(picked.la)}</b>${l?.de ? ` <small lang="de">${esc(l.de)}</small>` : ''}<br>${tx('Boy değişimi:', 'Length change:')} <b class="${d < 0 ? 'mv-sh' : 'mv-lo'}">${pct(d)}</b>${picked.bad ? tx(' · bu duruşta çizilemiyor', ' · cannot be drawn in this pose') : ''}</p>${MU?.muscles?.[picked.name] ? cardHTML([MU.muscles[picked.name]]) : ''}`;
   }
   function panelHTML() {
-    if (!D) return '<p class="htext">' + L.chip + ' modu yükleniyor…</p>';
+    if (!D) return '<p class="htext">' + tx(L.chip + ' modu yükleniyor…', 'Loading ' + L.chip.toLowerCase() + ' mode…') + '</p>';
     const mvBy = new Map(D.movements.map(m => [m.key, m]));
     const groups = GROUPS.map(([title, sl, keys]) => `<div class="mv-g"><h4 lang="de">${title}</h4>${sl.map(s =>
       `<label class="mv-s"><span lang="de">${esc(s[1])}</span><output id="mv-o-${s[0]}">${valText(s[0])}</output><input type="range" data-mvc="${s[0]}" min="${s[2]}" max="${s[3]}" step="1" value="${Math.round(pose[s[0]])}"></label>`).join('')}
       <div class="mv-plays">${keys.map(k => mvBy.get(k)).filter(Boolean).map(m => `<button data-mvp="${m.key}" class="${mv === m ? 'active' : ''}" title="${esc(m.tr || '')}" lang="de">▶ ${esc(m.de)}</button>`).join('')}</div></div>`).join('');
     return `
-      <div class="chips"><span class="chip loco">${L.chip}</span><span class="chip dim">${L.side} · geometrik model</span></div>
+      <div class="chips"><span class="chip loco">${L.chip}</span><span class="chip dim">${L.side} · ${tx('geometrik model', 'geometric model')}</span></div>
       <p class="htext">${esc(L.help)}</p>
       <p class="htext mv-read" id="mv-read" lang="de">${readHTML()}</p>
-      <div class="btns"><button data-mva="neutral" title="Neutral-Null sıfır duruşu">Nötr duruş</button><button data-mva="rest" title="Modelin kendi duruşu">Model duruşu</button></div>
+      <div class="btns"><button data-mva="neutral" title="${tx('Neutral-Null sıfır duruşu', 'Neutral-Null zero position')}">${tx('Nötr duruş', 'Neutral pose')}</button><button data-mva="rest" title="${tx('Modelin kendi duruşu', 'The model’s own pose')}">${tx('Model duruşu', 'Model pose')}</button></div>
       ${groups}
       <div id="mv-pick">${pickHTML()}</div>
       <div id="mv-lists">${listsHTML()}</div>
-      ${L.note ? `<p class="htext mv-note">${esc(L.note(D))}</p>` : `<p class="htext mv-note">Geometrik bir modeldir, fizik değildir: kas boyu, origo ile insersiyo arasındaki orta çizgiden hesaplanır ve eklemi saran kaslarda yanılabilir. Çizilen kaslar kısalınca turuncuya, uzayınca maviye döner (başlangıca göre) ve kısaldıkça kalınlaşır (hacim korunumu, yaklaşık). Bağlar ve eklem kapsülleri de ${L.key === 'arm' ? 'kolla' : 'bacakla'} birlikte bükülür; ağı bozulan bağ ya da kapsül o duruşta gizlenir.</p>`}
-      ${skins?.length ? `<p class="htext mv-note" id="mv-hidden">${hiddenHTML()}</p>` : L.key !== 'leg' ? '<p class="htext mv-note">Kas ağları yüklenemedi: kaslar çizilmiyor, boy değişimleri listelerde.</p>' : ''}
-      <div class="btns"><button data-mva="exit" title="${L.chip} modundan çık (Esc)">Moddan çık</button></div>`;
+      ${L.note ? `<p class="htext mv-note">${esc(L.note(D))}</p>` : `<p class="htext mv-note">${tx(`Geometrik bir modeldir, fizik değildir: kas boyu, origo ile insersiyo arasındaki orta çizgiden hesaplanır ve eklemi saran kaslarda yanılabilir. Çizilen kaslar kısalınca turuncuya, uzayınca maviye döner (başlangıca göre) ve kısaldıkça kalınlaşır (hacim korunumu, yaklaşık). Bağlar ve eklem kapsülleri de ${L.key === 'arm' ? 'kolla' : 'bacakla'} birlikte bükülür; ağı bozulan bağ ya da kapsül o duruşta gizlenir.`, `A geometric model, not physics: muscle length is computed from the center line between origin and insertion and can be off for muscles that wrap a joint. Drawn muscles turn orange when they shorten and blue when they lengthen (relative to the start) and get thicker as they shorten (volume conservation, approximate). Ligaments and joint capsules bend with the ${L.key === 'arm' ? 'arm' : 'leg'} too; a ligament or capsule whose mesh distorts is hidden in that pose.`)}</p>`}
+      ${skins?.length ? `<p class="htext mv-note" id="mv-hidden">${hiddenHTML()}</p>` : L.key !== 'leg' ? `<p class="htext mv-note">${tx('Kas ağları yüklenemedi: kaslar çizilmiyor, boy değişimleri listelerde.', 'Could not load the muscle meshes: muscles are not drawn; length changes are in the lists.')}</p>` : ''}
+      <div class="btns"><button data-mva="exit" title="${tx(`${L.chip} modundan çık (Esc)`, `Exit ${L.chip.toLowerCase()} mode (Esc)`)}">${tx('Moddan çık', 'Exit mode')}</button></div>`;
   }
   // Sürükleme ve oynatma sırasında panel yeniden kurulmaz: yalnız değişen düğümler yazılır
   function live(force) {

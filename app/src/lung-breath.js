@@ -89,6 +89,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { hex, centerOf } from './study.js';
 import { hiddenMat, std, basic, V, box, sphere, tag, createPicker, meshesOf } from './micro-kit.js';
 
@@ -379,7 +380,7 @@ export function createBreath({ stage, model, state, root, labels, ui, refresh, i
       })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn('solunum verisi yüklenemedi:', e); ui?.notify?.('Solunum sekmesinin verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn('solunum verisi yüklenemedi:', e); ui?.notify?.(tx('Solunum sekmesinin verisi yüklenemedi', 'Could not load the Respiration tab data')); }
         throw e;
       });
     return loading;
@@ -1014,13 +1015,13 @@ export function createBreath({ stage, model, state, root, labels, ui, refresh, i
   function itemHTML(x) {
     const on = n.part === x.key;
     return `<div class="mk-item${on ? ' on' : ''}" data-brp="${esc(x.key)}">
-      <div class="mk-h"${on ? ' data-bra="close" title="Kapat"' : ''}>${COL[x.key] ? sw(COL[x.key]) : ''}<b lang="de">${esc(x.name_de || x.key)}</b>${x.value ? `<small lang="de">${esc(x.value)}</small>` : ''}</div>
-      ${on ? `<p>${esc(x.tr || '')}</p>${facts_(x.facts_de)}${x.tip ? `<div class="tip">${esc(x.tip)}</div>` : ''}` : ''}</div>`;
+      <div class="mk-h"${on ? ` data-bra="close" title="${tx('Kapat', 'Close')}"` : ''}>${COL[x.key] ? sw(COL[x.key]) : ''}<b lang="de">${esc(x.name_de || x.key)}</b>${x.value ? `<small lang="de">${esc(x.value)}</small>` : ''}</div>
+      ${on ? `<p data-content>${esc(x.tr || '')}</p>${facts_(x.facts_de)}${x.tip ? `<div class="tip" data-content>${esc(x.tip)}</div>` : ''}` : ''}</div>`;
   }
   const listHTML = g => { const t = PART_GROUPS.find(p => p[0] === g)[1]; return `<div class="ch-title" lang="de">${t}</div><div class="mk-list">${arr(g).map(itemHTML).join('')}</div>`; };
   const valuesHTML = () => (arr('values').length ? `<details class="mk-more"><summary lang="de">Kennwerte der Atmung</summary>
-      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
-  const ctlHTML = () => `<div class="hc-ctl"><button data-bra="play" id="br-play" class="${n.playing ? 'active' : ''}" title="Oynat / durdur">${n.playing ? '❚❚ Durdur' : '▶ Oynat'}</button><span id="br-live" class="hc-time" lang="de"></span></div>`;
+      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
+  const ctlHTML = () => `<div class="hc-ctl"><button data-bra="play" id="br-play" class="${n.playing ? 'active' : ''}" title="${tx('Oynat / durdur', 'Play / pause')}">${n.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button><span id="br-live" class="hc-time" lang="de"></span></div>`;
   const lungLine = P => `V<sub>T</sub> ${fmt(P.vt)} · IRV ${fmt(P.irv)} · ERV ${fmt(P.erv)} · RV ${fmt(P.rv)} · VC ${fmt(P.vc)} · FRC ${fmt(P.frc)} · TLC ${fmt(P.tlc)} l · FEV<sub>1</sub> ${fmt(P.fev1)} l (${Math.round(P.tiff)} %)`;
   const bloodLine = P => `P<sub>a</sub>O₂ ${fmt(P.pao2)} · P<sub>a</sub>CO₂ ${fmt(P.paco2)} mmHg · SaO₂${P.hbAvail < 1 ? ' (funktionell)' : ''} ${Math.round(sat(P, P.pao2))} % · S<sub>v̄</sub>O₂ ${Math.round(sat(P, P.pvo2))} % · CaO₂ ${fmt(content(P, P.pao2))} ml/dl`;
   function mechHTML() {
@@ -1028,7 +1029,8 @@ export function createBreath({ stage, model, state, root, labels, ui, refresh, i
     return `${ctlHTML()}${plotHTML('spiro', P, { sel })}${plotHTML(second, P, { salt: sel === 'surface' })}
       <p class="ch-note" lang="de">${lungLine(P)}</p>
       <div class="ch-title" lang="de">${esc(D.title_de || '')}</div>
-      <p class="htext dim small">Bir hacme ya da mekanik öğesine tıkla (listeden, etiketten, 3B alandan ya da spirogramın sağındaki köşeli ayraçlardan). Sahne spirogramı izler: sakin soluk, maksimal inspirasyon ve ekspirasyon; eğri üzerinde sürüklenebilir.</p>
+      <p class="htext dim small">${tx('Bir hacme ya da mekanik öğesine tıkla (listeden, etiketten, 3B alandan ya da spirogramın sağındaki köşeli ayraçlardan). Sahne spirogramı izler: sakin soluk, maksimal inspirasyon ve ekspirasyon; eğri üzerinde sürüklenebilir.',
+        'Click a volume or a mechanics item (in the list, on a label, in the 3D view or on the brackets to the right of the spirogram). The scene follows the spirogram: quiet breathing, maximal inspiration and expiration; you can drag along the curve.')}</p>
       ${listHTML('volumes')}${listHTML('mechanics')}${valuesHTML()}`;
   }
   function gasHTML() {
@@ -1037,33 +1039,36 @@ export function createBreath({ stage, model, state, root, labels, ui, refresh, i
       <p class="ch-note" lang="de">${bloodLine(P)}</p>
       <div class="ch-title" lang="de">Weg von O₂ und CO₂</div>
       <ol class="flowlist ch-steps">${arr('path').map(x => `<li data-brs="${esc(x.key)}" class="${n.step === x.key ? 'on' : ''}" lang="de">${esc(x.de)}</li>`).join('')}</ol>
-      ${s ? `<div class="ch-card"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">PO₂ ${esc(s.po2 || '')} · PCO₂ ${esc(s.pco2 || '')}</div><p>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}</div>
-        <div class="hc-ctl"><button data-bra="prev"${i <= 0 ? ' disabled' : ''}>◀ Önceki</button><button data-bra="next"${i >= arr('path').length - 1 ? ' disabled' : ''}>Sonraki ▶</button></div>`
-      : '<p class="htext dim">Bir adım seç: oksijenin ve karbondioksitin yolu adım adım, her adımda tipik kısmi basınçlarla; sahnede o adımın O₂ (kırmızı) ve CO₂ (mavi) noktaları akar. Beyaz halkalı eritrosit eğrilerin imlecidir.</p>'}
+      ${s ? `<div class="ch-card"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">PO₂ ${esc(s.po2 || '')} · PCO₂ ${esc(s.pco2 || '')}</div><p data-content>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}</div>
+        <div class="hc-ctl"><button data-bra="prev"${i <= 0 ? ' disabled' : ''}>${tx('◀ Önceki', '◀ Previous')}</button><button data-bra="next"${i >= arr('path').length - 1 ? ' disabled' : ''}>${tx('Sonraki ▶', 'Next ▶')}</button></div>`
+      : `<p class="htext dim">${tx('Bir adım seç: oksijenin ve karbondioksitin yolu adım adım, her adımda tipik kısmi basınçlarla; sahnede o adımın O₂ (kırmızı) ve CO₂ (mavi) noktaları akar. Beyaz halkalı eritrosit eğrilerin imlecidir.',
+        'Pick a step: the path of oxygen and carbon dioxide step by step, with typical partial pressures at each step; in the scene the O₂ (red) and CO₂ (blue) dots of that step flow. The red blood cell with a white ring is the cursor of the curves.')}</p>`}
       ${listHTML('gas')}`;
   }
   function modHTML() {
     const m = modOf(n.mod), M0 = m ? MODS[m.key] : null, P = curP(), mk = marks();
     const groups = MOD_GROUPS.map(([g, t]) => `<div class="ch-sub" lang="de">${t}</div><div class="ch-mods">${arr(g).map(x => `<button data-brm="${esc(x.key)}" class="${n.mod === x.key ? 'on' : ''}" lang="de" title="${esc(x.de)}">${esc(btnName(x.de))}</button>`).join('')}</div>`).join('');
-    if (!m) return `${groups}<p class="htext dim">Bir etki seç: hedefi sahnede işaretlenir (✕ azalır / bozulur, ↑ artar), eğri normal eğriyle (kesik çizgi) karşılaştırılır; kartta akciğer fonksiyonu ve kan bulguları.</p>`;
+    if (!m) return `${groups}<p class="htext dim">${tx('Bir etki seç: hedefi sahnede işaretlenir (✕ azalır / bozulur, ↑ artar), eğri normal eğriyle (kesik çizgi) karşılaştırılır; kartta akciğer fonksiyonu ve kan bulguları.',
+      'Pick an influence: its target is marked in the scene (✕ reduced / impaired, ↑ increased), and the curve is compared with the normal curve (dashed); the card lists lung function and blood findings.')}</p>`;
     const plots = (M0?.plots || []).map(k => plotHTML(k, P, { cmp: true, tg: mk, content: !!P.content, sat: P.content && P.hbAvail === 1 })).join('');
     const lungK = (M0?.plots || []).some(k => ['fv', 'fe', 'pv', 'press'].includes(k)), bloodK = (M0?.plots || []).some(k => ['cap', 'odc'].includes(k));
     const nums = `${lungK ? `<p class="ch-note" lang="de">${lungLine(P)}<br><span class="dim">normal: ${lungLine(NP)}</span></p>` : ''}${bloodK || !lungK ? `<p class="ch-note" lang="de">${bloodLine(P)}<br><span class="dim">normal: ${bloodLine(NP)}</span></p>` : ''}`;
     const chip = ([k, d]) => { const x = partOf(k), q = markQ(k); return `<button class="ch-chip br-chip${n.part === k ? ' on' : ''}" data-brp="${esc(k)}" lang="de">${COL[k] ? sw(COL[k]) : ''}${esc(x?.name_de || k)} <b class="${d < 0 ? 'ch-x' : 'ch-up'}">${d < 0 ? '✕' : '↑'}</b>${q ? ` <small>${q}</small>` : ''}</button>`; };
     return `${groups}${ctlHTML()}${plots}${nums}
-      <div class="ch-card"><b lang="de">${esc(m.de)}</b><p>${esc(m.tr || '')}</p>${M0?.note ? `<p class="ch-note">${esc(M0.note)}</p>` : ''}
+      <div class="ch-card"><b lang="de">${esc(m.de)}</b><p data-content>${esc(m.tr || '')}</p>${M0?.note ? `<p class="ch-note" data-content>${esc(M0.note)}</p>` : ''}
         ${sub('Lungenfunktion', facts_(m.lung_de))}${sub('Blut', facts_(m.blood_de))}
         ${sub('Angriffspunkt', `<div class="ch-chips">${Object.entries(mk).map(chip).join('')}</div>`)}
         <p class="ch-note" lang="de">✕ vermindert / gestört · ↑ erhöht / gesteigert</p>
-        ${m.tip ? `<div class="tip">${esc(m.tip)}</div>` : ''}</div>
+        ${m.tip ? `<div class="tip" data-content>${esc(m.tip)}</div>` : ''}</div>
       ${n.part && partOf(n.part) ? `<div class="mk-list br-partcard">${itemHTML(partOf(n.part))}</div>` : ''}`;
   }
   function html() {
-    if (!D) return `<p class="htext dim">${failed ? 'Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-bra="retry">Yeniden dene</button>' : 'Yükleniyor…'}</p>`;
+    if (!D) return `<p class="htext dim">${failed ? `${tx('Bu sekmenin verisi yüklenemedi.', 'Could not load the data for this tab.')} <button class="btnlink" data-bra="retry">${tx('Yeniden dene', 'Retry')}</button>` : tx('Yükleniyor…', 'Loading…')}</p>`;
     n.liveKey = '';
     for (const k of Object.keys(maps)) delete maps[k];
     const views = `<div class="seg small ch-views">${VIEWS.map(([k, t]) => `<button data-brv="${k}" class="${n.view === k ? 'active' : ''}" lang="de">${t}</button>`).join('')}</div>`;
-    const chips = `<div class="chips"><span class="chip" title="Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Eğriler ders kitabı biçimindedir (küçük bir parametre modeli), ölçüm değildir.">Şematik çizim, ders kitabı eğrisi: ölçüm değil</span>${D.placeholder ? '<span class="chip dim">Geçici içerik (yer tutucu)</span>' : ''}</div>`;
+    const chips = `<div class="chips"><span class="chip" title="${tx('Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Eğriler ders kitabı biçimindedir (küçük bir parametre modeli), ölçüm değildir.',
+      'The scene is a diagram drawn in code, not to scale. The curves are textbook shapes (a small parameter model), not measurements.')}">${tx('Şematik çizim, ders kitabı eğrisi: ölçüm değil', 'Schematic drawing, textbook curves: not a measurement')}</span>${D.placeholder ? `<span class="chip dim">${tx('Geçici içerik (yer tutucu)', 'Temporary content (placeholder)')}</span>` : ''}</div>`;
     const body = n.view === 'mech' ? mechHTML() : n.view === 'gas' ? gasHTML() : modHTML();
     return `${views}${chips}${body}`;
   }
@@ -1107,7 +1112,7 @@ export function createBreath({ stage, model, state, root, labels, ui, refresh, i
       return clamp01((x - 30) / 214 * NORM.contact / P.contact) * gasLoop(P).dl * 0.999; };
     const wasPlaying = n.playing;
     n.playing = false; n.t = toT(e); n.liveKey = '';
-    const pb = document.getElementById('br-play'); if (pb) { pb.textContent = '▶ Oynat'; pb.classList.remove('active'); }
+    const pb = document.getElementById('br-play'); if (pb) { pb.textContent = tx('▶ Oynat', '▶ Play'); pb.classList.remove('active'); }
     try { svg.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ }
     const move = ev => { n.t = toT(ev); n.liveKey = ''; };
     const up = () => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); if (wasPlaying) refresh(); };

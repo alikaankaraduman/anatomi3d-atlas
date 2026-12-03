@@ -7,14 +7,15 @@
 // duvarındaki büyüteç halkasından sahneye iki çizgi gider; öbür basamaklarda kalp gizlenir.
 import * as THREE from 'three';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { centerOf, anchorOf } from './study.js';
 import { createMicroView } from './micro-view.js';
 import { SCENES } from './heart-micro-scenes.js';
 
 // sahnenin neyi çizdiğine dair kısa not (basamak anahtarı -> metin): çizim verideki genel anlatımdan dar olduğunda
 const DRAWN = {
-  conduct: 'Çizimde dört örnek yan yana durur; gerçekte kalbin farklı yerlerindedirler.',
-  valve: 'Çizilen: bir Segelklappe (AV kapak) ve tutunduğu Anulus fibrosus. Elastik tabaka burada kulakçık yüzündedir (Lamina atrialis), Fibrosa karıncık yüzünde; Taschenklappen\'de elastik tabaka karıncık yüzündedir (Lamina ventricularis), Fibrosa arter yüzünde.',
+  conduct: tx('Çizimde dört örnek yan yana durur; gerçekte kalbin farklı yerlerindedirler.', 'The drawing shows four examples side by side; in reality they lie in different parts of the heart.'),
+  valve: tx('Çizilen: bir Segelklappe (AV kapak) ve tutunduğu Anulus fibrosus. Elastik tabaka burada kulakçık yüzündedir (Lamina atrialis), Fibrosa karıncık yüzünde; Taschenklappen\'de elastik tabaka karıncık yüzündedir (Lamina ventricularis), Fibrosa arter yüzünde.', 'Drawn: one Segelklappe (AV valve) and the Anulus fibrosus it attaches to. Here the elastic layer faces the atrium (Lamina atrialis) and the Fibrosa faces the ventricle; in Taschenklappen the elastic layer faces the ventricle (Lamina ventricularis) and the Fibrosa faces the artery.'),
 };
 // sahne etiketlerinin kısa adları (öğe anahtarı -> ad); olmayanlarda verideki ad kullanılır
 const LAB = {
@@ -35,7 +36,7 @@ const compareHTML = D => {
 const infarctHTML = D => {
   const rows = D.infarct || []; if (!rows.length) return '';
   return `<details class="mk-more"><summary lang="de">Myokardinfarkt: histologischer Zeitverlauf</summary>
-      <table class="cnfacts mk-clin">${rows.map(r => `<tr><td lang="de">${esc(r.t_de)}</td><td><span lang="de">${esc(r.de || '')}</span>${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>`;
+      <table class="cnfacts mk-clin">${rows.map(r => `<tr><td lang="de">${esc(r.t_de)}</td><td><span lang="de">${esc(r.de || '')}</span>${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>`;
 };
 
 // sets(): heart.js'in yapı kümeleri ({ all: kimlikler, core: kalp ve koronerler, chambers: odacık duvarları })

@@ -94,6 +94,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { esc } from './text.js';
+import { tx } from './uilang.js';
 import { hex, centerOf } from './study.js';
 import { hiddenMat, std, basic, V, box, sphere, tag, createPicker, meshesOf } from './micro-kit.js';
 
@@ -321,7 +322,7 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
       })
       .catch(e => {
         loading = null;
-        if (e?.name !== 'AbortError') { failed = true; console.warn('safra verisi yüklenemedi:', e); ui?.notify?.('Safra sekmesinin verisi yüklenemedi'); }
+        if (e?.name !== 'AbortError') { failed = true; console.warn('safra verisi yüklenemedi:', e); ui?.notify?.(tx('Safra sekmesinin verisi yüklenemedi', 'Could not load the Bile tab data')); }
         throw e;
       });
     return loading;
@@ -893,14 +894,14 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
   function itemHTML(x) {
     const on = n.part === x.key;
     return `<div class="mk-item${on ? ' on' : ''}" data-blp="${esc(x.key)}">
-      <div class="mk-h"${on ? ' data-bla="close" title="Kapat"' : ''}><b lang="de">${esc(x.name_de || x.key)}</b>${x.value ? `<small lang="de">${esc(x.value)}</small>` : ''}</div>
-      ${on ? `<p>${esc(x.tr || '')}</p>${facts_(x.facts_de)}${x.tip ? `<div class="tip">${esc(x.tip)}</div>` : ''}` : ''}</div>`;
+      <div class="mk-h"${on ? ` data-bla="close" title="${tx('Kapat', 'Close')}"` : ''}><b lang="de">${esc(x.name_de || x.key)}</b>${x.value ? `<small lang="de">${esc(x.value)}</small>` : ''}</div>
+      ${on ? `<p data-content>${esc(x.tr || '')}</p>${facts_(x.facts_de)}${x.tip ? `<div class="tip" data-content>${esc(x.tip)}</div>` : ''}` : ''}</div>`;
   }
   const listHTML = g => { const t = PART_GROUPS.find(p => p[0] === g)[1]; return `<div class="ch-title" lang="de">${t}</div><div class="mk-list">${arr(g).map(itemHTML).join('')}</div>`; };
   const valuesHTML = () => (arr('values').length ? `<details class="mk-more"><summary lang="de">Kennwerte: Bilirubin und Galle</summary>
-      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
-  const ctlHTML = () => `<div class="hc-ctl"><button data-bla="play" id="bl-play" class="${n.playing ? 'active' : ''}" title="Oynat / durdur">${n.playing ? '❚❚ Durdur' : '▶ Oynat'}</button><span id="bl-live" class="hc-time" lang="de"></span></div>`;
-  const stepNav = (L, i) => `<div class="hc-ctl"><button data-bla="prev"${i <= 0 ? ' disabled' : ''}>◀ Önceki</button><button data-bla="next"${i >= L.length - 1 ? ' disabled' : ''}>Sonraki ▶</button></div>`;
+      <table class="cnfacts mk-clin">${arr('values').map(r => `<tr><td lang="de">${esc(r.de)}</td><td><b lang="de">${esc(r.value)}</b>${r.tr ? `<br><small data-content>${esc(r.tr)}</small>` : ''}</td></tr>`).join('')}</table></details>` : '');
+  const ctlHTML = () => `<div class="hc-ctl"><button data-bla="play" id="bl-play" class="${n.playing ? 'active' : ''}" title="${tx('Oynat / durdur', 'Play / pause')}">${n.playing ? tx('❚❚ Durdur', '❚❚ Pause') : tx('▶ Oynat', '▶ Play')}</button><span id="bl-live" class="hc-time" lang="de"></span></div>`;
+  const stepNav = (L, i) => `<div class="hc-ctl"><button data-bla="prev"${i <= 0 ? ' disabled' : ''}>${tx('◀ Önceki', '◀ Previous')}</button><button data-bla="next"${i >= L.length - 1 ? ' disabled' : ''}>${tx('Sonraki ▶', 'Next ▶')}</button></div>`;
   function bilHTML() {
     const L = arr('path'), s = stepOf(n.step, 'bil'), i = L.findIndex(x => x.key === n.step);
     return `${ctlHTML()}<div class="ch-plotbox">${labSVG(NORMAL_LAB, false)}</div>
@@ -908,8 +909,9 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
       <div class="ch-title" lang="de">${esc(D.title_de || '')}</div>
       <div class="ch-title" lang="de">Weg des Bilirubins</div>${formLegend()}
       <ol class="flowlist ch-steps bl-steps">${L.map(x => `<li data-bls="${esc(x.key)}" class="${n.step === x.key ? 'on' : ''}" lang="de">${sw(formOf(x.form).c)}${esc(x.de)}${x.where ? ` <small>${esc(x.where)}</small>` : ''}</li>`).join('')}</ol>
-      ${s ? `<div class="ch-card bl-stepcard"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">${esc(s.where || '')} · Form: ${sw(formOf(s.form).c)}${formOf(s.form).de}</div><p>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}</div>${stepNav(L, i)}`
-      : '<p class="htext dim small">Bir adım seç: bilirubinin yolu adım adım; sahnede molekül (beyaz halkalı küre) o adımda dolaşır, rengi bilirubinin o adımdaki biçimidir. Bir öğeye tıkla (listeden, etiketten ya da 3B alandan); dalak ve kan damarı da adımlarını seçer.</p>'}
+      ${s ? `<div class="ch-card bl-stepcard"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">${esc(s.where || '')} · Form: ${sw(formOf(s.form).c)}${formOf(s.form).de}</div><p data-content>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}</div>${stepNav(L, i)}`
+      : `<p class="htext dim small">${tx('Bir adım seç: bilirubinin yolu adım adım; sahnede molekül (beyaz halkalı küre) o adımda dolaşır, rengi bilirubinin o adımdaki biçimidir. Bir öğeye tıkla (listeden, etiketten ya da 3B alandan); dalak ve kan damarı da adımlarını seçer.',
+        'Pick a step: the path of bilirubin step by step; in the scene the molecule (sphere with a white ring) moves through that step, and its color is the form of bilirubin at that step. Click an item (in the list, on a label or in the 3D view); the spleen and the blood vessel also select their steps.')}</p>`}
       ${listHTML('bilirubin')}${valuesHTML()}`;
   }
   function acidHTML() {
@@ -918,8 +920,9 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
       <p class="ch-note" lang="de">Galle ${NUM.bile} · Gallenblase ${NUM.gb} · Pool ${NUM.pool} · ${NUM.cycles} Zyklen · Rückresorption ${NUM.reabs} · Verlust = Neusynthese ${NUM.loss}</p>
       <div class="ch-title" lang="de">Enterohepatischer Kreislauf</div>
       <ol class="flowlist ch-steps bl-steps">${L.map((x, j) => `<li data-blc="${esc(x.key)}" class="${n.step === x.key ? 'on' : ''}" lang="de">${sw(CYC_COL[j % 6])}${esc(x.de)}${x.amount ? ` <small>${esc(x.amount)}</small>` : ''}</li>`).join('')}</ol>
-      ${s ? `<div class="ch-card bl-stepcard"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">${esc(s.where || '')}${s.amount ? ` · ${esc(s.amount)}` : ''}</div><p>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}</div>${stepNav(L, i)}`
-      : '<p class="htext dim small">Bir adım seç (listeden ya da halkanın yaylarından): safra asitleri halka boyunca akar, seçili adımın miktarı sahnede ve kartta. Bir öğeye tıkla (listeden, etiketten ya da 3B alandan); mide çıkışı "Mahlzeit" adımını seçer.</p>'}
+      ${s ? `<div class="ch-card bl-stepcard"><b lang="de">${esc(s.de)}</b><div class="ch-ex" lang="de">${esc(s.where || '')}${s.amount ? ` · ${esc(s.amount)}` : ''}</div><p data-content>${esc(s.tr || '')}</p>${s.tip ? `<div class="tip" data-content>${esc(s.tip)}</div>` : ''}</div>${stepNav(L, i)}`
+      : `<p class="htext dim small">${tx('Bir adım seç (listeden ya da halkanın yaylarından): safra asitleri halka boyunca akar, seçili adımın miktarı sahnede ve kartta. Bir öğeye tıkla (listeden, etiketten ya da 3B alandan); mide çıkışı "Mahlzeit" adımını seçer.',
+        'Pick a step (in the list or on the arcs of the cycle): bile acids flow around the cycle, and the amount at the selected step is shown in the scene and on the card. Click an item (in the list, on a label or in the 3D view); the stomach outlet selects the "Mahlzeit" step.')}</p>`}
       ${listHTML('acids')}${valuesHTML()}`;
   }
   function modHTML() {
@@ -928,12 +931,13 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
     const J = arr('jaundice'), rest = J.filter(x => !TYPES.includes(x.type));
     const groups = `<div class="ch-sub" lang="de">${MOD_GROUPS[0][1]}</div>${TYPES.map(ty => { const l = J.filter(x => x.type === ty); return l.length ? `<div class="bl-tyh" lang="de">${TYPE_HEAD[ty]}</div><div class="ch-mods">${l.map(btn).join('')}</div>` : ''; }).join('')}${rest.length ? `<div class="ch-mods">${rest.map(btn).join('')}</div>` : ''}
       <div class="ch-sub" lang="de">${MOD_GROUPS[1][1]}</div><div class="ch-mods">${arr('bileacid').map(btn).join('')}</div>`;
-    if (!m) return `${groups}<p class="htext dim">Bir etki seç: hedefi sahnede işaretlenir (✕ azalır / bozulur, ↑ artar). İkterde laboratuvar tablosu normal değerlerle (kesik çizgi, "normal" sütunu) karşılaştırılır; safra asidi bozukluklarında halkada kesilen ya da artan kol işaretlenir.</p>`;
+    if (!m) return `${groups}<p class="htext dim">${tx('Bir etki seç: hedefi sahnede işaretlenir (✕ azalır / bozulur, ↑ artar). İkterde laboratuvar tablosu normal değerlerle (kesik çizgi, "normal" sütunu) karşılaştırılır; safra asidi bozukluklarında halkada kesilen ya da artan kol işaretlenir.',
+      'Pick an influence: its target is marked in the scene (✕ reduced / impaired, ↑ increased). For jaundice the lab table is compared with normal values (dashed line, "normal" column); for bile acid disorders the cycle marks the interrupted or increased limb.')}</p>`;
     const chip = ([k, d]) => { const x = partOf(k), q = markQ(k); return `<button class="ch-chip bl-chip${n.part === k ? ' on' : ''}" data-blp="${esc(k)}" lang="de">${esc(x?.name_de || k)} <b class="${d < 0 ? 'ch-x' : 'ch-up'}">${d < 0 ? '✕' : '↑'}</b>${q ? ` <small>${esc(q)}</small>` : ''}</button>`; };
-    const card = body => `<div class="ch-card"><b lang="de">${esc(m.de)}</b><p>${esc(m.tr || '')}</p>${M.note ? `<p class="ch-note">${esc(M.note)}</p>` : ''}${body}
+    const card = body => `<div class="ch-card"><b lang="de">${esc(m.de)}</b><p data-content>${esc(m.tr || '')}</p>${M.note ? `<p class="ch-note" data-content>${esc(M.note)}</p>` : ''}${body}
         ${sub('Angriffspunkt', Object.keys(mk).length ? `<div class="ch-chips">${Object.entries(mk).map(chip).join('')}</div>` : '')}
         <p class="ch-note" lang="de">✕ vermindert / gestört · ↑ erhöht / gesteigert</p>
-        ${m.tip ? `<div class="tip">${esc(m.tip)}</div>` : ''}</div>`;
+        ${m.tip ? `<div class="tip" data-content>${esc(m.tip)}</div>` : ''}</div>`;
     const partCard = n.part && partOf(n.part) ? `<div class="mk-list bl-partcard">${itemHTML(partOf(n.part))}</div>` : '';
     if (g === 'jaundice') {
       const ty = TYPES.includes(m.type) ? m.type : null;
@@ -947,11 +951,12 @@ export function createBile({ stage, model, state, root, labels, ui, refresh, isO
       ${card(sub('Mechanismus und Folgen', facts_(m.effect_de)))}${partCard}`;
   }
   function html() {
-    if (!D) return `<p class="htext dim">${failed ? 'Bu sekmenin verisi yüklenemedi. <button class="btnlink" data-bla="retry">Yeniden dene</button>' : 'Yükleniyor…'}</p>`;
+    if (!D) return `<p class="htext dim">${failed ? `${tx('Bu sekmenin verisi yüklenemedi.', 'Could not load the data for this tab.')} <button class="btnlink" data-bla="retry">${tx('Yeniden dene', 'Retry')}</button>` : tx('Yükleniyor…', 'Loading…')}</p>`;
     n.liveKey = '';
     for (const k of Object.keys(maps)) delete maps[k];
     const views = `<div class="seg small ch-views">${VIEWS.map(([k, t]) => `<button data-blv="${k}" class="${n.view === k ? 'active' : ''}" lang="de">${t}</button>`).join('')}</div>`;
-    const chips = `<div class="chips"><span class="chip" title="Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Laboratuvar tablosu ve halka ders kitabı biçimindedir (şematik değerler), ölçüm değildir.">Şematik çizim ve tablo: ölçüm değil</span>${D.placeholder ? '<span class="chip dim">Geçici içerik (yer tutucu)</span>' : ''}</div>`;
+    const chips = `<div class="chips"><span class="chip" title="${tx('Sahne koddan çizilmiş bir şemadır, ölçek gerçek değildir. Laboratuvar tablosu ve halka ders kitabı biçimindedir (şematik değerler), ölçüm değildir.',
+      'The scene is a diagram drawn in code, not to scale. The lab table and the cycle are textbook shapes (schematic values), not measurements.')}">${tx('Şematik çizim ve tablo: ölçüm değil', 'Schematic drawing and table, not a measurement')}</span>${D.placeholder ? `<span class="chip dim">${tx('Geçici içerik (yer tutucu)', 'Temporary content (placeholder)')}</span>` : ''}</div>`;
     const body = n.view === 'bil' ? bilHTML() : n.view === 'acid' ? acidHTML() : modHTML();
     return `${views}${chips}${body}`;
   }
