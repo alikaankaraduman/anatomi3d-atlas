@@ -69,6 +69,21 @@ $jobs = [ordered]@{
   'lung-asthma'     = @('lung-patho-asthma.jpg', 0, 0, 0, 0)
   'lung-pneumonia'  = @('lung-patho-pneumonia.jpg', 0, 0, 0, 0)
   'lung-fibrosis'   = @('lung-patho-fibrosis.jpg', 0, 0, 0, 0)
+  # karaciğer ve safra kesesi (2026-12-03)
+  'liv-lobule'      = @('liv-lobule.jpg', 0, 0, 1024, 732)   # alttaki yazı şeridi ("Pig liver 40X 3DHAM.COM", tarih) kırpılır
+  'liv-central'     = @('liv-central.jpg', 0, 0, 0, 0)
+  'liv-triad'       = @('liv-triad.jpg', 0, 0, 0, 0)
+  'liv-sinusoid'    = @('liv-sinusoid.jpg', 0, 0, 0, 0)
+  'liv-hepatocyte'  = @('liv-hepatocyte.jpg', 0, 0, 0, 0)
+  'gb-wall'         = @('gb-wall.jpg', 0, 0, 0, 0)
+  'gb-ras'          = @('gb-ras.jpg', 0, 0, 0, 0)
+  'liv-steatosis'   = @('liv-steatosis.jpg', 0, 0, 0, 0)
+  'liv-steatohep'   = @('liv-steatohep.jpg', 0, 0, 0, 0)
+  'liv-hepatitis'   = @('liv-hepatitis.jpg', 0, 0, 0, 0)
+  'liv-cirrhosis'   = @('liv-cirrhosis.jpg', 0, 0, 0, 0)
+  'liv-cholestasis' = @('liv-cholestasis.jpg', 0, 0, 0, 0)
+  'liv-congestion'  = @('liv-congestion.jpg', 0, 0, 0, 0)
+  'liv-hcc'         = @('liv-hcc.jpg', 0, 0, 0, 0)
 }
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 function Save-Jpeg($bmp, $path, $q) {

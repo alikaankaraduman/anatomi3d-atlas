@@ -68,6 +68,21 @@ const FILES = [
   ['lung-patho-asthma', 'Asthma.jpg'],
   ['lung-patho-pneumonia', 'Lobar pneumonia, acute (3785988179).jpg'],
   ['lung-patho-fibrosis', 'UIPlungbiopsy.jpg'],
+  // karaciğer ve safra kesesi (sahibin onayı 2026-12-03: "Evet, indir"; adaylar: data/work/micro/liver/photo-candidates.md)
+  ['liv-lobule', 'Pigliver40x1.jpg'],
+  ['liv-central', 'Central vein.JPG'],
+  ['liv-triad', 'Liver reticulin.jpg'],
+  ['liv-sinusoid', 'SFEC-2012-EXP-LIVER-RABIT-H&E-CARBON INJ005.JPG'],
+  ['liv-hepatocyte', 'Kupffer cell with hemosiderin and hepatocyte with lipofuscin, original.jpg'],
+  ['gb-wall', 'Gallenblase - Schnitt.jpg'],
+  ['gb-ras', 'Rokitansky-Aschoff Sinus (7740084082).jpg'],
+  ['liv-steatosis', 'Histopathology of centrilobular steatosis of the liver.jpg'],
+  ['liv-steatohep', 'CDC mallory bodies.jpg'],
+  ['liv-hepatitis', 'Interface hepatitis -- high mag.jpg'],
+  ['liv-cirrhosis', 'Trichrome stain of chronic alcoholic cirrhosis.jpg'],
+  ['liv-cholestasis', 'Cholestasis high mag.jpg'],
+  ['liv-congestion', 'Congestive hepatopathy intermed mag.jpg'],
+  ['liv-hcc', 'Hepatocellular Carcinoma (7205111948).jpg'],
   ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });

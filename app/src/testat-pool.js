@@ -37,6 +37,7 @@ export const FILL = {
   'kid-efface': ['Parietales Blatt der Bowman-Kapsel'],
   'lung-pneumonia': ['Dichte Kollagenfibrose'],
   'kid-cortex': ['Markpyramide'],
+  'liv-hcc': ['Ductus interlobularis'],
 };
 // Kas dokusu türleri: c kalp kası, s iskelet kası, g düz kas (preparat sorusunda aynı organdan yanlış şık olabilenler)
 export const MUSCLE = { 'myo-he': 'c', 'myo-eh': 'c', glanzstreifen: 'c', skeletal: 's', smooth: 'g' };

@@ -1,5 +1,5 @@
-// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer; karaciğer
-// fotoğrafları gelince o da; public/data/<organ>-slides.json) karışık tanıma testi, Histoloji Testat'ı gibi. Soru havuzu
+// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer, karaciğer;
+// public/data/<organ>-slides.json) karışık tanıma testi, Histoloji Testat'ı gibi. Soru havuzu
 // src/testat-pool.js: 's' işaretli yapı ("Welche Struktur ist markiert?"), 'p' preparatın kendisi ("Welches Präparat ist das?").
 //  - Pencere deneme sınavı gibi 3B görünümün üstünde modal bir <dialog> (id testat); biçimleri sınavın .ex-* sınıflarıdır
 //    (style.css ':is(#exam, #testat)'), fotoğraf ve halka .tt-*. Araçlar düğmesi #testat-btn, arama, #m=testat.
@@ -19,8 +19,8 @@ import { ukey } from './users.js';
 import { buildPool, distractors } from './testat-pool.js';
 
 // organlar: veri dosyası ve fotoğrafın atlas bağlantısı (#m=…; basamak = fotoğrafın ilk basamağı). Havuzda sorusu olmayan
-// organın (fotoğrafı henüz yok: karaciğer, liver-slides.json boş liste; ya da dosyası yüklenemedi) başlangıç ekranında
-// çipi çıkmaz; ayarlardaki organ listesi (S.org) bundan etkilenmez: fotoğraflar gelince organ kendiliğinden seçimdedir.
+// organın (fotoğrafı henüz yok: veri dosyası boş liste; ya da dosyası yüklenemedi) başlangıç ekranında
+// çipi çıkmaz; ayarlardaki organ listesi (S.org) bundan etkilenmez: fotoğrafları gelen organ kendiliğinden seçimdedir.
 export const ORGANS = [
   { key: 'heart', url: 'data/heart-slides.json', de: 'Herz', tr: 'Kalp', link: (lv, k) => `heart:micro:${lv}:${k}` },
   { key: 'prostate', url: 'data/prostate-slides.json', de: 'Prostata', tr: 'Prostat', link: (lv, k) => `micro:prostate:${lv}:${k}` },
@@ -39,7 +39,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const STR = {
   de: {
     title: 'Präparat-Testat', close: 'Schließen', closeEsc: 'Schließen (Esc)', loading: 'Präparate werden geladen…',
-    intro: 'Echte histologische Fotos aus den Mikro-Modi (Herz, Prostata, Gehirn, Niere, Lunge): markierte Strukturen und ganze Präparate erkennen, wie im Histologie-Testat. Jede Antwort wird sofort aufgelöst und fließt in die Lernstatistik ein.',
+    intro: 'Echte histologische Fotos aus den Mikro-Modi (Herz, Prostata, Gehirn, Niere, Lunge, Leber): markierte Strukturen und ganze Präparate erkennen, wie im Histologie-Testat. Jede Antwort wird sofort aufgelöst und fließt in die Lernstatistik ein.',
     failed: 'Nicht geladen: {0}', organs: 'Organe', all: 'alle', none: 'keine', type: 'Fragetyp',
     't.s': 'Strukturen', 't.p': 'Präparate', 't.mix': 'Gemischt',
     'n.s': 'Ein Punkt auf dem Foto ist markiert: Welche Struktur ist das?', 'n.p': 'Foto ohne Markierung: Welches Präparat ist das?', 'n.mix': 'Beide Fragetypen gemischt.',
@@ -58,7 +58,7 @@ const STR = {
   },
   tr: {
     title: 'Präparat-Testat', close: 'Kapat', closeEsc: 'Kapat (Esc)', loading: 'Preparatlar yükleniyor…',
-    intro: 'Mikro modlarındaki gerçek histoloji fotoğrafları (kalp, prostat, beyin, böbrek, akciğer): Histoloji Testat\'ındaki gibi işaretli yapıları ve preparatın kendisini tanı. Her cevap hemen açıklanır ve ilerleme kaydına girer.',
+    intro: 'Mikro modlarındaki gerçek histoloji fotoğrafları (kalp, prostat, beyin, böbrek, akciğer, karaciğer): Histoloji Testat\'ındaki gibi işaretli yapıları ve preparatın kendisini tanı. Her cevap hemen açıklanır ve ilerleme kaydına girer.',
     failed: 'Yüklenemedi: {0}', organs: 'Organlar', all: 'hepsi', none: 'hiçbiri', type: 'Soru türü',
     't.s': 'Yapılar', 't.p': 'Preparatlar', 't.mix': 'Karışık',
     'n.s': 'Fotoğrafta bir nokta işaretli: bu hangi yapı?', 'n.p': 'İşaretsiz fotoğraf: bu hangi preparat?', 'n.mix': 'İki soru türü karışık.',

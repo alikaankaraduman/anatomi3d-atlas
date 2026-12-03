@@ -32,6 +32,8 @@ const CREDIT = {
   'myself (Alex_brollo)': 'Alex Brollo',
   'Jpogi': 'Jpogi',
   'Yale Rosen': 'Yale Rosen',
+  'User:Polarlys': 'Polarlys',
+  'CDC/ Dr. Edwin P. Ewing': 'CDC / Dr. Edwin P. Ewing, Jr.',
 };
 const LICENSE_URL = { 'Public domain': '' };
 // JPEG boyutu: SOF işaretinden (0xFFC0-0xFFCF; C4, C8, CC hariç)

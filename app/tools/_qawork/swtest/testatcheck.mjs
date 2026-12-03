@@ -2,8 +2,8 @@
 // dört şık var mı, yapı sorusunda halka işaretin yerinde ve fotoğrafın içinde mi, pencerede yatay taşma var mı, doğru şıka
 // gerçek fareyle tıklayınca "Richtig" ve ilerleme kaydı geliyor mu. Her 7. soruda yanlış şık (Falsch + doğru adın
 // gösterilmesi), ilk 12 yapı sorusunda büyüteç (fotoğrafa tıklama: halka büyütülmüş fotoğrafta yerinde kalır).
-// Ek olarak: başlangıç ekranı (organ çipleri: yalnız fotoğrafı, yani sorusu olan organlar; karaciğerin fotoğrafı henüz yok,
-// liver-slides.json boş liste: çipi çıkmaz, fotoğraflar gelince kendiliğinden girer; bir çipi kapatıp açınca kayıtlı
+// Ek olarak: başlangıç ekranı (organ çipleri: yalnız fotoğrafı, yani sorusu olan organlar; veri dosyası boş liste olan
+// organın çipi çıkmaz, fotoğraflar gelince kendiliğinden girer; bir çipi kapatıp açınca kayıtlı
 // organ seçimi yeniden "hepsi" olur ve kapalıyken çipi gizli organı da içerir), sonuç ekranı ve "Fehler wiederholen", dil
 // düğmesi, sorusu olan her organdan bir fotoğrafın "Im Atlas öffnen" bağlantısı (pencere kapanır, fotoğraf kendi modunda
 // açılır), Araçlar düğmesi, Esc ve adres (#m=testat), arama hızlı görünümü. `problems` boş olmalı.

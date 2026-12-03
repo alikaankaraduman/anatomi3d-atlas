@@ -248,7 +248,9 @@ Sol paneldeki **Araçlar** bölümü:
   yapısı, damarları ve safra yolları; karaciğer lobülü ve asinus; sinüzoid ve Disse aralığı; hepatosit; safra yolları ve
   safra kesesi; karaciğer hastalıklarının karşılaştırması) ve **Test** (deneme sınavında "Karaciğer histolojisi"). Bir
   yapıya (etikete, listedeki satıra ya da sahnedeki parçaya) tıkla: açıklaması panelde açılır. Lobül basamağında kan
-  periportal alandan merkeze, safra ters yöne akar; asinus zonları renkli. Preparat fotoğrafı henüz yok.
+  periportal alandan merkeze, safra ters yöne akar; asinus zonları renkli. Her basamakta **Şema | Präparat** düğmeleriyle
+  gerçek mikroskop fotoğrafları açılır (14 fotoğraf: domuz karaciğeri lobülleri, periportal alan, retikülin, Kupffer
+  hücreleri, hepatosit, safra kesesi, Rokitansky-Aschoff sinüsü ve yedi hastalık).
 - **Präparat-Testat** (Araçlar › Präparat-Testat, deneme sınavının altında; aramada "präparat"; bağlantı `#m=testat`):
   Mikro modlarının gerçek fotoğraflarıyla Histoloji Testat çalışması. "Strukturen": sarı halkadaki yapı hangisi (şıklar aynı
   fotoğrafın öteki yapıları); "Präparate": işaretsiz fotoğraf hangi preparat. Organları, soru türünü, sayıyı ve kaynağı
