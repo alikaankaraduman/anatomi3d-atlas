@@ -1,4 +1,4 @@
-// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer, karaciğer;
+// Präparat-Testat: Mikro modlarının gerçek preparat fotoğraflarından (kalp, prostat, beyin, böbrek, akciğer, karaciğer, sindirim kanalı;
 // public/data/<organ>-slides.json) karışık tanıma testi, Histoloji Testat'ı gibi. Soru havuzu
 // src/testat-pool.js: 's' işaretli yapı ("Welche Struktur ist markiert?"), 'p' preparatın kendisi ("Welches Präparat ist das?").
 //  - Pencere deneme sınavı gibi 3B görünümün üstünde modal bir <dialog> (id testat); biçimleri sınavın .ex-* sınıflarıdır
@@ -40,7 +40,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const STR = {
   de: {
     title: 'Präparat-Testat', close: 'Schließen', closeEsc: 'Schließen (Esc)', loading: 'Präparate werden geladen…',
-    intro: 'Echte histologische Fotos aus den Mikro-Modi (Herz, Prostata, Gehirn, Niere, Lunge, Leber): markierte Strukturen und ganze Präparate erkennen, wie im Histologie-Testat. Jede Antwort wird sofort aufgelöst und fließt in die Lernstatistik ein.',
+    intro: 'Echte histologische Fotos aus den Mikro-Modi (Herz, Prostata, Gehirn, Niere, Lunge, Leber, Verdauungstrakt): markierte Strukturen und ganze Präparate erkennen, wie im Histologie-Testat. Jede Antwort wird sofort aufgelöst und fließt in die Lernstatistik ein.',
     failed: 'Nicht geladen: {0}', organs: 'Organe', all: 'alle', none: 'keine', type: 'Fragetyp',
     't.s': 'Strukturen', 't.p': 'Präparate', 't.mix': 'Gemischt',
     'n.s': 'Ein Punkt auf dem Foto ist markiert: Welche Struktur ist das?', 'n.p': 'Foto ohne Markierung: Welches Präparat ist das?', 'n.mix': 'Beide Fragetypen gemischt.',
@@ -59,7 +59,7 @@ const STR = {
   },
   tr: {
     title: 'Präparat-Testat', close: 'Kapat', closeEsc: 'Kapat (Esc)', loading: 'Preparatlar yükleniyor…',
-    intro: 'Mikro modlarındaki gerçek histoloji fotoğrafları (kalp, prostat, beyin, böbrek, akciğer, karaciğer): Histoloji Testat\'ındaki gibi işaretli yapıları ve preparatın kendisini tanı. Her cevap hemen açıklanır ve ilerleme kaydına girer.',
+    intro: 'Mikro modlarındaki gerçek histoloji fotoğrafları (kalp, prostat, beyin, böbrek, akciğer, karaciğer, sindirim kanalı): Histoloji Testat\'ındaki gibi işaretli yapıları ve preparatın kendisini tanı. Her cevap hemen açıklanır ve ilerleme kaydına girer.',
     failed: 'Yüklenemedi: {0}', organs: 'Organlar', all: 'hepsi', none: 'hiçbiri', type: 'Soru türü',
     't.s': 'Yapılar', 't.p': 'Preparatlar', 't.mix': 'Karışık',
     'n.s': 'Fotoğrafta bir nokta işaretli: bu hangi yapı?', 'n.p': 'İşaretsiz fotoğraf: bu hangi preparat?', 'n.mix': 'İki soru türü karışık.',

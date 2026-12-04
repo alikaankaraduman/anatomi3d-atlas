@@ -19,7 +19,7 @@ const ok = await start(c, ORIGIN + '#m=testat', 'window.__anatomi?.testat?.pool?
 if (!ok) { bad('Testat açılmadı'); console.log(JSON.stringify(out, null, 1)); process.exit(1); }
 const TT = 'window.__anatomi.testat';
 // src/testat.js ORGANS sırası; fotoğrafı olan (veri dosyasındaki liste boş olmayan) organların çipi çıkar
-const ORGS = ['heart', 'prostate', 'brain', 'kidney', 'lung', 'liver'];
+const ORGS = ['heart', 'prostate', 'brain', 'kidney', 'lung', 'liver', 'gut'];
 out.start = await ev(`(async () => { const d = document.getElementById('testat'), T = ${TT};
   const withPhotos = []; for (const k of ${JSON.stringify(ORGS)}) { const r = await fetch('data/' + k + '-slides.json'); const j = r.ok ? await r.json() : null; if (j?.slides?.length) withPhotos.push(k); }
   return { open: d.open, hash: location.hash, chips: [...d.querySelectorAll('[data-org]')].map(b => b.dataset.org), names: [...d.querySelectorAll('[data-org]')].map(b => b.textContent.trim()), withPhotos,

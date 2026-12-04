@@ -9,6 +9,7 @@
 //    ile asinus gibi); önce aynı türden olanlar (elektron mikroskobu, patoloji, ışık mikroskobu normal doku). Tek istisna
 //    kas dokuları: kalp kası, iskelet kası ve düz kas birbirinin yanlış şıkkı olur (Testat'ın klasik ayrımı).
 //  - Kaynağın yazılarını taşıyan üç fotoğraf (LABELLED) sorulmaz.
+//  - Preparatı adlandıran bulguları karede görünmeyen fotoğraflar (STRUCT_ONLY) yalnız yapı sorusunda çıkar.
 //  - Doku olmayan işaretler (okülerdeki gösterge, büyütmenin yeri, artefakt) sorulmaz ve şık olmaz (SKIP).
 //  - Şıklarda kaynak notları ve çekinceler kısaltılır (clean): "(am ehesten …)", "(laut Quelle …)", "(Quelle: 2)",
 //    panel harfi "A: " gibi; yoksa doğru şık bu eklerden tanınırdı. Tam ad cevaptan sonra gösterilir.
@@ -20,6 +21,10 @@ export const SKIP = /kein Gewebe|Lage des Ausschnitts|Artefakt/i;
 // tabaka numaraları, plexus choroideus'ta İngilizce etiketler, podosit TEM'inde FP's / SD / GBM kısaltmaları); bu
 // fotoğraflardan soru sorulmaz (cevap fotoğrafta okunurdu), başlıkları yanlış şık da olmaz. Mikro modlarında kalırlar.
 export const LABELLED = new Set(['br-cortex', 'br-choroid', 'kid-tem']);
+// Başlığı karedeki görüntüden çıkarılamayan fotoğraflar (bağımsız denetim 2026-12-04): kolonda kript sıraları yok, çölyakta
+// tanı bu kareden konamaz, kolitte Colitis ulcerosa'yı ayıran kript bulguları görünmez. Yapı soruları kalır; preparat sorusu
+// sorulmaz ve başlıkları yanlış şık olmaz.
+export const STRUCT_ONLY = new Set(['gut-colon', 'gut-celiac', 'gut-colitis']);
 const HEDGE = '(?:am ehesten|laut Quelle|in der Quelle|Quelle:|Art unsicher|zum Vergleich)';
 const RE_INNER = new RegExp(`;\\s*${HEDGE}[^)]*(?=\\))`, 'g');   // "(Lumen; Quelle: 2)" -> "(Lumen)"
 const RE_PAREN = new RegExp(`\\s*\\(${HEDGE}[^)]*\\)`, 'g');      // "(am ehesten Oligodendrozyt)" -> ''
@@ -64,7 +69,7 @@ export function buildPool(organs) {
       if (!m || SKIP.test(m.de || '') || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
       qs.push({ id: `p:${s.key}:${hash(m.de)}`, type: 's', organ: o.key, slide: s, mark: i, answer: clean(m.de), full: m.de });
     });
-    if (s.title_de) qs.push({ id: `p:${s.key}`, type: 'p', organ: o.key, slide: s, mark: -1, answer: clean(s.title_de), full: s.title_de });
+    if (s.title_de && !STRUCT_ONLY.has(s.key)) qs.push({ id: `p:${s.key}`, type: 'p', organ: o.key, slide: s, mark: -1, answer: clean(s.title_de), full: s.title_de });
   }
   return qs;
 }

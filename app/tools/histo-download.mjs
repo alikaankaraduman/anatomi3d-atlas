@@ -83,6 +83,28 @@ const FILES = [
   ['liv-cholestasis', 'Cholestasis high mag.jpg'],
   ['liv-congestion', 'Congestive hepatopathy intermed mag.jpg'],
   ['liv-hcc', 'Hepatocellular Carcinoma (7205111948).jpg'],
+  // sindirim kanalı (sahibin onayı 2026-12-04: "Evet, indir"; adaylar data/work/micro/gut/photo-candidates.md, ilk tercihler)
+  ['gut-esophagus', "Trasversal histologic section of human esophagus.jpg"],
+  ['gut-fundus', "Gastric oxyntic mucosa, low mag.jpg"],
+  ['gut-parietal', "Parietal cells.jpg"],
+  ['gut-pylorus', "Pyloric stomach LPO.JPG"],
+  ['gut-brunner', "Duodenum-brunner's glands.JPG"],
+  ['gut-villus', "Small intestine low mag.jpg"],
+  ['gut-paneth', "Histology of paneth cells, original.jpg"],
+  ['gut-peyer', "Ileum biopsy with lymphoid tissue, low mag.jpg"],
+  ['gut-colon', "Histology of a normal colonic mucosal epithelium.jpg"],
+  ['gut-appendix', "Histology of human appendix.jpg"],
+  ['gut-anal', "Anorectal mucosa with hemorrhoid.jpg"],
+  ['gut-acinus', "The Endocrine and Exocrine Pancreas (47725286761).jpg"],
+  ['gut-islet', "Endocrine and Exocrine Pancreas (47673153352).jpg"],
+  ['gut-barrett', "Histopathology of Barrett's esophagus, original.jpg"],
+  ['gut-gastritis', "Moderate superficial chronic gastritis.jpg"],
+  ['gut-ulcer', "Stomach ulcer -- low mag.jpg"],
+  ['gut-celiac', "Celiac Sprue, Small Bowel Biopsy (5709845115).jpg"],
+  ['gut-crohn', "Histopathology of granuloma of colonic mucosa.jpg"],
+  ['gut-colitis', "Histopathology of severe ulcerative colitis.jpg"],
+  ['gut-adenoma', "Normal versus dysplastic colonic crypt - low magnification.jpg"],
+  ['gut-pancreatitis', "Tryptic fat tissue necrosis in severe pancreatitis, HE 1.JPG"],
   ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });

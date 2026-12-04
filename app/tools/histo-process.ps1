@@ -84,6 +84,28 @@ $jobs = [ordered]@{
   'liv-cholestasis' = @('liv-cholestasis.jpg', 0, 0, 0, 0)
   'liv-congestion'  = @('liv-congestion.jpg', 0, 0, 0, 0)
   'liv-hcc'         = @('liv-hcc.jpg', 0, 0, 0, 0)
+  # sindirim kanalı ve pankreas (2026-12-04); kırpma değerleri indirilen 1920 px kopyaya göre
+  'gut-esophagus'   = @('gut-esophagus.jpg', 0, 0, 0, 0)          # okülerden telefon çekimi, daire çevresindeki siyah kenar kalır
+  'gut-fundus'      = @('gut-fundus.jpg', 0, 200, 1920, 1080)      # üstteki boş beyaz alan kırpılır
+  'gut-parietal'    = @('gut-parietal.jpg', 0, 0, 1077, 665)       # sağ alttaki oküler göstergesi (ok) kırpılır
+  'gut-pylorus'     = @('gut-pylorus.jpg', 575, 0, 1345, 1440)     # sol üstteki oküler göstergesi (ok) kırpılır
+  'gut-brunner'     = @('gut-brunner.jpg', 0, 0, 1920, 1195)       # alttaki oküler göstergesi (ok) kırpılır
+  'gut-villus'      = @('gut-villus.jpg', 0, 0, 0, 0)
+  'gut-paneth'      = @('gut-paneth.jpg', 0, 0, 0, 0)
+  'gut-peyer'       = @('gut-peyer.jpg', 340, 190, 1330, 920)      # biyopsinin çevresindeki boş beyaz alan kırpılır
+  'gut-colon'       = @('gut-colon.jpg', 0, 0, 0, 0)
+  # 'gut-appendix'  = @('gut-appendix.jpg', 470, 0, 1220, 1079)    # ÇIKARILDI (2026-12-04): bulanık oküler telefon çekimi; lenf follikülleri seçilmiyor, ortadaki koyu kırmızı kitle kan; organ fotoğraftan doğrulanamıyor
+  'gut-anal'        = @('gut-anal.jpg', 0, 0, 0, 0)
+  'gut-acinus'      = @('gut-acinus.jpg', 0, 0, 0, 0)
+  'gut-islet'       = @('gut-islet.jpg', 0, 0, 0, 0)
+  'gut-barrett'     = @('gut-barrett.jpg', 0, 300, 1920, 1387)     # üstteki boş alan (ve tarama çizgisi) kırpılır
+  'gut-gastritis'   = @('gut-gastritis.jpg', 0, 0, 0, 0)
+  # 'gut-ulcer'     = @('gut-ulcer.jpg', 0, 360, 1920, 920)        # ÇIKARILDI (2026-12-04): "ülser kenarı" diye geçiyor ama ülserin katları (fibrinoid nekroz, granülasyon dokusu, MM'deki kopukluk) seçilmiyor
+  'gut-celiac'      = @('gut-celiac.jpg', 0, 0, 0, 0)
+  'gut-crohn'       = @('gut-crohn.jpg', 0, 0, 0, 0)
+  'gut-colitis'     = @('gut-colitis.jpg', 0, 0, 0, 0)
+  'gut-adenoma'     = @('gut-adenoma.jpg', 0, 0, 0, 0)
+  'gut-pancreatitis'= @('gut-pancreatitis.jpg', 0, 0, 0, 0)
 }
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 function Save-Jpeg($bmp, $path, $q) {

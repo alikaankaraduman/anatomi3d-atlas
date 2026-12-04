@@ -20,6 +20,11 @@ const CHANGED_EN = {
   'kırpıldı (şeklin B paneli)': 'cropped (panel B of the figure)', 'JPEG olarak yeniden kaydedildi': 're-saved as JPEG',
   'kırpıldı (şeklin A ve B panelleri)': 'cropped (panels A and B of the figure)', 'küçültüldü, JPEG olarak kaydedildi': 'resized, saved as JPEG',
   'alttaki yazı şeridi (büyütme, site adı, tarih) kırpıldı': 'text strip at the bottom (magnification, site name, date) cropped',
+  'üstteki boş beyaz alan kırpıldı ve küçültüldü': 'empty white area at the top cropped and resized',
+  'sağ alttaki oküler göstergesi (ok) kırpıldı': 'eyepiece pointer (arrow) at the bottom right cropped',
+  'sol üstteki oküler göstergesi (ok) kırpıldı': 'eyepiece pointer (arrow) at the top left cropped',
+  'alttaki oküler göstergesi (ok) kırpıldı ve küçültüldü': 'eyepiece pointer (arrow) at the bottom cropped and resized',
+  'biyopsinin çevresindeki boş beyaz alan kırpıldı': 'empty white area around the biopsy cropped',
 };
 export const changedText = c => tx(c, CHANGED_EN[c] || c);
 
