@@ -1,22 +1,23 @@
-// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat, böbrek, akciğer
-// ve karaciğer; yeni bir organ ORGANS tablosuna bir satır ve bir sahne dosyasıyla eklenir (kalbin ve
+// "Mikro" çalışma modu: kendi çalışma modu olmayan organların mikroskobik anatomisi (Histologie): prostat, böbrek, akciğer,
+// karaciğer ve sindirim kanalı; yeni bir organ ORGANS tablosuna bir satır ve bir sahne dosyasıyla eklenir (kalbin ve
 // beynin Mikro sekmeleri kendi modlarındadır: heart-micro.js, brain.js). Görünümün kendisi micro-view.js'tir: şematik 3B
 // basamaklar, metinler, sorular, gerçek preparat fotoğrafları.
 // Sağ panel: "Mikro (histoloji)" çipi, organ seçici (birden çok organ varsa), organ başlığı, sekmeler:
 //  - Mikro: basamaklar (micro-view.js). İlk basamakta, geniş ekranda organ ve yakın komşuları saydam olarak sahnenin
 //    yanında durur, organın üstündeki büyüteç halkasından sahneye iki çizgi gider.
 //  - organa özel ek sekme (ORGANS satırında `physio`; böbrekte "Nefron": kidney-nephron.js, akciğerde "Solunum":
-//    lung-breath.js, karaciğerde "Safra": liver-bile.js): organın fizyolojisi, kalp
+//    lung-breath.js, karaciğerde "Safra": liver-bile.js, sindirim kanalında "Sindirim": gut-digest.js): organın fizyolojisi, kalp
 //    modunun "Kanallar" sekmesi gibi kendi şematik sahnesi ve paneliyle. Mikro ile Test arasında durur.
 //  - Test: yalnız bilgi soruları (study.js createStudyQuiz, factsOnly); ek sekmesi olan organda iki soru havuzu tek
 //    testte, konu süzgeciyle (Histologie | ek sekmenin konusu). 3B görünümde organ ve komşuları saydam bağlam.
 // Mod izole görünümle yaşar (state.primary = { type: 'micro' }): izolasyondan çıkılınca (Esc, "Çık") sahneler ve etiketler
 // kaldırılır (sync). Organ yalnız bir bedende varsa (prostat: erkek) moda girilirken o bedene geçilir ve bildirilir; iki
-// bedende de olan organda (böbrek, akciğer, karaciğer) beden değişince mod açık kalır, komşu kayıtları yeni bedene göre
-// yenilenir.
+// bedende de olan organda (böbrek, akciğer, karaciğer, sindirim kanalı) beden değişince mod açık kalır, komşu kayıtları yeni
+// bedene göre yenilenir.
 // Derin bağlantı: #m=micro:<organ>[:basamak[:preparat]], #m=micro:<organ>:quiz, ek sekme için
 // #m=micro:<organ>:<ek sekme anahtarı>[:<sekmenin kendi alt adresi>] (böbrek: #m=micro:kidney:nephron[:görünüm[:anahtar]],
-// akciğer: #m=micro:lung:resp[:görünüm[:anahtar]], karaciğer: #m=micro:liver:bili[:görünüm[:anahtar]]).
+// akciğer: #m=micro:lung:resp[:görünüm[:anahtar]], karaciğer: #m=micro:liver:bili[:görünüm[:anahtar]], sindirim kanalı:
+// #m=micro:gut:digest[:görünüm[:anahtar]]).
 // Bir basamak anahtarı bir sekme anahtarıyla aynıysa (böbreğin `nephron` basamağı ve "Nefron" sekmesi) yalın bağlantı
 // SEKMEYİ açar; basamağın adresi açık biçimdedir: #m=micro:<organ>:micro:<basamak>[:preparat] (her basamak için geçerli,
 // mod yalnız çakışmada bu biçimi yazar).
@@ -32,9 +33,12 @@ import * as LUNG from './micro-scenes-lung.js';
 import { createBreath } from './lung-breath.js';
 import * as LIVER from './micro-scenes-liver.js';
 import { createBile } from './liver-bile.js';
+import * as GUT from './micro-scenes-gut.js';
+import { createDigest } from './gut-digest.js';
 
 // Organlar. Bir organ:
 //  - title (Türkçe), la, short (Araçlar > Çalışma modları düğmesi), hint (düğmenin ve kart düğmesinin ipucu)
+//  - sw: organ seçicideki kısa ad (verilmezse title; beş organ 375 px'te ve İngilizcede tek satıra sığmalı)
 //  - sex: organ yalnız bu bedende varsa ('m' | 'f'); sys: gereken sistemler (yüklenmemişse önce yüklenir)
 //  - side: çift organda modun kullandığı yan ('l' | 'r'; kayıtların yan alanı meta'da `sd`): parts / near / far adlarının
 //    yalnız bu yandaki (ve yansız) kayıtları alınır; büyüteç, kadraj ve saydam bağlam tek organa göre hesaplanır. Bilgi
@@ -54,7 +58,7 @@ import { createBile } from './liver-bile.js';
 //    leave(), frame(), tick(now): boolean, html(): string, click(e): boolean, pickAt(x, y): boolean, highlight(): Mesh[],
 //    setPart(spec), spec(): string }. opts = { stage, model, state, root, labels, ui, refresh, isOn, reapply, facts, ctx }
 //    (ctx: micro-view'a verilenle aynı nesne; facts: Test sekmesinin soru dizisi, veri gelince sorular buna eklenir).
-//    Ayrıntılı sözleşme: kidney-nephron.js, lung-breath.js ve liver-bile.js başında.
+//    Ayrıntılı sözleşme: kidney-nephron.js, lung-breath.js, liver-bile.js ve gut-digest.js başında.
 // Prostatın komşuları: mesane, üretra, vesiculae seminales, ductus ejaculatorii (rektum modelde yok).
 // Böbrek: mod yalnız SOL böbreği kullanır (sol renal pelvis ve sol böbrek üstü bezi yakın, sol üreter uzak komşu); damar
 // sistemi gerekmez. Büyüteç böbreğin yan (lateral) yüzündedir, sahne böbreğin solunda (ekranda sağında) durur.
@@ -70,6 +74,17 @@ import { createBile } from './liver-bile.js';
 // sistemindedir: moda girmez (telefonda fazladan sistem yüklenmesin). Büyüteç karaciğerin ön-alt yüzünde (sol lobun ön
 // yüzü, III. segment, alt kenarın hemen üstü), sahne karaciğerin +x kenarının 3 cm ötesinde, 2 kat büyütülmüş. Bilgi
 // kartındaki düğme "Liver", sekiz segment ve safra kesesinin kartında çıkar.
+// Sindirim kanalı (gut): bir organ değil, bir organ dizisi; iki bedende de, yan yok, yalnız organ sistemi. Mikro (histoloji:
+// duvar, mide, ince bağırsak, kolon, pankreas, hastalıklar) ve "Sindirim" ek sekmesi (`digest`: mide asidi, enzimler,
+// emilim, etkiler; gut-digest.js). Büyüteç MİDENİN sol (+x, büyük kurvatur) yüzündedir: `parts` yalnız "Stomach" (belirgin
+// renkte), öbür bölümler yakın komşu (saydam, kadrajda): "Duodenum", "Jejunum" (modelde ince bağırsak yumağının tamamı bu
+// addadır: "Ileum" kaydı yok), kolonun dört bölümü ("Cecum" ve "Rectum" kaydı yok), apendiks ve pankreas; özofagus
+// ("Oesophagus": modeldeki yazım) uzun olduğu için uzak komşu. "Sigmoid colon" bedene göre ayrı kayıttır (beden değişince
+// yenilenir). Omentum ve mezolar ayrı kayıtlardır, izolasyonda gizli kalır. Basamağa göre ayrı bölüm vurgulanmaz (organ
+// yalnız ilk basamakta görünür: micro-view.js); sahne kanalın +x kenarının 4 cm ötesinde, 4,5 kat büyütülmüş (kanal 42 cm
+// boyunda; 3 katta duvar kesiti ve içindeki yazılar 1400x900'de çok küçük kalıyordu, 5 katta kolona değiyor). Bilgi
+// kartındaki düğme bu bölümlerin hepsinin kartında çıkar.
+const GUT_PARTS = ['Duodenum', 'Jejunum', 'Ascending colon', 'Transverse colon', 'Descending colon', 'Sigmoid colon', 'Vermiform appendix', 'Pancreas'];
 const LIVER_SEGMENTS = ['Posterior segment of liver (I)', 'Left posterior lateral segment of liver (II)', 'Left anterior lateral segment of liver (III)',
   'Left medial segment of liver (IV)', 'Anterior medial segment of liver (V)', 'Anterior lateral segment of liver (VI)', 'Posterior lateral segment of liver (VII)',
   'Posterior medial segment of liver (VIII)'];
@@ -119,6 +134,17 @@ export const ORGANS = {
     dataUrl: 'data/micro-liver.json', slidesUrl: 'data/liver-slides.json', scenes: LIVER,
     lens: [4, -2, 9], lensR: 0.9, beside: { gap: 3, scale: 2 }, color: 0xb8684f, nearColor: 0xd9b9a8,
     physio: { key: 'bili', label: tx('Safra', 'Bile'), cat: 'bili', create: createBile },
+  },
+  gut: {
+    title: tx('Sindirim kanalı', 'Digestive tract'), la: 'Tractus digestorius', short: tx('Sindirim (mikro)', 'Digestive tract (micro)'), sw: tx('Sindirim', 'Digestive'),
+    hint: tx('Sindirim kanalının mikroskobik anatomisi: duvar katmanları, mide, ince bağırsak, kolon, pankreas, hastalıklar; Sindirim sekmesi: mide asidi, sindirim salgıları ve enzimler, emilim, etkiler; test',
+      'Microscopic anatomy of the digestive tract: wall layers, stomach, small intestine, colon, pancreas, diseases; Digestion tab: gastric acid, digestive secretions and enzymes, absorption, influences; test'),
+    sys: ['organ'],
+    parts: ['Stomach'], near: GUT_PARTS, far: ['Oesophagus'],
+    card: ['Stomach', 'Oesophagus', ...GUT_PARTS],
+    dataUrl: 'data/micro-gut.json', slidesUrl: 'data/gut-slides.json', scenes: GUT,
+    lens: [5, 0, 4], lensR: 0.9, beside: { gap: 4, scale: 4.5 }, color: 0xd98a72, nearColor: 0xd9b9a8,
+    physio: { key: 'digest', label: tx('Sindirim', 'Digestion'), cat: 'dig', create: createDigest },
   },
 };
 // İngilizce arayüzün beden ve yan adları (bildirim cümlesi ve yan çipi; Türkçede text.js SEX / SIDE kullanılır)
@@ -267,7 +293,7 @@ export function createMicroMode({ stage, model, state, refresh, defer, ui, viewL
     const body = s ? s.html() : !x.view.data ? x.view.html() : x.test.html();
     return `
       <div class="chips"><span class="chip micro">${tx('Mikro (histoloji)', 'Micro (histology)')}</span>${O.sex ? `<span class="chip">${SEX[O.sex].sign} ${sexLabel(O.sex)}</span>` : ''}${O.side ? `<span class="chip side ${O.side}" title="${tx(`Çift organ: mod ${SIDE[O.side].toLowerCase()} yandakini gösterir`, `Paired organ: the mode shows the ${SIDE_EN[O.side].toLowerCase()} one`)}">${sideLabel(O.side)}</span>` : ''}</div>
-      ${keys.length > 1 ? `<div class="seg tiny mm-organs">${keys.map(k => `<button data-mmo="${k}" class="${k === o.organ ? 'active' : ''}">${esc(ORGANS[k].title)}</button>`).join('')}</div>` : ''}
+      ${keys.length > 1 ? `<div class="seg tiny mm-organs">${keys.map(k => `<button data-mmo="${k}" class="${k === o.organ ? 'active' : ''}"${ORGANS[k].sw ? ` title="${esc(ORGANS[k].title)}"` : ''}>${esc(ORGANS[k].sw || ORGANS[k].title)}</button>`).join('')}</div>` : ''}
       <div class="mm-organ"><b lang="la">${esc(O.la)}</b>${O.title !== O.la ? ` <small>${esc(O.title)}</small>` : ''}</div>
       <div class="seg small htabs">${tabsOf(O).map(([k, t]) => `<button data-mmt="${k}" class="${o.tab === k ? 'active' : ''}">${t}</button>`).join('')}</div>
       ${body}

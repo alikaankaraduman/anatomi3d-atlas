@@ -1,5 +1,6 @@
-// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer; böbreğin "Nefron", akciğerin
-// "Solunum" ve karaciğerin "Safra" ek sekmesi ve iki konulu testleri dahil) telefon genişliğinde (375x812) panel taşması:
+// Beyin modunun Mikro sekmesinde ve organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer, sindirim kanalı; böbreğin
+// "Nefron", akciğerin "Solunum", karaciğerin "Safra" ve sindirim kanalının "Sindirim" ek sekmesi ve iki konulu testleri dahil)
+// telefon genişliğinde (375x812) panel taşması:
 // heartoverflow.mjs'in genel hâli (microlib.mjs checkOverflow). Her basamakta her öğe kartı açıkken, açılır tablolar
 // açıkken, varsa her preparat ve her işareti seçiliyken, Test sekmesinde (soru ve cevaplanmış soru) panelin yatay taşması
 // ölçülür; sekme satırında kırpılan yazı da aranır. `bad` boş olmalı.
@@ -13,6 +14,7 @@ const TARGETS = [
   { name: 'böbrek', hash: '#m=micro:kidney', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['neph', 'micro'], physio: '#m=micro:kidney:nephron', views: ['', ':conc', ':mod'] },
   { name: 'akciğer', hash: '#m=micro:lung', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['resp', 'micro'], physio: '#m=micro:lung:resp', views: ['', ':gas', ':mod'] },
   { name: 'karaciğer', hash: '#m=micro:liver', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['bili', 'micro'], physio: '#m=micro:liver:bili', views: [':bil', ':acid', ':mod'] },
+  { name: 'sindirim kanalı', hash: '#m=micro:gut', view: 'window.__anatomi.micro.view', prim: 'micro', tab: 'data-mmt', cats: ['dig', 'micro'], physio: '#m=micro:gut:digest', views: [':acid', ':enz', ':abs', ':mod'] },
 ];
 const c = await connect();
 const T = tools(c, 375), { ev } = T;
@@ -37,7 +39,7 @@ for (const t of TARGETS) {
     await ev(`(() => { document.querySelector('#info .qopt')?.click(); return 1; })()`); await c.sleep(300);
     note(`${t.name} test ${cat} (cevaplı)`, await ev(OVERFLOW)); n++;
   }
-  // organa özel ek sekme (böbrek: Nefron, akciğer: Solunum, karaciğer: Safra): her görünüm (derin bağlantıyla; ilki varsayılan görünüm),
+  // organa özel ek sekme (böbrek: Nefron, akciğer: Solunum, karaciğer: Safra, sindirim kanalı: Sindirim): her görünüm (derin bağlantıyla; ilki varsayılan görünüm),
   // açılır kutular açık; sonra görünümdeki liste öğeleri tek tek açılır (sınıf adları heart-channels.js, kidney-nephron.js
   // ve yer tutucu lung-breath.js ile ortak: .mk-item, içindeki .ch-chip düğmeleri, .ch-steps li, .ch-mods button). Sekmenin
   // gerçek hâli başka sınıflar kullanırsa yalnız görünümlerin ilk durumu ölçülür; ayrıntılı ölçüm o zaman nephroncheck.mjs'in

@@ -1,6 +1,8 @@
 // Mikro görünümlerinin arayüz dili (2026-12-03, İngilizce arayüz): organ histolojisi modu (prostat, böbrek, akciğer,
-// karaciğer: her basamak, öğe kartı, preparat fotoğrafı, işaret ve "Adları gizle", Test sekmesi), ek sekmeler (Nefron,
-// Solunum, Safra: üç görünüm, liste öğesi, adım, etki, oynat / durdur) ve kalbin ve beynin Mikro sekmesi (aynı micro-view.js).
+// karaciğer, sindirim kanalı: her basamak, öğe kartı, preparat fotoğrafı, işaret ve "Adları gizle", Test sekmesi), ek sekmeler
+// (Nefron, Solunum, Safra: üç görünüm; Sindirim: dört görünüm; liste öğesi, adım, etki, oynat / durdur) ve kalbin ve beynin
+// Mikro sekmesi (aynı micro-view.js). Sindirim kanalının içeriği iki dillidir: İngilizce arayüzde açıklamalar da İngilizce
+// gelir ([data-content] taşıdıkları için taranmazlar; içeriğin dilini micro-build.mjs / digest-build.mjs denetler).
 // Her durumda #info panelinin görünen metninde ve title / aria-label özniteliklerinde Türkçe arayüz metni aranır
 // (Türkçeye özgü harfler ğ ı ş İ ç ya da sık Türkçe arayüz sözcükleri). Çalışma içeriği hariç: [data-content] (verideki
 // Türkçe açıklamalar, çizim notları) ve lang="de" / "la" / "tr" taşıyan öğeler. Ek olarak bildirimler (#toast).
@@ -16,7 +18,7 @@ const T = tools(c, W), { ev } = T;
 const out = { size: `${W}x${H}`, lang: null, states: 0, trHits: 0, problems: [], perTarget: {} };
 const SCAN = `(() => {
   const root = document.getElementById('info'), res = [];
-  const STRONG = /[ğışİĞŞçÇ]/, WORDS = /(^|[^\\p{L}])(ve|bir|ya da|ile|için|Kapat|Oynat|Durdur|Önceki|Sonraki|Yükleniyor|Basamak|Şema|Gerçek|Adları|gizle|Mikro|Nefron|Solunum|Safra|Sol|Sağ|Erkek|Kadın|Kaynak|Foto|seç|tıkla|yok|var)(?=$|[^\\p{L}])/u;
+  const STRONG = /[ğışİĞŞçÇ]/, WORDS = /(^|[^\\p{L}])(ve|bir|ya da|ile|için|Kapat|Oynat|Durdur|Önceki|Sonraki|Yükleniyor|Basamak|Şema|Gerçek|Adları|gizle|Mikro|Nefron|Solunum|Safra|Sindirim|Emilim|Sol|Sağ|Erkek|Kadın|Kaynak|Foto|seç|tıkla|yok|var)(?=$|[^\\p{L}])/u;
   const tr = t => STRONG.test(t) || WORDS.test(t);
   // yalnız panelin içindeki işaret sayılır (Türkçe arayüzde <html lang="tr"> her şeyi atlatırdı)
   const skip = el => { const x = el.closest('[data-content],[lang="de"],[lang="la"],[lang="tr"]'); return !!x && root.contains(x); };
@@ -101,6 +103,7 @@ async function physio(name, base, views, pfx) {
 const ORG = [
   { key: 'prostate' }, { key: 'kidney', base: '#m=micro:kidney:nephron', views: ['seg', 'conc', 'mod'], pfx: 'kn' },
   { key: 'lung', base: '#m=micro:lung:resp', views: ['mech', 'gas', 'mod'], pfx: 'br' }, { key: 'liver', base: '#m=micro:liver:bili', views: ['bil', 'acid', 'mod'], pfx: 'bl' },
+  { key: 'gut', base: '#m=micro:gut:digest', views: ['acid', 'enz', 'abs', 'mod'], pfx: 'dg' },
 ];
 async function organ(o) {
   cur = o.key;

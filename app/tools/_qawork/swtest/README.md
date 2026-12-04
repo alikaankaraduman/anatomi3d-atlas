@@ -29,7 +29,7 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
 - `node run.mjs first|reload|state|eval [adres] [...]`: tek tek adımlar (ilk açılış, yeniden yükleme, durum, sayfada JS).
 - `node locsweep.mjs [adres]` (`SEX=f`: kadın model): patoloji vakalarının hepsinde 3B lezyon bulma görevini
   (`../patho-loc-sweep.js`) çalıştırır; doğru noktaya tıklamanın doğru sayılmasını ve vakanın açılmasını denetler.
-- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 43 modu açar; yatay taşma ve konsol hatası arar,
+- `node mobilecheck.mjs [adres]`: 375x812 dokunmatik görünümde 51 modu açar; yatay taşma ve konsol hatası arar,
   her mod için `mobile-<n>.png` yazar.
 - `node quizflow.mjs [adres]`: modların ve turların testlerinde çoktan seçmeli soruları cevaplar (her birinde 6 soru);
   ilerlemenin kaydedildiğini ve konsol hatası olmadığını denetler.
@@ -49,7 +49,7 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   sayfayı yeniler ve test yarıda düşer.
 - `node heartoverflow.mjs [adres]`: aynı iki sekmede 375 px genişlikte panel taşması; her öğe, kanal, adım ve etki
   kartı açıkken ölçer (`bad` boş olmalı).
-- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung | liver]`: beyin modunun Mikro sekmesi
+- `node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung | liver | gut]`: beyin modunun Mikro sekmesi
   (`#m=brain:micro`) ve organ histolojisi modu (`#m=micro:prostate`, `#m=micro:kidney`, `#m=micro:lung`, `#m=micro:liver`). `heartmicro.mjs`in Mikro denetimlerinin aynısı (ortak mantık
   `microlib.mjs`): her basamakta bütün öğelerin etiketi, etiketin seçmesi, 3B parçanın gerçek fareyle tıklanması, varsa
   preparat fotoğrafları. Ek olarak ilk basamağın yerleşimi, derin bağlantıyla basamak, Test, sekme satırında kırpılan
@@ -67,7 +67,13 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   izolasyona girmez), yan çipi yok, büyüteç karaciğerin ön-alt yüzünde (`x.lens: 'front'`), açık adres
   `#m=micro:liver:micro:sinusoid` yalın adrese döner, ek sekme "Safra" sözleşme düzeyinde (`#m=micro:liver:bili[:bil |
   acid | mod]`; içi `bilecheck.mjs`in işidir), Test'te iki konu (Histologie | Galle und Bilirubin), beden değişimi,
-  girişler (Araçlar düğmesi, "Liver", sekiz segment ve safra kesesinin kartı, iki arama hızlı görünümü). Organ seçicide dört organ beklenir (tek satırda, kırpılmadan).
+  girişler (Araçlar düğmesi, "Liver", sekiz segment ve safra kesesinin kartı, iki arama hızlı görünümü). Sindirim kanalında
+  (`gut`, 2026-12-03) aynı denetimler: ilk basamak `wall` (`x.first`), kayıtlar "Stomach" (büyüteçli organ; `x.lens:
+  'lateral'`: midenin sol yüzü), sekiz yakın komşu (duodenum, jejunum, kolonun dört bölümü, apendiks, pankreas) ve uzak komşu
+  "Oesophagus"; yan çipi yok; beden değişince "Sigmoid colon" yeni bedenin kaydı olur; açık adres
+  `#m=micro:gut:micro:stomach` yalın adrese döner; ek sekme "Sindirim" sözleşme düzeyinde (`#m=micro:gut:digest[:acid | enz |
+  abs | mod]`; içi `digestcheck.mjs`in işidir), Test'te iki konu (Histologie | Verdauung), girişler (Araçlar
+  düğmesi, on bölümün kartı, dört arama sorgusu). Organ seçicide beş organ beklenir (tek satırda, kırpılmadan).
   `problems` boş olmalı. Masaüstü (ör. `1400 900`) ve telefon (`375 812`) boyutunda çalıştır.
 - `node nephroncheck.mjs [adres] [genişlik yükseklik]`: böbreğin "Nefron" sekmesi (`kidney-nephron.js`): üç görünüm;
   her segment ve her segmentin her taşıyıcısı / filtrasyon öğesi için etiket, etikete tıklama, kart ve gerçek fareyle 3B
@@ -84,6 +90,13 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   canlandırmanın sırası; Einflüsse'nin 10 ikteri (laboratuvar tablosu normalle karşılaştırmalı, tür rozeti, Labor / Klinik)
   ve 5 safra asidi etkisi (halkada işaret); derin bağlantılar (XSS sondaları dahil); 375 px'te panel taşması; ekran
   görüntüleri `bile-<genişlik>-*.png`. Vite sayfayı yenilerse kendini yeniden başlatır. `problems` boş olmalı.
+- `node digestcheck.mjs [adres] [genişlik yükseklik]`: sindirim kanalının "Sindirim" sekmesi (`gut-digest.js`): dört görünüm
+  (Magensäure, Verdauung, Resorption, Einflüsse); her acid / enz / abs öğesi için etiket, etikete tıklama, kart (verideki
+  metin), panel çizimi ve gerçek fareyle 3B tıklama; `phases` (4) ve `meal` (8) adımları (kart, çizim, besin biçimi, adım
+  nesnesi, canlandırma sırası); 6 asit etkisi (laboratuvar tablosu) ve 8 sindirim / emilim bozukluğu (bilanço tablosu, dışkı
+  türü): işaret, halka, kart, akış; derin bağlantılar (XSS sondaları); 375 px'te panel taşması; `UI_LANG=en` ile panelde
+  Türkçe arayüz metni; ekran görüntüleri `digest-<genişlik>[-en]-*.png`. Vite sayfayı yenilerse kendini yeniden başlatır.
+  `problems` boş olmalı.
 - `node testatcheck.mjs [adres] [genişlik yükseklik]`: Präparat-Testat (`testat.js`, `#m=testat`): havuzdaki bütün sorular
   (275) tek tek açılır; fotoğraf yüklendi mi (boyutu veriyle aynı), dört şık, yapı sorusunda halka işaretin yerinde (2,5 px),
   yatay taşma, doğru şıka gerçek fare tıklaması ("Richtig" ve ilerleme kaydı; her 7. soruda yanlış şık ve doğru adın
@@ -92,9 +105,10 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   düğmesi, sorusu olan her organdan bir "Im Atlas öffnen" (pencere kapanır, fotoğraf kendi modunda açılır), Araçlar
   düğmesi, Esc, adres ve arama.
   2026-12-02: 1400x900 ve 375x812 üzerinde 275 / 275, `problems` boş. Soru havuzunun Node testi: `node tools/_qawork/testat-test.mjs`.
-- `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer, karaciğer) 375 px genişlikte panel taşması
+- `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer, karaciğer, sindirim kanalı) 375 px genişlikte panel taşması
   (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte, akciğerde ve
-  karaciğerde iki konuyla) ve ek sekmede (Nefron, Solunum, Safra: üç görünüm, listedeki her öğe, adım ve etki); `bad` boş olmalı.
+  karaciğerde iki konuyla) ve ek sekmede (Nefron, Solunum, Safra: üç görünüm; Sindirim: dört görünüm; listedeki her öğe, adım
+  ve etki); `bad` boş olmalı.
 - `node langcheck.mjs [adres] [genişlik yükseklik]` (`CDP_PORT`; UI_LANG kendisi `auto` yapar): arayüz dili (2026-12-03,
   src/uilang.js). Temiz profil İngilizce açılır (kayıt `en`); üst çubuk, sol panel, araçlar, yapı ağacı, arama (yapılar,
   hızlı görünümler, "tutorial" / "help" / "rehber" -> Tutorial), bilgi kartı (kemik, kas, grup, çoklu seçim, izole),
@@ -110,14 +124,19 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   kendiliğinden açılmaz. Adım başına ekran görüntüsü `tut-<genişlik>-<dil>-<n>.png`; `problems` boş olmalı. Öteki
   sınamalarda `cdp.mjs` rehberi görülmüş sayar (`anatomi3d.tutorial.v1` = `done`), bildirimi tıklamaları yakalamasın.
 - `UI_LANG=en node microlang.mjs [adres] [genişlik yükseklik]`: Mikro görünümlerinin arayüz dili (İngilizce arayüz,
-  2026-12-03): organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer) her basamak, öğe kartı, preparat, işaret,
-  "Adları gizle", Test; ek sekmelerde (Nefron, Solunum, Safra) üç görünüm, liste öğesi, çip, adım, etki, oynat; kalbin ve
+  2026-12-03): organ histolojisi modunda (prostat, böbrek, akciğer, karaciğer, sindirim kanalı) her basamak, öğe kartı,
+  preparat, işaret, "Adları gizle", Test; ek sekmelerde (Nefron, Solunum, Safra: üç; Sindirim: dört görünüm) liste öğesi, çip,
+  adım, etki, oynat; kalbin ve
   beynin Mikro sekmesi. `#info` panelinin görünen metninde, `title` / `aria-label`'da ve bildirimde Türkçe arayüz metni
   aranır; çalışma içeriği (`[data-content]`, `lang="de" | "la" | "tr"`) hariç. `problems` boş olmalı; `UI_LANG=tr` ile
   `trHits` durumların en az %90'ı olmalı (sınamanın kendi sınaması). `microcheck.mjs` de `UI_LANG=en` ile İngilizce metinleri bekler.
 - `microlib.mjs`: Mikro görünümlerinin ortak sınama parçaları (`start`, `tools`, `checkLevels`, `checkOverflow`);
+  `checkLevels` (2026-12-03) her basamağın giriş metnini ve etiketle açılan her öğe kartının açıklamasını verideki metinle
+  de karşılaştırır (İngilizce arayüzde `en` / `intro_en`, yoksa `tr` / `intro_tr`; çıktıda `textOk`, microcheck özetinde
+  "açıklama"): boş ya da yanlış dilde kart hata sayılır.
   `heartmicro.mjs`, `heartoverflow.mjs`, `microcheck.mjs` ve `microoverflow.mjs` kullanır. Yeni bir organ: `microcheck.mjs`
-  ve `microoverflow.mjs` içindeki `TARGETS` listesine bir satır.
+  (`ORGAN_KEYS` ve `TARGETS`), `microoverflow.mjs` (`TARGETS`) ve `microlang.mjs` (`ORG`) listelerine bir satır; `sweep.mjs`
+  ve `mobilecheck.mjs` içine bağlantıları.
 - `node shot.mjs <adres#karma> <çıktı.png> [bekleme sn] [genişlik] [yükseklik] [sayfada JS]`: bir derin bağlantının
   ekran görüntüsü, panel metni ve konsol hataları (sahneleri gözle denetlemek için).
 
@@ -125,4 +144,7 @@ Bu betikler sayfayı önce `about:blank` ile boşaltır: aynı adreste yalnız k
 sınamanın durumu (engellenen dosya, taklit edilen bellek) sürer.
 
 `cdp.mjs` küçük bir Chrome DevTools Protocol istemcisidir (Node 22+ yerleşik WebSocket). Bitince o profilin Edge
-süreçlerini ve yerel sunucuyu kapat.
+süreçlerini ve yerel sunucuyu kapat. `NO_HMR=1` (2026-12-04, isteğe bağlı): geliştirme sunucusunda başka bir ajan kaynak
+dosyası düzenlerken Vite sayfayı yeniler ve uzun sınamalar (microcheck, testatcheck …) yarıda düşer; bu seçenek sınanan
+sayfada Vite'ın HMR WebSocket'ini açılmayan bir taklitle değiştirir. Sayfa her açılışta dosyaların o anki hâlini yükler,
+sınama sürerken yenilenmez (sınamanın kendi yeniden başlatma mantığı o zaman hiç tetiklenmez).

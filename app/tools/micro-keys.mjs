@@ -133,6 +133,46 @@ export const ORGANS = {
         ['cholestasis', 'Cholestase'], ['congestion', 'Stauungsleber'], ['hcc', 'Hepatozelluläres Karzinom']]],
     ],
   },
+  // Sindirim kanalı ve pankreas (data/work/micro/SPEC-GUT.md "Dosya 1"; 6 basamak, 50 öğe). Fizyoloji sekmesinin
+  // ("Sindirim") anahtarları ayrı dosyada: tools/digest-keys.mjs (digest-build.mjs); sekme anahtarı `digest` hiçbir basamak
+  // anahtarıyla çakışmaz. İLK İKİ DİLLİ ORGAN (`bilingual: true`): içerik dosyasında her `tr` alanının yanında `en`, her
+  // `…_tr` alanının yanında `…_en`, `tip` yanında `tip_en`, her soruda `en: { q, options, explain }` zorunlu
+  // (micro-build.mjs; tools/bilingual.mjs). Basamak satırının altıncı alanı yer tutucu veri için İngilizce başlıktır.
+  gut: {
+    title_de: 'Magen-Darm-Trakt und Pankreas: mikroskopische Anatomie', title_tr: 'Sindirim kanalı ve pankreas: mikroskobik anatomi',
+    title_en: 'Digestive tract and pancreas: microscopic anatomy',
+    bilingual: true,
+    extras: ['stomach', 'small', 'disease'],
+    extrasMax: 3,      // SPEC-GUT: üç ek tablo (stomach, small, disease)
+    quiz: [28, 32],
+    levels: [
+      ['wall', 'Allgemeiner Wandbau des Rumpfdarms und Ösophagus', 'Sindirim kanalının genel duvar yapısı ve özofagus', 'ca. 5 mm', [
+        ['mucosa', 'Tunica mucosa'], ['submucosa', 'Tela submucosa'], ['meissner', 'Plexus submucosus (Meissner)'], ['muscularis', 'Tunica muscularis'],
+        ['auerbach', 'Plexus myentericus (Auerbach)'], ['serosa', 'Tunica serosa / Adventitia'], ['esophagus', 'Ösophagus'], ['galt', 'GALT (darmassoziiertes lymphatisches Gewebe)']],
+        'General wall structure of the gut tube and esophagus'],
+      ['stomach', 'Magenschleimhaut', 'Mide mukozası', 'ca. 1 mm', [
+        ['foveola', 'Foveolae gastricae und Oberflächenepithel'], ['neck', 'Nebenzellen (muköse Halszellen)'], ['parietal', 'Belegzellen (Parietalzellen)'], ['chief', 'Hauptzellen'],
+        ['ecl', 'ECL-Zellen'], ['gcell', 'G-Zellen'], ['dcell', 'D-Zellen'], ['regions', 'Kardia, Fundus / Korpus, Pylorus'], ['barrier', 'Schleimhautbarriere']],
+        'Gastric mucosa'],
+      ['small', 'Dünndarm', 'İnce bağırsak', 'ca. 1 mm', [
+        ['plica', 'Plicae circulares (Kerckring-Falten)'], ['villus', 'Zotten (Villi intestinales)'], ['crypt', 'Lieberkühn-Krypten'], ['enterocyte', 'Enterozyten mit Bürstensaum'],
+        ['goblet', 'Becherzellen'], ['paneth', 'Paneth-Zellen'], ['eec', 'Enteroendokrine Zellen'], ['brunner', 'Brunner-Drüsen'], ['peyer', 'Peyer-Plaques'],
+        ['segments', 'Duodenum, Jejunum, Ileum im Vergleich']],
+        'Small intestine'],
+      ['colon', 'Dickdarm und Analkanal', 'Kalın bağırsak ve anal kanal', 'ca. 1 mm', [
+        ['crypts', 'Krypten ohne Zotten'], ['gobletc', 'Becherzellen des Kolons'], ['colonocyte', 'Kolonozyten'], ['taenia', 'Tänien, Haustren'],
+        ['appendix', 'Appendix vermiformis'], ['rectum', 'Rektum'], ['anal', 'Analkanal']],
+        'Large intestine and anal canal'],
+      ['pancreas', 'Pankreas', 'Pankreas', 'ca. 0,5 mm', [
+        ['acinus', 'Seröse Azini'], ['centro', 'Zentroazinäre Zellen'], ['duct', 'Schaltstücke und Ausführungsgänge'], ['islet', 'Langerhans-Inseln'],
+        ['beta', 'B-Zellen'], ['alpha', 'A-, D- und PP-Zellen'], ['septa', 'Läppchen, Septen, Gefäße'], ['compare', 'Abgrenzung zur Glandula parotidea']],
+        'Pancreas'],
+      ['disease', 'Erkrankungen im Vergleich', 'Hastalıkların karşılaştırması', 'ca. 1 mm', [
+        ['barrett', 'Barrett-Ösophagus'], ['gastritis', 'Chronische Gastritis Typ A, B, C'], ['ulcer', 'Ulkus und Erosion'], ['celiac', 'Zöliakie'],
+        ['crohn', 'Morbus Crohn'], ['colitis', 'Colitis ulcerosa'], ['adenoma', 'Adenom-Karzinom-Sequenz'], ['pancreatitis', 'Akute und chronische Pankreatitis']],
+        'Diseases compared'],
+    ],
+  },
 };
 // basamak anahtarları (sırayla) ve basamağın öğe anahtarları
 export const levelKeys = organ => ORGANS[organ].levels.map(l => l[0]);

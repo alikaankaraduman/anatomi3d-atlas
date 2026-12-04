@@ -260,6 +260,15 @@ Sol paneldeki **Araçlar** bölümü:
   periportal alandan merkeze, safra ters yöne akar; asinus zonları renkli. Her basamakta **Şema | Präparat** düğmeleriyle
   gerçek mikroskop fotoğrafları açılır (14 fotoğraf: domuz karaciğeri lobülleri, periportal alan, retikülin, Kupffer
   hücreleri, hepatosit, safra kesesi, Rokitansky-Aschoff sinüsü ve yedi hastalık).
+- **Sindirim (mikro)** (Araçlar › Çalışma modları › Sindirim (mikro); midenin, özofagusun, bağırsak bölümlerinin ya da
+  pankreasın bilgi kartındaki **Mikro (histoloji)** düğmesi; aramada "Sindirim kanalı histolojisi" ya da "mide"; bağlantı
+  `#m=micro:gut`; panelin üstündeki organ seçicisinde "Sindirim"). Üç sekme: **Mikro** (altı basamak: duvarın genel yapısı
+  ve özofagus; mide mukozası; ince bağırsak; kalın bağırsak ve anal kanal; pankreas; hastalıkların karşılaştırması),
+  **Sindirim** (aramada "Sindirim fizyolojisi" ya da "Magensäure"; dört görünüm: Magensäure, Verdauung, Resorption,
+  Einflüsse) ve **Test** (iki konu: Histologie, Verdauung). İlk basamakta sindirim kanalı saydam görünür, büyüteç midenin
+  üstündedir. Arayüz İngilizceyken bu organın açıklamaları da İngilizce görünür. Metinler ve sorular hazır (deneme
+  sınavında "Sindirim kanalı histolojisi" ve "Sindirim fizyolojisi"); 3B çizimler şimdilik yer tutucudur (renkli kutular),
+  gerçek çizimler eklenince bu bölüm güncellenecek.
 - **Präparat-Testat** (Araçlar › Präparat-Testat, deneme sınavının altında; aramada "präparat"; bağlantı `#m=testat`):
   Mikro modlarının gerçek fotoğraflarıyla Histoloji Testat çalışması. "Strukturen": sarı halkadaki yapı hangisi (şıklar aynı
   fotoğrafın öteki yapıları); "Präparate": işaretsiz fotoğraf hangi preparat. Organları, soru türünü, sayıyı ve kaynağı

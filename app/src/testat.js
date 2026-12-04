@@ -28,6 +28,7 @@ export const ORGANS = [
   { key: 'kidney', url: 'data/kidney-slides.json', de: 'Niere', tr: 'Böbrek', link: (lv, k) => `micro:kidney:${lv}:${k}` },
   { key: 'lung', url: 'data/lung-slides.json', de: 'Lunge', tr: 'Akciğer', link: (lv, k) => `micro:lung:${lv}:${k}` },
   { key: 'liver', url: 'data/liver-slides.json', de: 'Leber', tr: 'Karaciğer', link: (lv, k) => `micro:liver:${lv}:${k}` },
+  { key: 'gut', url: 'data/gut-slides.json', de: 'Verdauungstrakt', tr: 'Sindirim', link: (lv, k) => `micro:gut:${lv}:${k}` },
 ];
 const SET_KEY = ukey('anatomi3d.testat.v1');
 const HIST_KEY = ukey('anatomi3d.testatHistory.v1');

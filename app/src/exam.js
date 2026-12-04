@@ -59,6 +59,10 @@ function baseBanks(tours) {
     // karaciğer (Mikro modu): Mikro sekmesinin histoloji soruları ve "Safra" sekmesinin fizyoloji soruları (aynı kurallar)
     { key: 'microliver', title: 'Karaciğer histolojisi', url: 'data/micro-liver.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     { key: 'liverphys', title: 'Karaciğer fizyolojisi', url: 'data/liver-bile.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    // sindirim kanalı (Mikro modu): Mikro sekmesinin histoloji soruları ve "Sindirim" sekmesinin fizyoloji soruları (aynı
+    // kurallar; soruların İngilizcesi `en` alanında durur ama gösterilmez: test dili Almanca | Türkçe)
+    { key: 'microgut', title: 'Sindirim kanalı histolojisi', url: 'data/micro-gut.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
+    { key: 'gutphys', title: 'Sindirim fizyolojisi', url: 'data/gut-digest.json', optional: true, read: d => (d.placeholder ? [] : (d.quiz || []).map(f => [f, null, null])) },
     ...tours.filter(t => t.exam).map(t => ({
       key: t.key, title: t.exam, url: t.dataUrl,
       read: d => (d.tabs || []).flatMap(tab => (tab.quiz || []).map(f => [f, tab.title_tr || tab.key, tab.title_de || Tin('de', 'tab.' + tab.key) || tab.title_tr || tab.key])),

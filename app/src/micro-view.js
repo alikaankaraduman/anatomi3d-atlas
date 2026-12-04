@@ -8,6 +8,11 @@
 // ve öbür basamaklarda organ gizlenir, sahne tek başına ortadadır. Sahnedeki parçalar, etiketler ve paneldeki liste aynı
 // öğeyi seçer. Basamakların gerçek preparat fotoğrafları varsa (slidesUrl, micro-slides.js) "Şema | Präparat" düğmeleriyle
 // şemanın yerine açılır.
+// İKİ DİLLİ İÇERİK (sindirim kanalından itibaren; data/work/micro/SPEC-GUT.md): verideki her Türkçe açıklamanın yanında
+// İngilizcesi olabilir (`tr` + `en`, `title_tr` + `title_en`, `intro_tr` + `intro_en`, `tip` + `tip_en`). Açıklamalar
+// uilang.js pick() ile seçilir: İngilizce arayüzde `en` (varsa), yoksa ve Türkçe arayüzde `tr`; `en` alanı olmayan eski
+// organlar aynen Türkçe görünür. İçerik öğesi iki dilde de `data-content` taşır (langcheck / microlang onu arayüz saymaz).
+// Almanca alanlar (title_de, de, facts_de, extras) tek dildedir. `drawn` notları sahne dosyasında tx() ile iki dilli yazılır.
 //
 // Seçenekler:
 //  - root: sahnelerin ekleneceği grup (modun kendi grubu); labels: modun etiket katmanı (study.js createLabels)
@@ -25,7 +30,7 @@
 //      beside: { dx (sahnenin organ ortasından +x uzaklığı; verilmezse organın kenarından gap kadar ötede), gap, scale }
 import * as THREE from 'three';
 import { esc } from './text.js';
-import { tx } from './uilang.js';
+import { tx, pick as pickText } from './uilang.js';   // pickText: içerik dili (aşağıdaki yerel `pick` 3B seçicidir)
 import { tint, centerOf } from './study.js';
 import { hiddenMat, createPicker, meshesOf } from './micro-kit.js';
 import { createSlides } from './micro-slides.js';
@@ -205,8 +210,10 @@ export function createMicroView({ stage, model, state, root, labels, ui, refresh
     const on = m.sel === it.key;
     return `<div class="mk-item${on ? ' on' : ''}" data-mi="${esc(it.key)}">
       <div class="mk-h"><b lang="la">${esc(it.la || it.de)}</b>${it.de && it.la ? `<small lang="de">${esc(it.de)}</small>` : ''}</div>
-      ${on ? `<p data-content>${esc(it.tr || '')}</p>${facts_(it.facts_de)}${it.tip ? `<div class="tip" data-content>${esc(it.tip)}</div>` : ''}` : ''}</div>`;
+      ${on ? `<p data-content>${esc(pickText(it, 'tr'))}</p>${facts_(it.facts_de)}${it.tip ? `<div class="tip" data-content>${esc(pickText(it, 'tip'))}</div>` : ''}` : ''}</div>`;
   }
+  // çizim notu: sahne dosyası metni tx() ile verir; { tr, en } nesnesi de kabul edilir
+  const drawnOf = k => { const d = drawn[k]; return d && typeof d === 'object' ? pickText(d, 'tr') : d || ''; };
   // verideki genel ek tablolar (extras): basamağın altında açılır; çok sütunlu tablo kendi kutusunda yatay kayar
   const cells = (r, tag) => (Array.isArray(r) ? r : []).map(c => `<${tag}>${esc(c ?? '')}</${tag}>`).join('');
   const extrasOf = k => (Array.isArray(D.extras) ? D.extras : []).filter(x => x && x.level === k).map(x => `<details class="mk-more"><summary lang="de">${esc(x.title_de || '')}</summary>
@@ -219,14 +226,14 @@ export function createMicroView({ stage, model, state, root, labels, ui, refresh
       <div class="stepnav"><button data-ma="prev" title="${tx('Önceki basamak', 'Previous level')}">◀</button><span>${tx('Basamak', 'Level')} ${m.lv + 1} / ${n}</span><button data-ma="next" title="${tx('Sonraki basamak', 'Next level')}">▶</button></div>
       <ol class="flowlist mk-ladder">${D.levels.map((l, i) => `<li class="${i === m.lv ? 'on' : ''}" data-ml="${i}"><span lang="de">${esc(l.title_de)}</span>${l.scale ? ` <small>${esc(l.scale)}</small>` : ''}</li>`).join('')}</ol>
       <h1 class="name" lang="de">${esc(L.title_de)}</h1>
-      <div class="name-de" data-content>${esc(L.title_tr || '')}</div>
+      <div class="name-de" data-content>${esc(pickText(L, 'title_tr'))}</div>
       ${slides.switchHTML(L.key)}
       ${slides.active() ? slides.html() : `
       <div class="chips"><span class="chip">${tx('Şematik çizim: ölçek gerçek değil', 'Schematic drawing, not to scale')}</span>${L.scale ? `<span class="chip">${esc(L.scale)}</span>` : ''}${D.placeholder ? `<span class="chip dim">${tx('Geçici içerik (yer tutucu)', 'Temporary content (placeholder)')}</span>` : ''}</div>
-      ${L.intro_tr ? `<p class="htext" data-content>${esc(L.intro_tr)}</p>` : ''}
-      ${drawn[L.key] ? `<p class="ch-note" data-content>${esc(drawn[L.key])}</p>` : ''}
+      ${L.intro_tr ? `<p class="htext" data-content>${esc(pickText(L, 'intro_tr'))}</p>` : ''}
+      ${drawnOf(L.key) ? `<p class="ch-note" data-content>${esc(drawnOf(L.key))}</p>` : ''}
       <div class="mk-list">${L.items.map(itemHTML).join('')}</div>
-      ${L.clinic?.length ? `<table class="cnfacts mk-clin">${L.clinic.map(c => `<tr><td lang="de">${esc(c.de)}</td><td data-content>${esc(c.tr)}</td></tr>`).join('')}</table>` : ''}
+      ${L.clinic?.length ? `<table class="cnfacts mk-clin">${L.clinic.map(c => `<tr><td lang="de">${esc(c.de)}</td><td data-content>${esc(pickText(c, 'tr'))}</td></tr>`).join('')}</table>` : ''}
       ${extrasOf(L.key)}${extrasHTML ? extrasHTML(L.key, D) || '' : ''}`}`;
   }
   function click(e) {

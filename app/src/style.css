@@ -1221,7 +1221,9 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 .chip.micro { background: rgba(190, 120, 220, 0.2); color: #e8cdf7; }
 .mm-organ { margin: 8px 0 0; font-size: 15px; }
 .mm-organ small { color: var(--dim); font-size: 12px; margin-left: 4px; }
-.mm-organs { margin: 8px 0 0; flex-wrap: wrap; }
+/* organ seçici: beş organ (prostat, böbrek, akciğer, karaciğer, sindirim) panelin eninde tek satır; sığmazsa satır kırılır */
+.mm-organs { display: flex; margin: 8px 0 0; flex-wrap: wrap; }
+.seg.tiny.mm-organs button { flex: 1 1 auto; justify-content: center; padding-left: 3px; padding-right: 3px; }
 /* --- Mikro görünümü: gerçek preparat fotoğrafları (micro-slides.js) --- */
 .sl-switch { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
 .sl-switch button { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); border-radius: 7px; padding: 4px 9px; font-size: 12px; }
@@ -1398,6 +1400,53 @@ dialog#welcome .wlx-row button:focus:not(:focus-visible) { outline: none; }
 #labels .lbl.bl-tg { border-color: rgba(255, 138, 101, 0.85); }
 #labels .lbl.bl-num { font-variant-numeric: tabular-nums; color: #ffd9c9; opacity: 0.92; }
 #labels .lbl.bl-amt { color: #e6f7c8; }
+
+/* ---------- Sindirim kanalının "Sindirim" sekmesi (gut-digest.js): ortak ch-* / mk-* / hc-* sınıflarının ve .bl-plot yazı
+   sınıflarının üstüne; gerçek sekmenin kendi kuralları da bu bloğa eklenir (dg-*) ---------- */
+.seg.small.dg-views button { flex: 1 1 auto; justify-content: center; padding-left: 3px; padding-right: 3px; font-size: 12px; }
+.dg-plot .dg-dot { fill: #c9d6e2; stroke: #10151c; stroke-width: 1; }
+.dg-plot .dg-dot.chg { fill: #ffd479; }
+.dg-steps small { color: var(--dim); font-weight: 400; margin-left: 4px; }
+.dg-bal, .dg-food { width: 100%; }
+.dg-bal th { text-align: left; color: var(--dim); font-weight: 500; font-size: 11px; }
+.dg-bal td:first-child, .dg-food td:first-child { white-space: nowrap; }
+.dg-stool { color: #ffd479; }
+.dg-partcard { margin-top: 8px; }
+/* renk anahtarı: dar panelde satır kırılır, öğe bölünmez */
+.ch-legend.dg-legend { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+.dg-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dg-legend .sw { width: 9px; height: 9px; }
+/* faz çubuğu (#dg-phase), besin tablosu (#dg-meal), su bilançosu (#dg-water): tıklanan parçalar ve canlı imleç */
+.dg-plot .dg-seg, .dg-plot .dg-col { cursor: pointer; }
+.dg-plot .dg-seg rect { stroke: rgba(16, 21, 28, 0.9); stroke-width: 1; opacity: 0.82; }
+.dg-plot .dg-seg.bas rect { stroke: #9aa3b2; stroke-dasharray: 3 2; opacity: 1; }
+.dg-plot .dg-seg:hover rect, .dg-plot .dg-seg.on rect { opacity: 1; stroke: #19c8f5; stroke-width: 2; }
+.dg-plot .dg-pct { fill: #10151c; font-size: 9.5px; font-weight: 700; }
+.dg-plot .dg-pct2 { font-size: 9.5px; font-weight: 700; }
+.dg-plot .dg-plab.on { fill: #19c8f5; font-weight: 700; }
+.dg-plot .dg-cur { fill: #ffffff; opacity: 0.9; pointer-events: none; }
+#dg-meal .dg-cur { fill: rgba(25, 200, 245, 0.13); stroke: rgba(25, 200, 245, 0.6); stroke-width: 1; }
+.dg-plot .dg-col > rect { fill: transparent; }
+.dg-plot .dg-col:hover > rect { fill: rgba(255, 255, 255, 0.05); }
+.dg-plot .dg-col.on > rect { fill: rgba(25, 200, 245, 0.16); stroke: #19c8f5; stroke-width: 1.2; }
+.dg-plot .dg-col.on .dg-cn { fill: #19c8f5; font-weight: 700; }
+.dg-plot .dg-bond { stroke: rgba(255, 255, 255, 0.45); stroke-width: 1; fill: none; }
+.dg-plot .dg-ring { stroke: #fff6d0; stroke-width: 1.2; }
+.dg-plot .dg-shell { fill: none; stroke: #fff6d0; stroke-width: 1; stroke-dasharray: 2 1.5; opacity: 0.8; }
+.dg-plot .dg-wbar { fill: #5aa8ff; opacity: 0.85; }
+.dg-plot .dg-wbar.in { fill: #9fd0ff; opacity: 0.6; }
+#dg-water { cursor: pointer; }
+/* bilanço tablosu ve besin tablosu: sıkı satırlar */
+.dg-bal td, .dg-food td { padding-top: 2px; padding-bottom: 2px; font-size: 12px; }
+.dg-bal tr.chg td:first-child { color: #ffd9c9; }
+.cnfacts.mk-clin.dg-bal td:first-child { width: 42%; }
+.cnfacts.mk-clin.dg-food td:first-child { width: 1%; white-space: nowrap; hyphens: none; }
+.dg-food td:first-child .sw { margin-right: 5px; vertical-align: -1px; }
+.dg-stool.fatty { background: rgba(244, 238, 176, 0.16); }
+.dg-stool.osmotic, .dg-stool.secretory { background: rgba(90, 168, 255, 0.18); color: #cfe4ff; }
+.dg-drawn { margin-top: 6px; }
+/* oynayan fazda / adımda etkin parçanın etiketi */
+#labels .lbl.dg-act { border-color: rgba(25, 200, 245, 0.75); color: #e6f7ff; }
 
 /* ---------- Präparat-Testat (testat.js): sınav penceresinin biçimleri (:is(#exam, #testat)) + fotoğraf, halka, büyüteç ---------- */
 /* geniş ekranda sınav penceresinden büyük (fotoğraf ve şıklar yan yana); telefon ve alçak ekran kuralları (yukarıda) olduğu gibi */

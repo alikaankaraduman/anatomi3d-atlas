@@ -25,13 +25,16 @@ const HASHES = ['#t=abp-01', '#m=heart:flow', '#m=heart:valves', '#m=heart:condu
   '#m=micro:kidney', '#m=micro:kidney:corpuscle', '#m=micro:kidney:micro:nephron', '#m=micro:kidney:nephron', '#m=micro:kidney:nephron:conc', '#m=micro:kidney:nephron:mod:loop', '#m=micro:kidney:quiz',
   '#m=micro:lung', '#m=micro:lung:alveolus', '#m=micro:lung:micro:barrier', '#m=micro:lung:resp', '#m=micro:lung:resp:gas:diffuse', '#m=micro:lung:resp:mod:asthma', '#m=micro:lung:quiz',
   '#m=micro:liver', '#m=micro:liver:sinusoid', '#m=micro:liver:micro:bile', '#m=micro:liver:bili', '#m=micro:liver:bili:bil', '#m=micro:liver:bili:bil:conjugate', '#m=micro:liver:bili:acid', '#m=micro:liver:bili:acid:reabsorb', '#m=micro:liver:bili:mod', '#m=micro:liver:bili:mod:gilbert', '#m=micro:liver:quiz',
+  '#m=micro:gut', '#m=micro:gut:stomach', '#m=micro:gut:micro:pancreas', '#m=micro:gut:digest', '#m=micro:gut:digest:acid:hkatpase', '#m=micro:gut:digest:acid:gastric', '#m=micro:gut:digest:enz', '#m=micro:gut:digest:enz:lumen', '#m=micro:gut:digest:abs:sglt1', '#m=micro:gut:digest:mod', '#m=micro:gut:digest:mod:ppi', '#m=micro:gut:digest:mod:cholera', '#m=micro:gut:quiz',
   '#m=situs:arteries', '#m=situs:quiz', '#m=thorax:lung', '#m=uro:male', '#m=uro:female', '#m=head:ear', '#m=vessels:armart', '#m=lymph:organs',
   '#m=patho:mca-links', '#m=patho:fremdkoerperaspiration-rechts', '#m=patho:brown-sequard', '#m=patho:erb-obere-plexuslaesion', '#m=move:', '#m=move:leg.hFlex', '#m=move:spine.cRot',
   '#m=constructor', '#m=' + PROBE, '#m=patho:' + PROBE, '#m=move:' + PROBE, '#t=' + PROBE, '#s=' + PROBE, '#m=situs:' + PROBE, '#m=sect:' + PROBE, '#m=heart:' + PROBE, '#m=heart:micro:' + PROBE, '#m=heart:micro:tissue:' + PROBE, '#m=heart:channels:' + PROBE, '#m=brain:micro:' + PROBE, '#m=brain:micro:cortex:' + PROBE, '#m=micro:' + PROBE, '#m=micro:prostate:' + PROBE, '#m=micro:prostate:zones:' + PROBE,
   '#m=micro:kidney:' + PROBE, '#m=micro:kidney:overview:' + PROBE, '#m=micro:kidney:micro:' + PROBE, '#m=micro:kidney:nephron:' + PROBE, '#m=micro:kidney:nephron:seg:' + PROBE, '#m=micro:kidney:nephron:mod:' + PROBE,
   '#m=micro:lung:' + PROBE, '#m=micro:lung:overview:' + PROBE, '#m=micro:lung:micro:' + PROBE, '#m=micro:lung:resp:' + PROBE, '#m=micro:lung:resp:mech:' + PROBE, '#m=micro:lung:resp:mod:' + PROBE,
   '#m=micro:liver:' + PROBE, '#m=micro:liver:lobule:' + PROBE, '#m=micro:liver:micro:' + PROBE,
-  '#m=micro:liver:bili:' + PROBE, '#m=micro:liver:bili:bil:' + PROBE, '#m=micro:liver:bili:acid:' + PROBE, '#m=micro:liver:bili:mod:' + PROBE, '#m=exam', '#m=testat'];
+  '#m=micro:liver:bili:' + PROBE, '#m=micro:liver:bili:bil:' + PROBE, '#m=micro:liver:bili:acid:' + PROBE, '#m=micro:liver:bili:mod:' + PROBE,
+  '#m=micro:gut:' + PROBE, '#m=micro:gut:wall:' + PROBE, '#m=micro:gut:micro:' + PROBE,
+  '#m=micro:gut:digest:' + PROBE, '#m=micro:gut:digest:acid:' + PROBE, '#m=micro:gut:digest:enz:' + PROBE, '#m=micro:gut:digest:abs:' + PROBE, '#m=micro:gut:digest:mod:' + PROBE, '#m=exam', '#m=testat'];
 for (const h of HASHES) {
   await c.evalJs('location.hash = ' + JSON.stringify(h) + '; 1');
   await c.sleep(2600);

@@ -9,7 +9,8 @@
 //    başka modüller depolamaya yazmadan önce değerlendirilmelidir.
 //  - tx(tr, en): o anki dilde metin (en yoksa ya da boşsa tr). Modül düzeyindeki sabit tablolarda da kullanılabilir:
 //    dil değişince sayfa yeniden yüklenir (setUiLang), yani her metin açılışta bir kez hesaplanır.
-//  - pick(obj, field): veride `${field}_en` ya da `en` alanı varsa ve dil İngilizceyse onu, yoksa Türkçe alanı döndürür.
+//  - pick(obj, field): dil İngilizceyse ve veride İngilizce karşılığı varsa onu, yoksa Türkçe alanı döndürür. Karşılık:
+//    `tr` -> `en`, `<ad>_tr` -> `<ad>_en` (title_tr, intro_tr …), öbür alanlar `<alan>_en` (tip -> tip_en).
 //  - applyStatic(root): index.html'deki durağan metinler. Türkçe metin HTML'de kalır; İngilizcesi data-en (textContent),
 //    data-en-html (innerHTML; yalnız kendi yazdığımız sabit metin), data-en-title, data-en-aria-label,
 //    data-en-placeholder özniteliklerinde. Dil İngilizceyse açılışta bir kez uygulanır.
@@ -46,7 +47,7 @@ export const tx = (tr, en) => (lang === 'en' && en != null && en !== '' ? en : t
 export function pick(obj, field = 'tr') {
   if (!obj) return '';
   if (lang === 'en') {
-    const en = field === 'tr' ? obj.en : obj[`${field}_en`];
+    const en = field === 'tr' ? obj.en : obj[field.endsWith('_tr') ? `${field.slice(0, -3)}_en` : `${field}_en`];
     if (en != null && en !== '') return en;
   }
   return obj[field] ?? '';

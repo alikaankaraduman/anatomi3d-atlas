@@ -1,28 +1,31 @@
 // Beyin modunun Mikro sekmesi (#m=brain:micro) ve organ histolojisi modu (#m=micro:prostate): kalbin heartmicro.mjs
 // denetimlerinin aynısı (microlib.mjs): her basamakta bütün öğelerin etiketi var mı, etikete tıklamak öğeyi seçiyor mu,
-// her öğenin 3B parçası gerçek fareyle tıklanabiliyor mu (ekran ızgarası taranır), varsa gerçek preparat fotoğrafları.
+// her öğenin 3B parçası gerçek fareyle tıklanabiliyor mu (ekran ızgarası taranır), açılan kartın açıklaması ve basamağın giriş
+// metni verideki metinle aynı mı (İngilizce arayüzde `en`, yoksa `tr`), varsa gerçek preparat fotoğrafları.
 // Ek olarak: ilk basamağın yerleşimi (geniş ekranda organ saydam ve büyüteçli, dar ekranda sahne tek başına), derin
 // bağlantıyla basamak açma, Test (prostat: yalnız bilgi soruları; beyin: "Bilgi" havuzundaki Histologie kategorisi),
 // sekme satırında kırpılan yazı, moddan çıkış; prostat için beden geçişi (kadın modelden girince erkeğe geçilir, modda
 // kadına geçilince mod kapanır), bilgi kartındaki "Mikro" düğmesi, Araçlar'daki düğme ve arama hızlı görünümleri.
-// Böbrek (#m=micro:kidney), akciğer (#m=micro:lung) ve karaciğer (#m=micro:liver) için Mikro sekmesinde prostatla aynı
-// denetimler, ek olarak (organChecks, organ başına ayar TARGETS[].x içinde): organ seçicinin düzeni (dört organ), kayıt
+// Böbrek (#m=micro:kidney), akciğer (#m=micro:lung), karaciğer (#m=micro:liver) ve sindirim kanalı (#m=micro:gut) için Mikro
+// sekmesinde prostatla aynı denetimler, ek olarak (organChecks, organ başına ayar TARGETS[].x içinde): organ seçicinin
+// düzeni (beş organ tek satırda), kayıt
 // seçimi (yalnız sol böbrek / sol akciğer ve sol komşuları; karaciğerde yalnız "Liver", safra kesesi ve koledok, sekiz
 // segment parçası izolasyonun dışında), büyütecin yeri (geniş ekranda böbrek ve akciğerde organın yan yüzünde, karaciğerde
-// ön-alt yüzünde; sahne organın +x yanında), basamağın açık adresi (böbrekte `nephron` basamağıyla sekmenin çakışması:
+// ön-alt yüzünde, sindirim kanalında midenin sol yüzünde; sahne organın +x yanında), basamağın açık adresi (böbrekte `nephron` basamağıyla sekmenin çakışması:
 // #m=micro:kidney:micro:nephron; akciğerde ve karaciğerde çakışma yok: açık biçim yalın adrese döner), varsa organa özel
-// ek sekme ("Nefron" / "Solunum" / "Safra": sekme sırası, derin bağlantı #m=micro:<organ>:<sekme>[:görünüm], sekmeler
+// ek sekme ("Nefron" / "Solunum" / "Safra" / "Sindirim": sekme sırası, derin bağlantı #m=micro:<organ>:<sekme>[:görünüm], sekmeler
 // arası geçiş, çıkışta sahnenin gizlenmesi: yalnız sözleşme düzeyinde; sekmenin içini swtest/nephroncheck.mjs (böbrek),
-// breathcheck.mjs (akciğer) ve bilecheck.mjs (karaciğer) dener), Test'te iki konu (Histologie | Nephron / Atmung / Galle und
-// Bilirubin), beden değişince modun açık kalması, girişler (Araçlar düğmesi, organın iki yanının, akciğerin
-// beş lobunun ya da karaciğerin, sekiz segmentinin ve safra kesesinin kartı, arama hızlı görünümleri).
+// breathcheck.mjs (akciğer) ve bilecheck.mjs (karaciğer) dener; sindirim kanalınınki digestcheck.mjs), Test'te iki
+// konu (Histologie | Nephron / Atmung / Galle und Bilirubin / Verdauung), beden değişince modun açık kalması, girişler
+// (Araçlar düğmesi, organın iki yanının, akciğerin beş lobunun, karaciğerin, sekiz segmentinin ve safra kesesinin ya da
+// sindirim kanalının on bölümünün kartı, arama hızlı görünümleri).
 // `problems` boş olmalı. Önce geliştirme sunucusu ya da yayın adresi ve başsız Edge (README.md). Kaynak dosya düzenlenirken
 // çalıştırma: geliştirme sunucusu sayfayı yeniler ve sınama yarıda düşer.
-// Kullanım: node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung | liver]
+// Kullanım: node microcheck.mjs [adres] [genişlik yükseklik] [brain | prostate | kidney | lung | liver | gut]
 import { connect } from './cdp.mjs';
 import { start, tools, checkLevels } from './microlib.mjs';
 const ORIGIN = process.argv[2] || 'http://localhost:5173/', W = +process.argv[3] || 0, H = +process.argv[4] || 0, ONLY = process.argv[5] || '';
-const ORGAN_KEYS = ['prostate', 'kidney', 'lung', 'liver'];   // micro-mode.js ORGANS sırası (organ seçici)
+const ORGAN_KEYS = ['prostate', 'kidney', 'lung', 'liver', 'gut'];   // micro-mode.js ORGANS sırası (organ seçici)
 // sol akciğerin beklenen kayıtları (yakın komşular: sol ana bronş, sol lob bronşları ve modeldeki bütün sol segment bronşları)
 const LUNG_SIDE = `(() => { const f = rs => rs.map(r => r.n + ':' + (r.sd || '-')).sort(), L = window.__anatomi.model.list;
   const parts = L.filter(r => ['Superior lobe of left lung', 'Inferior lobe of left lung'].includes(r.n)), segs = L.filter(r => /segmental bronchus of left lung/.test(r.n));
@@ -33,6 +36,12 @@ const LUNG_SIDE = `(() => { const f = rs => rs.map(r => r.n + ':' + (r.sd || '-'
 const LIVER_SIDE = `(() => { const f = rs => rs.map(r => r.n + ':' + (r.sd || '-')).sort(), L = window.__anatomi.model.list;
   const parts = L.filter(r => r.n === 'Liver'), core = [...parts, ...L.filter(r => ['Gallbladder', 'Bile duct'].includes(r.n))];
   return { parts: f(parts), core: f(core), ghost: f(core), iso: core.length, segs: L.filter(r => / segment of liver \\(/.test(r.n)).length }; })()`;
+// sindirim kanalının beklenen kayıtları: büyüteçli organ mide ("Stomach"); yakın komşular kanalın öbür bölümleri ve pankreas,
+// uzak komşu özofagus (modelde "Oesophagus"); "Sigmoid colon" bedene göre ayrı kayıttır (yalnız o bedeninki sayılır)
+const GUT_NEAR = ['Duodenum', 'Jejunum', 'Ascending colon', 'Transverse colon', 'Descending colon', 'Sigmoid colon', 'Vermiform appendix', 'Pancreas'];
+const GUT_SIDE = `(() => { const A = window.__anatomi, f = rs => rs.map(r => r.n + ':' + (r.sd || '-')).sort(), L = A.model.list.filter(r => !r.x || r.x === A.state.sex);
+  const parts = L.filter(r => r.n === 'Stomach'), core = [...parts, ...L.filter(r => ${JSON.stringify(GUT_NEAR)}.includes(r.n))];
+  return { parts: f(parts), core: f(core), ghost: f([...core, ...L.filter(r => r.n === 'Oesophagus')]), iso: core.length + 1 }; })()`;
 const LIVER_SEGMENTS = ['Posterior segment of liver (I)', 'Left posterior lateral segment of liver (II)', 'Left anterior lateral segment of liver (III)',
   'Left medial segment of liver (IV)', 'Anterior medial segment of liver (V)', 'Anterior lateral segment of liver (VI)', 'Posterior lateral segment of liver (VII)',
   'Posterior medial segment of liver (VIII)'];
@@ -46,7 +55,8 @@ const TARGETS = [
     tab: 'data-bt', exit: '#info [data-ba="exit"]' },
   { key: 'prostate', name: 'prostat', hash: '#m=micro:prostate', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:prostate:gland', 'gland'],
     tab: 'data-mmt', exit: '#info [data-mmx="exit"]' },
-  // x: physio (ek sekme anahtarı ya da null), label, cat, views, def (varsayılan görünüm); side (beklenen kayıtlar: sayfada
+  // x: physio (ek sekme anahtarı ya da null), label, cat, views, def (varsayılan görünüm); first (ilk basamağın anahtarı;
+  // verilmezse 'overview'); side (beklenen kayıtlar: sayfada
   // değerlendirilen ifade), chip (paneldeki yan çipi ya da null), segs (beklenen segment sayısı), lens ('lateral' | 'front'),
   // explicit ([açık adres, basamak, beklenen adres]), far ([uzak komşunun adı, beden -> beklenen kayıtlar] ya da null),
   // grid (Araçlar düğmesinin yazısı), cards ([model adı, yan, ad]), card (kart düğmesinin yazısı), search ([sorgu, ilk
@@ -82,6 +92,16 @@ const TARGETS = [
       cards: [['Liver', null, 'karaciğer'], ...LIVER_SEGMENTS.map(n => [n, null, n.replace(/^.* \((\w+)\)$/, 'segment $1')]), ['Gallbladder', null, 'safra kesesi']],
       search: EN ? [['liver histology', 'Liver histology (Micro)'], ['bile and bilirubin', 'Bile and bilirubin (Liver)']]
         : [['karaciğer histolojisi', 'Karaciğer histolojisi (Mikro)'], ['safra ve bilirubin', 'Safra ve bilirubin (Karaciğer)']], opens: 'bili' } },
+  { key: 'gut', name: 'sindirim kanalı', hash: '#m=micro:gut', view: 'window.__anatomi.micro.view', prim: 'micro', deep: ['#m=micro:gut:pancreas', 'pancreas'],
+    tab: 'data-mmt', exit: '#info [data-mmx="exit"]',
+    x: { physio: 'digest', label: L('Sindirim', 'Digestion'), cat: 'dig', views: ['enz', 'abs', 'mod', 'acid'], def: 'acid', first: 'wall',
+      side: GUT_SIDE, chip: null, lens: 'lateral',
+      explicit: ['#m=micro:gut:micro:stomach', 'stomach', '#m=micro:gut:stomach'],   // çakışma yok (sekme 'digest'): açık biçim yalın adrese döner
+      far: ['Sigmoid colon', other => [other + '-']],   // beden değişince sigmoid kolon yeni bedenin kaydı olur (bedene göre ayrı parça)
+      grid: L('Sindirim (mikro)', 'Digestive tract (micro)'), card: L('Mikro (histoloji): Sindirim kanalı', 'Micro (histology): Digestive tract'),
+      cards: [['Stomach', null, 'mide'], ['Oesophagus', null, 'özofagus'], ...GUT_NEAR.map(n => [n, null, n])],
+      search: EN ? [['digestive tract histology', 'Digestive tract histology (Micro)'], ['stomach', 'Digestive tract histology (Micro)'], ['gastric acid', 'Digestion physiology'], ['digestion physiology', 'Digestion physiology']]
+        : [['sindirim kanalı histolojisi', 'Sindirim kanalı histolojisi (Mikro)'], ['mide', 'Sindirim kanalı histolojisi (Mikro)'], ['magensäure', 'Sindirim fizyolojisi'], ['sindirim fizyolojisi', 'Sindirim fizyolojisi']], opens: 'digest' } },
 ].filter(t => !ONLY || t.key === ONLY);
 const c = await connect();
 const T = tools(c, W), { ev } = T;
@@ -101,8 +121,9 @@ const hashNow = () => ev(`decodeURIComponent(location.hash)`);
 async function organChecks(t) {
   const k = {}, X = t.x, N = t.name, P = 'window.__anatomi.micro.physio', eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const base = '#m=micro:' + t.key, tabUrl = X.physio ? base + ':' + X.physio : null;
-  await setHash(base + ':overview');   // ilk basamak (görünüm son açılan basamağı hatırlar)
-  // sekme sırası, organ seçici (dört organ: panelin içinde, yazısı kırpılmadan, tek satırda), yan çipi
+  const FIRST = X.first || 'overview';
+  await setHash(base + ':' + FIRST);   // ilk basamak (görünüm son açılan basamağı hatırlar)
+  // sekme sırası, organ seçici (beş organ: panelin içinde, yazısı kırpılmadan, tek satırda), yan çipi
   k.panel = await ev(`(() => { const i = document.getElementById('info').getBoundingClientRect(), org = [...document.querySelectorAll('#info .mm-organs button')];
     return { tabs: [...document.querySelectorAll('#info .htabs button')].map(b => b.dataset.mmt), organs: org.map(b => b.dataset.mmo + (b.classList.contains('active') ? '*' : '')),
       fit: org.every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= i.right + 1 && b.getBoundingClientRect().left >= i.left - 1),
@@ -121,7 +142,7 @@ async function organChecks(t) {
   // ön (+z) ve alt yarısında), sahne organın +x yanında
   k.lens = await ev(`(() => { const A = window.__anatomi, box = A.micro.set.parts.reduce((u, r) => u.union(r.box), A.micro.set.parts[0].box.clone()); let ring = null, scene = null;
     A.stage.scene.traverse(o => { let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false; if (!vis) return;
-      if (o.isMesh && o.geometry?.type === 'TorusGeometry' && o.renderOrder === 6) ring = o; if (o.name === 'micro-overview') scene = o; });
+      if (o.isMesh && o.geometry?.type === 'TorusGeometry' && o.renderOrder === 6) ring = o; if (o.name === 'micro-${FIRST}') scene = o; });
     let minX = Infinity; if (scene) scene.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); const p = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); minX = Math.min(minX, p.min.x); } });
     return { beside: A.micro.view.beside(), ring: ring ? [ring.position.x, ring.position.y, ring.position.z].map(v => +v.toFixed(1)) : null, box: [box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z].map(v => +v.toFixed(1)), sceneMinX: scene ? +minX.toFixed(1) : null }; })()`);
   if (k.lens.beside) {
@@ -205,7 +226,7 @@ async function organChecks(t) {
   if (entry.grid !== X.grid || entry.gridOpens !== `micro:${t.key}:micro`) bad(`${N}: Araçlar düğmesi ${JSON.stringify(entry)}`);
   await tap(t.exit); await c.sleep(600);
   for (const [name, sd, what] of X.cards) {
-    const found = await ev(`(() => { const A = window.__anatomi, r = A.model.list.find(x => x.n === ${JSON.stringify(name)} && ${sd ? `x.sd === '${sd}'` : 'true'}); if (!r) return false; A.actions.selectItem(r.id); return true; })()`);
+    const found = await ev(`(() => { const A = window.__anatomi, r = A.model.list.find(x => x.n === ${JSON.stringify(name)} && (!x.x || x.x === A.state.sex) && ${sd ? `x.sd === '${sd}'` : 'true'}); if (!r) return false; A.actions.selectItem(r.id); return true; })()`);
     if (!found) { bad(`${N}: modelde ${name} yok`); continue; }
     await c.sleep(1200);
     const text = await ev(`document.querySelector('#info button[data-act="micro"]')?.textContent || null`);
@@ -238,7 +259,7 @@ for (const t of TARGETS) {
   const cl = await clipped(); if (cl.length) bad(`${t.name}: sekme satırında kırpılan yazı: ${cl.join(', ')}`);
   // basamaklar (ve varsa preparatlar)
   await checkLevels(c, T, t.view, t.name, o, bad);
-  o.items = `${o.micro.reduce((a, l) => a + l.labelOk, 0)} / ${o.micro.reduce((a, l) => a + l.items, 0)} etiket, ${o.micro.reduce((a, l) => a + l.pickOk, 0)} / ${o.micro.reduce((a, l) => a + l.items, 0)} parça`;
+  o.items = `${o.micro.reduce((a, l) => a + l.labelOk, 0)} / ${o.micro.reduce((a, l) => a + l.items, 0)} etiket, ${o.micro.reduce((a, l) => a + l.pickOk, 0)} / ${o.micro.reduce((a, l) => a + l.items, 0)} parça, ${o.micro.reduce((a, l) => a + l.textOk, 0)} / ${o.micro.reduce((a, l) => a + l.items, 0)} açıklama`;
   // derin bağlantıyla basamak
   await ev(`location.hash = ${JSON.stringify(t.deep[0])}; 1`); await c.sleep(2500);
   const deep = await ev(`(() => { const v = ${t.view}; return { level: v.data.levels[v.state.lv].key, hash: decodeURIComponent(location.hash), prim: window.__anatomi.state.primary?.type || null }; })()`);

@@ -53,11 +53,20 @@ export async function checkLevels(c, T, view, name, out, bad) {
     if (at !== L.key) { bad(`${name} ${L.key}: basamak açılmadı (açık: ${at})`); continue; }
     const labels = await ev(`[...document.querySelectorAll('#labels .lbl [data-mk]')].map(e => e.dataset.mk)`);
     const missL = L.items.filter(k => !labels.includes(k)); if (missL.length) bad(`${name} ${L.key}: etiketi yok: ${missL.join(', ')}`);
-    let labelOk = 0;
+    // basamağın giriş metni ve açılan öğe kartının açıklaması verideki metinle aynı mı (boş kart kalmasın): İngilizce
+    // arayüzde `en` / `intro_en` (varsa), yoksa ve Türkçe arayüzde `tr` / `intro_tr` (uilang.js pick; iki dilli içerik)
+    const intro = await ev(`(() => { const L = ${view}.data.levels[${i}], en = document.documentElement.lang === 'en', want = (en && L.intro_en) || L.intro_tr || '';
+      return { want: want.length, same: !want || [...document.querySelectorAll('#info p.htext[data-content]')].some(p => p.textContent === want) }; })()`);
+    if (!intro.same) bad(`${name} ${L.key}: basamağın giriş metni panelde yok ya da verideki metinle aynı değil`);
+    let labelOk = 0, textOk = 0;
     for (const k of L.items) {
       await deselect();
-      const on = await ev(`(() => { const l = [...document.querySelectorAll('#labels .lbl')].find(x => x.querySelector('[data-mk="${k}"]')); l?.click(); return document.querySelector('#info .mk-item.on')?.dataset.mi || null; })()`);
+      const r = await ev(`(() => { const l = [...document.querySelectorAll('#labels .lbl')].find(x => x.querySelector('[data-mk="${k}"]')); l?.click(); const e = document.querySelector('#info .mk-item.on');
+        const it = ${view}.data.levels[${i}].items.find(x => x.key === ${JSON.stringify(k)}) || {}, en = document.documentElement.lang === 'en', want = (en && it.en) || it.tr || '', got = e?.querySelector('p[data-content]')?.textContent || '';
+        return { on: e?.dataset.mi || null, text: got === want, got: got.length, want: want.length }; })()`);
+      const on = r.on;
       if (on === k) labelOk++; else bad(`${name} ${L.key}: etiket ${k} seçmedi (${on})`);
+      if (on === k && r.text) textOk++; else if (on === k) bad(`${name} ${L.key}: ${k} kartının açıklaması verideki metinle aynı değil (${r.got} / ${r.want} karakter)`);
     }
     const hit = await scan(probe);
     const missP = L.items.filter(k => !hit[k]); if (missP.length) bad(`${name} ${L.key}: 3B parçası tıklanamıyor: ${missP.join(', ')}`);
@@ -70,7 +79,7 @@ export async function checkLevels(c, T, view, name, out, bad) {
       if (on === k) pickOk++; else bad(`${name} ${L.key}: 3B tıklama ${k} yerine ${on}`);
     }
     await deselect();
-    out.micro.push({ level: L.key, items: L.items.length, labels: labels.length, labelOk, pickable: Object.keys(hit).filter(k => L.items.includes(k)).length, pickOk });
+    out.micro.push({ level: L.key, items: L.items.length, labels: labels.length, labelOk, textOk, pickable: Object.keys(hit).filter(k => L.items.includes(k)).length, pickOk });
     // gerçek preparat fotoğrafları (micro-slides.js)
     const slideKeys = await ev(`[...document.querySelectorAll('#info .sl-switch [data-slv]')].map(b => b.dataset.slv).filter(Boolean)`);
     for (const sk of slideKeys) {

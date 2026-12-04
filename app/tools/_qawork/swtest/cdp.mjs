@@ -36,5 +36,14 @@ export async function connect() {
     // ilk açılış rehberi (src/tutorial.js) de görülmüş sayılır: rehber ve bildirimi öteki sınamaların tıklamalarını yakalamasın
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { if (${force} || !localStorage.getItem('anatomi3d.uiLang.v1')) localStorage.setItem('anatomi3d.uiLang.v1', '${v}'); if (!localStorage.getItem('anatomi3d.tutorial.v1')) localStorage.setItem('anatomi3d.tutorial.v1', 'done'); } catch (e) {}` });
   }
+  // NO_HMR=1 (isteğe bağlı, 2026-12-04): geliştirme sunucusunda başka bir ajan kaynak dosyası düzenlerken Vite sayfayı
+  // yeniler ve uzun sınamalar yarıda düşer. Bu seçenek Vite'ın HMR WebSocket'ini (alt protokol 'vite-hmr') hiç açılmayan
+  // bir taklitle değiştirir: sayfa her açılışta dosyaların o anki hâlini yükler, sınama sürerken yenilenmez. Değişikliği
+  // görmek için sayfa yeniden açılmalıdır (betikler zaten her açılışta about:blank'tan gelir).
+  if (process.env.NO_HMR === '1') {
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const W = window.WebSocket; if (!W) return;
+      function S(url, p) { if (!new.target) return W(url, p); if ((Array.isArray(p) ? p : [p]).includes('vite-hmr')) { const t = new EventTarget(); t.url = String(url); t.protocol = 'vite-hmr'; t.readyState = 0; t.send = () => {}; t.close = () => {}; return t; } return new W(url, p); }
+      S.prototype = W.prototype; Object.assign(S, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }); window.WebSocket = S; })();` });
+  }
   return { send, evalJs, events, errors, sleep, shot, close: () => ws.close() };
 }

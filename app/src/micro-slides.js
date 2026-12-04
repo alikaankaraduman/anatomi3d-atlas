@@ -11,7 +11,7 @@
 // (ya da "Hepsini indir" ile) önbelleğe alır.
 import * as THREE from 'three';
 import { esc } from './text.js';
-import { tx } from './uilang.js';
+import { tx, pick } from './uilang.js';
 
 // lisans satırındaki "değiştirildi" notu (verideki `changed` Türkçedir): İngilizce arayüzde bilinen notların karşılığı,
 // bilinmeyen not olduğu gibi kalır
@@ -142,9 +142,9 @@ export function createSlides({ stage, root, labels, refresh, url }) {
       <div class="ch-title" lang="de">${esc(s.title_de)}</div>
       <div class="chips"><span class="chip sl-real">${tx('Gerçek preparat', 'Real Präparat')}</span>${s.stain_de ? `<span class="chip" lang="de">${esc(s.stain_de)}</span>` : ''}${s.mag ? `<span class="chip">${esc(s.mag)}</span>` : ''}</div>
       ${st.state === 'loading' ? `<p class="htext dim">${tx('Fotoğraf yükleniyor…', 'Loading photo…')}</p>` : st.state === 'error' ? `<p class="htext dim">${tx('Fotoğraf yüklenemedi (çevrimdışıysan önce bir kez çevrimiçi açılmalı).', 'Could not load the photo (to use it offline, open it once while online).')}</p>` : ''}
-      ${s.tr ? `<p class="htext" data-content>${esc(s.tr)}</p>` : ''}
+      ${s.tr ? `<p class="htext" data-content>${esc(pick(s, 'tr'))}</p>` : ''}
       <label class="hc-toggle"><input type="checkbox" data-slh="1" ${st.hide ? 'checked' : ''}> ${tx('Adları gizle', 'Hide names')} <small>${tx('(kendini sına: numaraya tıkla, adı açılır)', '(test yourself: click a number to reveal its name)')}</small></label>
-      <ol class="sl-marks">${s.marks.map((mk, i) => { const open = !st.hide || st.shown.has(i) || st.sel === i; return `<li data-slm="${i}" class="${st.sel === i ? 'on' : ''}">${open ? `<b lang="de">${esc(mk.de)}</b>${mk.tr && st.sel === i ? `<p data-content>${esc(mk.tr)}</p>` : ''}` : '<span class="dim">?</span>'}</li>`; }).join('')}</ol>
+      <ol class="sl-marks">${s.marks.map((mk, i) => { const open = !st.hide || st.shown.has(i) || st.sel === i; return `<li data-slm="${i}" class="${st.sel === i ? 'on' : ''}">${open ? `<b lang="de">${esc(mk.de)}</b>${mk.tr && st.sel === i ? `<p data-content>${esc(pick(mk, 'tr'))}</p>` : ''}` : '<span class="dim">?</span>'}</li>`; }).join('')}</ol>
       ${s.diag_de?.length ? `<details class="mk-more"><summary lang="de">Erkennungsmerkmale und Differenzialdiagnose</summary>${ul(s.diag_de)}</details>` : ''}
       <p class="sl-credit">${tx('Foto', 'Photo')}: ${esc(s.credit)} · <a href="${esc(s.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(s.license)}</a> · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${/commons\.wikimedia\.org/.test(s.source || '') ? 'Wikimedia Commons' : tx('Kaynak', 'Source')}</a>${s.changed ? ` · ${esc(changedText(s.changed))}` : ''}</p>
     </div>`;

@@ -1,17 +1,18 @@
 // "Mikro" (histoloji) görünümlerindeki gerçek preparat fotoğraflarının verisi: organ başına bir dosya (kalp, beyin, prostat, böbrek,
-// akciğer, karaciğer).
+// akciğer, karaciğer, sindirim kanalı).
 // Girdi: data/work/micro/<organ>/slides.json (kalpte data/work/heart-micro/slides.json: başlıklar, açıklamalar, işaret
 //        yerleri: elle konur), data/histo/meta.json (Wikimedia Commons'tan indirilen dosyaların yazarı, lisansı, kaynak
 //        sayfası: histo-download.mjs) ve public/models/histo/<anahtar>.jpg (histo-process.ps1 ile kırpılmış / küçültülmüş
 //        kopyalar).
 // Çıktı: public/data/<organ>-slides.json (src/micro-slides.js okur; tools/licenses.mjs lisans metnine ekler).
 // Girdi biçimi: { slides: [{ key (dosya adı: <key>.jpg; organlar arasında tekil), src (meta.json anahtarı), level: [basamak
-//   anahtarları], tab_de, title_de, stain_de?, mag?, tr, marks: [{ x, y (0..1, sol üstten), de, tr }], diag_de?: [...],
-//   changed? }] }
+//   anahtarları], tab_de, title_de, stain_de?, mag?, tr, en?, marks: [{ x, y (0..1, sol üstten), de, tr, en? }], diag_de?: [...],
+//   changed? }] } (`en`: Türkçe açıklamanın İngilizcesi; iki dilli organlarda (micro-keys.mjs `bilingual: true`: gut) zorunlu,
+//   ötekilerde isteğe bağlı; varsa çıktıya taşınır, görünüm İngilizce arayüzde onu gösterir)
 // Denetler: her fotoğrafın dosyası var mı, boyutu, basamak anahtarları (tools/micro-keys.mjs), işaretler resmin içinde mi,
 // lisans ve kaynak bilgisi tam mı, anahtar başka bir organın dosyasında da geçiyor mu.
 // Çalıştırma (app/ içinde):
-//   node tools/micro-slides-build.mjs <organ>           derle ve yaz (organ: heart | prostate | brain | kidney | lung | liver)
+//   node tools/micro-slides-build.mjs <organ>           derle ve yaz (organ: heart | prostate | brain | kidney | lung | liver | gut)
 //   node tools/micro-slides-build.mjs <organ> --check   yalnız denetle, yazma
 //   node tools/micro-slides-build.mjs <organ> --empty   boş liste yaz (fotoğraf henüz yokken: uygulamada düğme çıkmaz)
 // Fotoğrafı olmayan organda girdi dosyası yoksa ve çıktı da yoksa boş liste yazılır (yayında 404 olmasın).
@@ -55,6 +56,8 @@ export function buildSlides(organ) {
   const LEVELS = new Set(organ === 'heart' ? HEART_LEVELS : levelKeys(organ));
   const errs = [];
   const need = (ok, msg) => { if (!ok) errs.push(msg); };
+  const str = v => typeof v === 'string' && v.trim().length > 0;
+  const BI = !!ORGANS[organ]?.bilingual;   // iki dilli organ (gut): fotoğraf ve işaret açıklamalarında `en` zorunlu
   // öteki organların yayındaki dosyalarında aynı anahtar (aynı fotoğraf dosyası) olmasın
   const taken = new Map();
   for (const o of organs()) if (o !== organ) { try { for (const s of JSON.parse(fs.readFileSync(outFile(o), 'utf8')).slides || []) taken.set(s.key, o); } catch { /* dosya yok */ } }
@@ -72,14 +75,15 @@ export function buildSlides(organ) {
     const buf = fs.readFileSync(path), size = jpegSize(buf); bytes += buf.length;
     need(!!size, `${id}: JPEG boyutu okunamadı`);
     need(Array.isArray(s.level) && s.level.length && s.level.every(l => LEVELS.has(l)), `${id}: basamak (level) geçersiz`);
-    for (const k of ['tab_de', 'title_de', 'tr']) need(typeof s[k] === 'string' && s[k].trim(), `${id}: ${k} eksik`);
+    for (const k of ['tab_de', 'title_de', 'tr', ...(BI ? ['en'] : [])]) need(typeof s[k] === 'string' && s[k].trim(), `${id}: ${k} eksik`);
     need(Array.isArray(s.marks) && s.marks.length >= 3, `${id}: en az üç işaret olmalı`);
     for (const [i, mk] of (s.marks || []).entries()) need(mk.x > 0.02 && mk.x < 0.98 && mk.y > 0.02 && mk.y < 0.98 && mk.de && mk.tr, `${id}: işaret ${i + 1} resmin dışında ya da metni eksik`);
+    if (BI) for (const [i, mk] of (s.marks || []).entries()) need(typeof mk.en === 'string' && mk.en.trim(), `${id}: işaret ${i + 1}: en eksik (iki dilli organ)`);
     need(m.license && m.page, `${id}: lisans ya da kaynak sayfası eksik`);
     if (!size) continue;
     const credit = Object.entries(CREDIT).find(([k]) => m.author.startsWith(k))?.[1] || m.author;
-    out.push({ key: s.key, level: s.level, file, w: size.w, h: size.h, tab_de: s.tab_de, title_de: s.title_de, stain_de: s.stain_de || '', mag: s.mag || '', tr: s.tr,
-      marks: (s.marks || []).map(({ x, y, de, tr }) => ({ x, y, de, tr })), diag_de: s.diag_de || [],
+    out.push({ key: s.key, level: s.level, file, w: size.w, h: size.h, tab_de: s.tab_de, title_de: s.title_de, stain_de: s.stain_de || '', mag: s.mag || '', tr: s.tr, ...(str(s.en) ? { en: s.en } : {}),
+      marks: (s.marks || []).map(({ x, y, de, tr, en }) => ({ x, y, de, tr, ...(str(en) ? { en } : {}) })), diag_de: s.diag_de || [],
       credit, license: m.license, license_url: m.license in LICENSE_URL ? LICENSE_URL[m.license] : (m.license_url || '').replace(/^http:/, 'https:'), source: m.page, changed: s.changed || '' });
   }
   need(new Set(out.map(s => s.key)).size === out.length, 'yinelenen anahtar');
