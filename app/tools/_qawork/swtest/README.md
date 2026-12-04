@@ -107,6 +107,10 @@ başlıkları bilgisayardaki Edge ile sınanır. Hiçbir şey indirilmez; geçic
   2026-12-02: 1400x900 ve 375x812 üzerinde 275 / 275, `problems` boş. Soru havuzunun Node testi: `node tools/_qawork/testat-test.mjs`.
   2026-12-04: `ORGS` listesine `gut` eklendi (sindirim kanalının fotoğrafları geldi; yeni bir organın fotoğrafları gelince
   oraya da bir satır); havuz 467 soru (389 yapı, 78 preparat; `STRUCT_ONLY` üç sindirim fotoğrafı yalnız yapı sorusunda), yedi organ çipi, yedi atlas bağlantısı.
+  2026-12-04 (sindirimde iki yedek fotoğraf: `gut-appendix`, `gut-ulcer`): Node havuzu 477 soru (398 yapı, 79 preparat; `STRUCT_ONLY` dört
+  sindirim fotoğrafı, `gut-appendix` eklendi); bağımsız denetimden sonra `gut-ulcer` de `STRUCT_ONLY`'de: 476 soru (398 yapı,
+  78 preparat; `STRUCT_ONLY` beş sindirim fotoğrafı). Sonra `gut-appendix` çıkarıldı (bulanık): 472 soru (394 yapı, 78 preparat;
+  `STRUCT_ONLY` dört sindirim fotoğrafı).
 - `node microoverflow.mjs [adres]`: aynı görünümlerde (beyin, prostat, böbrek, akciğer, karaciğer, sindirim kanalı) 375 px genişlikte panel taşması
   (`heartoverflow.mjs`in genel hâli): her öğe kartı ve açılır tablo açıkken, Test sekmesinde (böbrekte, akciğerde ve
   karaciğerde iki konuyla) ve ek sekmede (Nefron, Solunum, Safra: üç görünüm; Sindirim: dört görünüm; listedeki her öğe, adım

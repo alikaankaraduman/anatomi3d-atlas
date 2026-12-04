@@ -22,9 +22,10 @@ export const SKIP = /kein Gewebe|Lage des Ausschnitts|Artefakt/i;
 // fotoğraflardan soru sorulmaz (cevap fotoğrafta okunurdu), başlıkları yanlış şık da olmaz. Mikro modlarında kalırlar.
 export const LABELLED = new Set(['br-cortex', 'br-choroid', 'kid-tem']);
 // Başlığı karedeki görüntüden çıkarılamayan fotoğraflar (bağımsız denetim 2026-12-04): kolonda kript sıraları yok, çölyakta
-// tanı bu kareden konamaz, kolitte Colitis ulcerosa'yı ayıran kript bulguları görünmez. Yapı soruları kalır; preparat sorusu
-// sorulmaz ve başlıkları yanlış şık olmaz.
-export const STRUCT_ONLY = new Set(['gut-colon', 'gut-celiac', 'gut-colitis']);
+// tanı bu kareden konamaz, kolitte Colitis ulcerosa'yı ayıran kript bulguları görünmez; eroziv gastritte (yedek
+// fotoğraf, bağımsız denetim) kaynağın "ülser"i karede yok, "erozyon" okuması fotoğraftan çıkarılan yöne dayanıyor ve örnek
+// otopsiden olabilir (otoliz ayrılamaz). Yapı soruları kalır; preparat sorusu sorulmaz ve başlıkları yanlış şık olmaz.
+export const STRUCT_ONLY = new Set(['gut-colon', 'gut-celiac', 'gut-colitis', 'gut-ulcer']);
 const HEDGE = '(?:am ehesten|laut Quelle|in der Quelle|Quelle:|Art unsicher|zum Vergleich)';
 const RE_INNER = new RegExp(`;\\s*${HEDGE}[^)]*(?=\\))`, 'g');   // "(Lumen; Quelle: 2)" -> "(Lumen)"
 const RE_PAREN = new RegExp(`\\s*\\(${HEDGE}[^)]*\\)`, 'g');      // "(am ehesten Oligodendrozyt)" -> ''

@@ -105,6 +105,9 @@ const FILES = [
   ['gut-colitis', "Histopathology of severe ulcerative colitis.jpg"],
   ['gut-adenoma', "Normal versus dysplastic colonic crypt - low magnification.jpg"],
   ['gut-pancreatitis', "Tryptic fat tissue necrosis in severe pancreatitis, HE 1.JPG"],
+  // sindirim kanalı yedekleri (sahibin onayı 2026-12-04: "Yes, download"; gut-appendix ve gut-ulcer kullanılamadı)
+  ['gut-appendix-3', "Appndix histology.jpg"],
+  ['gut-ulcer-3', "Erosive gastric ulcer.jpg"],
   ...(process.argv.slice(2).map(a => a.split('=')).filter(a => a.length === 2)),   // ek dosya: anahtar="Commons dosya adı"
 ];
 fs.mkdirSync(OUT, { recursive: true });

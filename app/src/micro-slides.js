@@ -25,6 +25,7 @@ const CHANGED_EN = {
   'sol üstteki oküler göstergesi (ok) kırpıldı': 'eyepiece pointer (arrow) at the top left cropped',
   'alttaki oküler göstergesi (ok) kırpıldı ve küçültüldü': 'eyepiece pointer (arrow) at the bottom cropped and resized',
   'biyopsinin çevresindeki boş beyaz alan kırpıldı': 'empty white area around the biopsy cropped',
+  'soldaki ve sağdaki boş alan kırpıldı': 'empty areas on the left and right cropped',
 };
 export const changedText = c => tx(c, CHANGED_EN[c] || c);
 
