@@ -1,0 +1,53 @@
+/* Anatomi 3D kilit sayfası (app/lock/index.html). Renkler uygulamanınkiler (src/style.css :root). */
+:root {
+  --bg: #26282d; --card: #2c2f36; --line: rgba(255, 255, 255, 0.1); --line-strong: rgba(255, 255, 255, 0.2);
+  --text: #dfe2e8; --dim: #979daa; --accent: #19c8f5; --accent-ink: #06222b; --bad: #ff9e9e;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px; color: var(--text); background: var(--bg); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); }
+body {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+/* betik dili seçene kadar (Almanca ya da Türkçe) İngilizce metin görünmesin; betik çalışmazsa 1,5 sn sonra yine görünür */
+@keyframes reveal { to { visibility: visible; } }
+html.pending main { visibility: hidden; animation: reveal 0s 1.5s forwards; }
+main {
+  width: min(420px, 100%); padding: 26px 24px 18px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.brand img { display: block; }
+h1 { margin: 0; font-size: 22px; font-weight: 650; }
+p { line-height: 1.45; margin: 0 0 14px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+.row { display: flex; gap: 8px; }
+input {
+  flex: 1; min-width: 0; font: inherit; font-size: 17px; letter-spacing: 0.04em; color: var(--text);
+  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line-strong); border-radius: 9px; padding: 10px 12px; min-height: 46px;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; border-radius: 9px; min-height: 46px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.ghost { background: transparent; border: 1px solid var(--line-strong); padding: 0 12px; color: var(--dim); white-space: nowrap; }
+#go {
+  display: block; width: 100%; margin-top: 12px; border: 0; background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; font-size: 16px;
+}
+#go:disabled, input:disabled, button.ghost:disabled { opacity: 0.55; cursor: default; }
+#msg { min-height: 1.45em; margin: 10px 0 12px; color: var(--dim); }
+#msg.bad { color: var(--bad); }
+.dim { color: var(--dim); }
+.small { font-size: 13px; }
+.langs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+.langs button { flex: 1 1 auto; min-height: 38px; padding: 0 10px; background: transparent; border: 1px solid var(--line); color: var(--dim); }
+.langs button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+footer { border-top: 1px solid var(--line); padding-top: 12px; }
+footer p { margin-bottom: 6px; }
+a { color: var(--accent); }
+.noscript { text-align: center; color: var(--dim); }
+@media (max-width: 380px) { main { padding: 20px 16px 14px; } h1 { font-size: 20px; } }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="pending">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data: https://api.github.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26282d">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anatomi 3D">
+<title>Anatomi 3D</title>
+<link rel="stylesheet" href="lock-340228c9.css">
+<script type="module" src="lock-43725868.js"></script>
+</head>
+<body>
+<main id="lock">
+  <div class="brand"><img src="favicon.svg" alt="" width="44" height="44"><h1>Anatomi 3D</h1></div>
+  <p data-t="intro">This 3D anatomy atlas is in a closed test. Enter the password you received to open it.</p>
+  <form id="lock-form" novalidate>
+    <label for="pw" data-t="label">Password</label>
+    <div class="row">
+      <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button type="button" id="show" class="ghost" aria-controls="pw" aria-pressed="false">Show</button>
+    </div>
+    <button type="submit" id="go" data-t="open">Open</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="dim" data-t="once">You only need to enter it once on this device. After that the app also works offline.</p>
+  <div class="langs" role="group" aria-label="Language" data-t-aria="langs">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="de" lang="de">Deutsch</button>
+    <button type="button" data-lang="tr" lang="tr">Türkçe</button>
+  </div>
+  <footer>
+    <p class="dim small" data-t="note">The 3D models and the microscope photos keep their free licences and are not locked.</p>
+    <p class="small"><a href="lisanslar.txt" data-t="licences">Licences</a> · <a href="gizlilik.html" data-t="privacy">Privacy</a></p>
+  </footer>
+</main>
+<noscript><p class="noscript">Anatomi 3D needs JavaScript.</p></noscript>
+</body>
+</html>

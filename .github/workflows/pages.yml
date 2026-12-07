@@ -1,0 +1,58 @@
+# Anatomi 3D: publishes the built app in site/ to GitHub Pages. There is no build step here: site/ is already built
+# (the source code is not in this repository). The app's own files in site/ are encrypted (closed test): index.html is
+# the lock page, and app.html, assets/ and the app's own data files start with the header "A3E1".
+#
+# Once: Settings > Pages > "Build and deployment" > Source: "GitHub Actions".
+# Then every push to main (or Actions > "Pages" > "Run workflow") publishes site/ as it is.
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running deployment is not cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the site folder
+        run: |
+          for f in site/index.html site/gizlilik.html; do
+            grep -q 'http-equiv="Content-Security-Policy"' "$f"
+            grep -q 'name="robots" content="noindex"' "$f"
+          done
+          test "$(ls site/models/*.glb | wc -l)" -ge 17
+          test -z "$(find site -name '*.map' -print -quit)"
+          # site lock: the lock page is index.html; the app page, its code and its own data are encrypted
+          grep -q '<main id="lock">' site/index.html
+          test -s site/access.json
+          for f in site/app.html site/assets/* $(ls site/data/*.json | grep -v -e '/meta\.json$' -e '/holes\.json$'); do
+            test "$(head -c 4 "$f")" = "A3E1" || { echo "not encrypted: $f"; exit 1; }
+          done
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

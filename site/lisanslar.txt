@@ -1,0 +1,1066 @@
+Anatomi 3D - kaynaklar ve lisanslar
+
+Anatomi 3D ücretsiz, reklamsız bir anatomi atlasıdır. Bu dosya, uygulamayla birlikte dağıtılan 3B modellerin
+kaynaklarını (1. bölüm) ve uygulama paketinin içindeki açık kaynak yazılımların lisans metinlerini (2. bölüm)
+içerir. Kaynakların açıklamalı dökümü uygulamadaki "Hakkında" (i) penceresindedir.
+
+
+1. 3B MODELLER
+==============
+
+models/ klasöründeki .glb dosyaları özgün dosyalar değil, aşağıdaki kaynaklardan yapılmış UYARLAMALARDIR:
+dönüştürüldü, sadeleştirildi, yeniden adlandırıldı ve gruplandı; bazı parçalar taşındı ya da yeniden biçimlendirildi.
+
+Z-Anatomy - The libre 3D atlas of anatomy (Gauthier Kervyn ve katkıda bulunanlar)
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://www.z-anatomy.com
+  Dayandığı özgün model: BodyParts3D, The Database Center for Life Science, CC BY-SA 2.1 Japan
+           https://creativecommons.org/licenses/by-sa/2.1/jp/
+           https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+  Z-Anatomy'nin bildirdiğine göre içine şu modeller de alınmış ve uyarlanmıştır (ayrıntılar kaynak sayfalarından):
+    - "Brainder" (Z-Anatomy'nin adlandırması): "Brain for Blender", Anderson Winkler, CC BY-SA 3.0
+      https://brainder.org/brain-for-blender  https://creativecommons.org/licenses/by-sa/3.0/
+    - "White matter", University of Washington (ayrı bir lisans bildirilmemiş; Z-Anatomy kapsamında CC BY-SA 4.0)
+    - "Cranial Nerves and Foramina", University of Dundee, CAHID (hazırlayan: Sophia Lappe), CC BY 4.0
+    - "Anatomy of the Inner Ear", University of Dundee School of Medicine, CC BY-NC-SA 4.0
+      (W. Robert J. Funnell, Sam Daniel ve Daren Nicolson'ın McGill University'deki "3D Ear" modelinden türetilmiştir)
+    - "Kidney", Lissie Cowley, CC BY-NC 4.0
+  Dosyalar: bones.glb, muscles.glb, nerves.glb, vessels.glb, organs.glb, lymph.glb, joints.glb,
+            attach.glb, attachm.glb, attachf.glb (kas yapışma yerleri), femalejoints.glb (kadın pelvisine
+            uyarlanmış eklem kopyaları); female.glb içindeki sigmoid kolon (rektum ve anal kanal dahil)
+            ve üreterler
+  Bu uyarlamalar da CC BY-SA 4.0 ile paylaşılır. İSTİSNA, yalnız ticari olmayan amaçla kullanılabilir:
+    - iç kulak parçaları (koklea ve vestibül; nerves.glb içinde): CC BY-NC-SA 4.0
+      https://creativecommons.org/licenses/by-nc-sa/4.0/
+    - böbrek parçaları (organs.glb ve vessels.glb içinde): CC BY-NC 4.0
+      https://creativecommons.org/licenses/by-nc/4.0/
+
+HuBMAP CCF 3D Reference Object Library v1.2 (Kristen Browne, NIAID 3D Printing and Biovisualization;
+Visible Human Female, U.S. National Library of Medicine)
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  Kaynak : https://humanatlas.io/3d-reference-library
+  Dosyalar: female.glb (kadın iç genital organları, vajina, mesane), femalepelvis.glb (kadın pelvisi)
+  Değişiklik: sadeleştirildi, bu modelin pelvisine hizalandı; tubalar, overler ve mesane en çok 1,25 cm kaydırıldı.
+
+HuBMAP Human Reference Atlas, 3D Reference Organ: Breast (mammary gland), Female left / right, v1.1 (Heidi Schlehlein)
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  Kaynak : https://doi.org/10.48539/HBM533.BNJL.834  https://doi.org/10.48539/HBM235.CHRK.259
+  Dosya  : breasts.glb
+  Değişiklik: sadeleştirildi, 1,2 kat büyütüldü, döndürülüp kaydırılarak göğüs duvarına oturtuldu, tabanı göğüs
+              duvarına göre büküldü.
+
+Klitoris modeli V2 (2016), Odile Fillod ve Philippe Cosentino, Cité des sciences et de l'industrie
+(Carrefour numérique² FabLab)
+  Lisans : CC BY-NC-SA (yalnız ticari olmayan kullanım; uyarlama da aynı koşullarla paylaşılır)
+           Kaynağında sürüm belirtilmemiş; güncel metin: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Dosya  : vulva.glb (klitoris ve vestibül bulbusları)
+  Değişiklik: parçalara bölündü, gerçek boyutuyla bu modelin kadın pelvisine yerleştirildi.
+
+Bu uygulama için çizilenler (şematik): urethra.glb (kadın üretrası), bartholin.glb (Bartholin bezleri).
+
+Ticari olmayan lisanslı parçalar (iç kulak, böbrek, klitoris) nedeniyle Anatomi 3D ücretsiz ve reklamsız dağıtılır.
+
+
+1b. PREPARAT FOTOĞRAFLARI
+=========================
+
+Çalışma modlarının "Mikro" (histoloji) görünümlerindeki mikroskop fotoğrafları (models/histo/*.jpg) Wikimedia Commons
+kaynaklıdır. Her dosya için yazar, lisans, kaynak sayfası ve yapılan değişiklik aşağıdadır. Fotoğrafların üzerindeki
+numaralı işaretler ve açıklamalar Anatomi 3D için eklenmiştir (fotoğraf dosyasına işlenmez, uygulamada üstüne çizilir).
+CC BY-SA lisanslı fotoğrafların buradaki küçültülmüş kopyaları da aynı lisansla (CC BY-SA) paylaşılır.
+
+models/histo/myo-he.jpg
+  Başlık : Herzmuskel, Längsschnitt
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Muscle_Tissue_Cardiac_Muscle_(28184529378).jpg
+  Değişiklik: küçültüldü
+
+models/histo/myo-eh.jpg
+  Başlık : Herzmuskel, Längsschnitt: Querstreifung und Glanzstreifen
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Muscle_Tissue_Intercalated_Discs_in_Cardiac_Muscle_(41931906821).jpg
+  Değişiklik: küçültüldü
+
+models/histo/skeletal.jpg
+  Başlık : Skelettmuskel, Längsschnitt (zum Vergleich)
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Muscle_Tissue_Skeletal_Muscle_Fibers_(28089114338).jpg
+  Değişiklik: küçültüldü
+
+models/histo/smooth.jpg
+  Başlık : Glatte Muskulatur, Längsschnitt (zum Vergleich)
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Muscle_Tissue_Smooth_(41894249481).jpg
+  Değişiklik: küçültüldü
+
+models/histo/mi-necrosis.jpg
+  Başlık : Myokardinfarkt: Koagulationsnekrose
+  Yazar  : Katarzyna Michaud, Cristina Basso, Giulia d’Amati et al.
+  Lisans : CC BY 3.0  https://creativecommons.org/licenses/by/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_coagulative_necrosis_of_cardiomyocytes.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/mi-neutrophils.jpg
+  Başlık : Myokardinfarkt: Neutrophileninfiltrat (1-3 Tage)
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_neutrophil_infiltration_in_myocardial_infarction.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/mi-granulation.jpg
+  Başlık : Myokardinfarkt: Granulationsgewebe
+  Yazar  : Katarzyna Michaud, Cristina Basso, Giulia d’Amati et al.
+  Lisans : CC BY 3.0  https://creativecommons.org/licenses/by/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_granulation_tissue_with_formation_of_microvessels_in_myocardial_infarction.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/mi-scar.jpg
+  Başlık : Myokardinfarkt: Narbe
+  Yazar  : Katarzyna Michaud, Cristina Basso, Giulia d’Amati et al.
+  Lisans : CC BY 3.0  https://creativecommons.org/licenses/by/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_dense_fibrous_scar_replacing_myocyte_loss_in_myocardial_infarction.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/glanzstreifen.jpg
+  Başlık : Glanzstreifen im Myokard
+  Yazar  : Dr. S. Girod, Anton Becker
+  Lisans : CC BY 2.5  https://creativecommons.org/licenses/by/2.5
+  Kaynak : https://commons.wikimedia.org/wiki/File:Glanzstreifen.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/sarcomere-tem.jpg
+  Başlık : Sarkomer im Elektronenmikroskop (Skelettmuskel)
+  Yazar  : Louisa Howard
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Human_skeletal_muscle_tissue_1_-_TEM.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lipofuscin.jpg
+  Başlık : Lipofuszin im Herzmuskel
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Myocardial_lipofuscin_(original).jpg
+  Değişiklik: kırpıldı ve küçültüldü
+
+models/histo/purkinje.jpg
+  Başlık : Endokard, Purkinje-Fasern und Myokard
+  Yazar  : Alessandro Scalese
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Purkinje_fibers_2.jpg
+  Değişiklik: kırpıldı ve küçültüldü
+
+models/histo/sa-node.jpg
+  Başlık : Sinusknoten
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Sinoatrial_node_high_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/br-cortex.jpg
+  Başlık : Sehrinde (Area striata) eines Rhesusaffen: Laminae I-VI
+  Yazar  : Tulemo
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Visual_(striate)_cortex.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/br-myelin.jpg
+  Başlık : Übergang von Rinde zu Marklager: Markscheidenfärbung
+  Yazar  : Jensflorian
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:LFB_CNS_cortex_grey-white_matter_junction.jpg
+  Değişiklik: küçültüldü
+
+models/histo/br-pyramidal.jpg
+  Başlık : Pyramidenzelle des Hippocampus
+  Yazar  : MethoxyRoxy
+  Lisans : CC BY-SA 2.5  https://creativecommons.org/licenses/by-sa/2.5
+  Kaynak : https://commons.wikimedia.org/wiki/File:Pyramidal_hippocampal_neuron_40x.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/br-purkinje.jpg
+  Başlık : Purkinje-Zellen zwischen Molekular- und Körnerschicht
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Cerebellum_Cross_Section_Purkinje_Cells_(42040995732).jpg
+  Değişiklik: küçültüldü
+
+models/histo/br-astro.jpg
+  Başlık : Astrozyten: GFAP-Immunhistochemie
+  Yazar  : Jensflorian
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:NP_astrocyte_GFAP.jpg
+  Değişiklik: küçültüldü
+
+models/histo/br-microglia.jpg
+  Başlık : Mikroglia: Iba1-Immunfluoreszenz
+  Yazar  : J. Wegiel
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Microglial_cells.tif
+  Değişiklik: küçültüldü
+
+models/histo/br-synapse.jpg
+  Başlık : Chemische Synapse im Elektronenmikroskop
+  Yazar  : Zampighi GA., Serrano R., Vergara JL.
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Sinapsis_Pre-Post.png
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/br-cerebellum.jpg
+  Başlık : Kleinhirnrinde: drei Schichten
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Cerebellum_Cross_Section_(42040992062).jpg
+  Değişiklik: küçültüldü
+
+models/histo/br-choroid.jpg
+  Başlık : Plexus choroideus (Seitenventrikel, Mensch)
+  Yazar  : Tulemo
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Choroid_plexus_(human).jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/gut-esophagus.jpg
+  Başlık : Ösophagus, Querschnitt (Trichromfärbung)
+  Yazar  : Lorenzo Apolloni
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Trasversal_histologic_section_of_human_esophagus.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-fundus.jpg
+  Başlık : Magenschleimhaut, Korpus/Fundus (oxyntische Mukosa)
+  Yazar  : CoRus13
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Gastric_oxyntic_mucosa,_low_mag.jpg
+  Değişiklik: üstteki boş beyaz alan kırpıldı ve küçültüldü
+
+models/histo/gut-parietal.jpg
+  Başlık : Korpusdrüsen: Beleg- und Hauptzellen
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Parietal_cells.jpg
+  Değişiklik: sağ alttaki oküler göstergesi (ok) kırpıldı
+
+models/histo/gut-pylorus.jpg
+  Başlık : Pylorusschleimhaut
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Pyloric_stomach_LPO.JPG
+  Değişiklik: sol üstteki oküler göstergesi (ok) kırpıldı
+
+models/histo/gut-brunner.jpg
+  Başlık : Duodenum mit Brunner-Drüsen
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Duodenum-brunner%27s_glands.JPG
+  Değişiklik: alttaki oküler göstergesi (ok) kırpıldı ve küçültüldü
+
+models/histo/gut-villus.jpg
+  Başlık : Dünndarmschleimhaut: Zotten und Krypten
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Small_intestine_low_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-paneth.jpg
+  Başlık : Kryptengrund mit Paneth-Zellen
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histology_of_paneth_cells,_original.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-peyer.jpg
+  Başlık : Ileumbiopsie mit Peyer-Plaque
+  Yazar  : CoRus13
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Ileum_biopsy_with_lymphoid_tissue,_low_mag.jpg
+  Değişiklik: biyopsinin çevresindeki boş beyaz alan kırpıldı
+
+models/histo/gut-colon.jpg
+  Başlık : Kolonschleimhaut: Oberflächenepithel und Lamina propria
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histology_of_a_normal_colonic_mucosal_epithelium.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/gut-anal.jpg
+  Başlık : Anorektaler Übergang mit thrombosiertem Hämorrhoidalknoten
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Anorectal_mucosa_with_hemorrhoid.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-acinus.jpg
+  Başlık : Pankreas: exokrines Parenchym und Langerhans-Inseln
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:The_Endocrine_and_Exocrine_Pancreas_(47725286761).jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-islet.jpg
+  Başlık : Langerhans-Insel im exokrinen Pankreas
+  Yazar  : Berkshire Community College Bioscience Image Library
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Endocrine_and_Exocrine_Pancreas_(47673153352).jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-barrett.jpg
+  Başlık : Barrett-Ösophagus (intestinale Metaplasie)
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_Barrett%27s_esophagus,_original.jpg
+  Değişiklik: üstteki boş beyaz alan kırpıldı ve küçültüldü
+
+models/histo/gut-gastritis.jpg
+  Başlık : Chronische Gastritis (oberflächlich, mäßig)
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Moderate_superficial_chronic_gastritis.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-ulcer.jpg
+  Başlık : Akute erosive Gastritis (laut Quelle Stressulkus)
+  Yazar  : Department of Pathology, Calicut Medical College
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Erosive_gastric_ulcer.jpg
+  Değişiklik: soldaki ve sağdaki boş alan kırpıldı
+
+models/histo/gut-celiac.jpg
+  Başlık : Zöliakie (Dünndarmbiopsie)
+  Yazar  : Ed Uthman
+  Lisans : CC BY 2.0  https://creativecommons.org/licenses/by/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Celiac_Sprue,_Small_Bowel_Biopsy_(5709845115).jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-crohn.jpg
+  Başlık : Morbus Crohn: Epitheloidzellgranulom der Kolonschleimhaut
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_granuloma_of_colonic_mucosa.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/gut-colitis.jpg
+  Başlık : Schwere Colitis ulcerosa mit Ulzeration
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_severe_ulcerative_colitis.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-adenoma.jpg
+  Başlık : Tubuläres Adenom: dysplastische Krypte neben normalen Kolonkrypten
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_versus_dysplastic_colonic_crypt_-_low_magnification.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gut-pancreatitis.jpg
+  Başlık : Tryptische Fettgewebsnekrose bei schwerer Pankreatitis
+  Yazar  : Patho
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Tryptic_fat_tissue_necrosis_in_severe_pancreatitis,_HE_1.JPG
+  Değişiklik: küçültüldü
+
+models/histo/kid-papilla.jpg
+  Başlık : Fetale Niere (23. SSW): Übersichtsschnitt
+  Yazar  : Alex Brollo
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:Fetal_kidney_23_weeks.jpg
+  Değişiklik: kırpıldı ve küçültüldü
+
+models/histo/kid-cortex.jpg
+  Başlık : Nierenrinde: Labyrinth und Markstrahlen
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Kidney-Cortex.JPG
+  Değişiklik: küçültüldü
+
+models/histo/kid-pas.jpg
+  Başlık : Nierenkörperchen in der PAS-Färbung
+  Yazar  : Ed Uthman
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Renal_corpuscle.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/kid-nierenrinde.jpg
+  Başlık : Nierenrinde: Nierenkörperchen, proximaler und distaler Tubulus
+  Yazar  : P. Stanka
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Niere_(1).jpg
+  Değişiklik: küçültüldü
+
+models/histo/kid-crescent.jpg
+  Başlık : Rapid-progressive Glomerulonephritis mit Halbmonden
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Crescentic_glomerulonephritis_-_high_mag.jpg
+  Değişiklik: kırpıldı ve küçültüldü
+
+models/histo/kid-tem.jpg
+  Başlık : Podozyt und Blut-Harn-Schranke im TEM
+  Yazar  : Cunanan J, Zhang D, Peired AJ and Barua M
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Podocyte_morphology.jpg
+  Değişiklik: kırpıldı (şeklin B paneli)
+
+models/histo/kid-sem.jpg
+  Başlık : Podozyten im Rasterelektronenmikroskop (Maus)
+  Yazar  : SecretDisc
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Glomerulum_of_mouse_kidney_in_Scanning_Electron_Microscope,_magnification_5,000x.GIF
+  Değişiklik: JPEG olarak yeniden kaydedildi
+
+models/histo/kid-efface.jpg
+  Başlık : Fußfortsatzverschmelzung im TEM (Maus, Adriamycin-Modell)
+  Yazar  : Cunanan J, Zhang D, Peired AJ and Barua M
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Podocyte_foot_process_effacement_and_podocyte_loss_resulting_from_adriamycin_injury.jpg
+  Değişiklik: kırpıldı (şeklin A ve B panelleri)
+
+models/histo/kid-tubules.jpg
+  Başlık : Nierenrinde: proximaler und distaler Tubulus
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Benign_kidney_--_intermed_mag.jpg
+  Değişiklik: kırpıldı ve küçültüldü
+
+models/histo/kid-medulla.jpg
+  Başlık : Nierenmark: Sammelrohre
+  Yazar  : Pathologist without beard
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Renal_medulla.jpg
+  Değişiklik: küçültüldü
+
+models/histo/kid-jga.jpg
+  Başlık : Macula densa am Glomerulus (Schwein)
+  Yazar  : M-J-G
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Macula_densa_im_Glomerulum_einer_Schweineniere.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/liv-lobule.jpg
+  Başlık : Schweineleber: Leberläppchen
+  Yazar  : John Alan Elson
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Pigliver40x1.jpg
+  Değişiklik: alttaki yazı şeridi (büyütme, site adı, tarih) kırpıldı
+
+models/histo/liv-central.jpg
+  Başlık : Leberparenchym mit Okularzeiger (am ehesten Periportalfeld)
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Central_vein.JPG
+  Değişiklik: küçültüldü
+
+models/histo/liv-triad.jpg
+  Başlık : Leber: Periportalfeld und Zentralvene (Retikulinfärbung)
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Liver_reticulin.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-sinusoid.jpg
+  Başlık : Kaninchenleber nach Karboninjektion: Kupffer-Zellen
+  Yazar  : Merlin-UK
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:SFEC-2012-EXP-LIVER-RABIT-H%26E-CARBON_INJ005.JPG
+  Değişiklik: küçültüldü
+
+models/histo/liv-hepatocyte.jpg
+  Başlık : Hepatozyt mit Lipofuszin, Kupffer-Zelle mit Hämosiderin
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Kupffer_cell_with_hemosiderin_and_hepatocyte_with_lipofuscin,_original.jpg
+  Değişiklik: küçültüldü
+
+models/histo/gb-wall.jpg
+  Başlık : Gallenblase: Wandschichten
+  Yazar  : Polarlys
+  Lisans : CC BY 2.5  https://creativecommons.org/licenses/by/2.5
+  Kaynak : https://commons.wikimedia.org/wiki/File:Gallenblase_-_Schnitt.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/gb-ras.jpg
+  Başlık : Gallenblase: Rokitansky-Aschoff-Sinus
+  Yazar  : Ed Uthman
+  Lisans : CC BY 2.0  https://creativecommons.org/licenses/by/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Rokitansky-Aschoff_Sinus_(7740084082).jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-steatosis.jpg
+  Başlık : Leberverfettung (zentrolobulär)
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_centrilobular_steatosis_of_the_liver.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/liv-steatohep.jpg
+  Başlık : Mallory-Denk-Körper (alkoholisches Hyalin)
+  Yazar  : CDC / Dr. Edwin P. Ewing, Jr.
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:CDC_mallory_bodies.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-hepatitis.jpg
+  Başlık : Interface-Hepatitis
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Interface_hepatitis_--_high_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-cirrhosis.jpg
+  Başlık : Leberzirrhose (Trichromfärbung)
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Trichrome_stain_of_chronic_alcoholic_cirrhosis.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-cholestasis.jpg
+  Başlık : Cholestase: Gallethromben
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Cholestasis_high_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-congestion.jpg
+  Başlık : Stauungsleber (kongestive Hepatopathie)
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Congestive_hepatopathy_intermed_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/liv-hcc.jpg
+  Başlık : Hepatozelluläres Karzinom
+  Yazar  : Ed Uthman
+  Lisans : CC BY 2.0  https://creativecommons.org/licenses/by/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Hepatocellular_Carcinoma_(7205111948).jpg
+  Değişiklik: küçültüldü
+
+models/histo/lung-overview.jpg
+  Başlık : Lungenparenchym: Bronchiolus mit Alveolen
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_lung_(5414785258).jpg
+  Değişiklik: küçültüldü
+
+models/histo/lung-trachea.jpg
+  Başlık : Trachea: Wandschichten
+  Yazar  : Magscope
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Trachea_(mammal)_histology_cross-section_low_mag.png
+  Değişiklik: küçültüldü, JPEG olarak kaydedildi
+
+models/histo/lung-epithel.jpg
+  Başlık : Respiratorisches Epithel mit Becherzellen
+  Yazar  : Falty14
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Viacradov%C3%BD_cylindrick%C3%BD_epitel_s_riasinkami_a_poh%C3%A1rikov%C3%BDmi_bunkami,_Respiratory_epithelium.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lung-bronchus.jpg
+  Başlık : Bronchus: Knorpelplatten und Drüsen
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_lung;_bronchus_(3661495488).jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lung-bronchiole.jpg
+  Başlık : Bronchiolus: Wand ohne Knorpel
+  Yazar  : Jpogi
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Terminal_bronchiole.JPG
+  Değişiklik: küçültüldü
+
+models/histo/lung-acinus.jpg
+  Başlık : Alveolarsäckchen und Alveolen
+  Yazar  : Jpogi
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Alveolar_sac.JPG
+  Değişiklik: küçültüldü
+
+models/histo/lung-alveoli.jpg
+  Başlık : Alveolen und Alveolarsepten
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_lung_Alveoli_(3678762542).jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lung-tem.jpg
+  Başlık : Typ-II-Pneumozyt und Kapillaren (TEM, Maus)
+  Yazar  : Louisa Howard, Michael Binder
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Alveolar_sac_region_of_the_lung_-_TEM.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lung-emphysema.jpg
+  Başlık : Lungenemphysem
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_emphysema.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lung-asthma.jpg
+  Başlık : Asthma bronchiale: Bronchuswand
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Asthma.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lung-pneumonia.jpg
+  Başlık : Lobärpneumonie, akut
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Lobar_pneumonia,_acute_(3785988179).jpg
+  Değişiklik: küçültüldü
+
+models/histo/lung-fibrosis.jpg
+  Başlık : Lungenfibrose: UIP-Muster
+  Yazar  : Mutleysmith
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:UIPlungbiopsy.jpg
+  Değişiklik: küçültüldü
+
+models/histo/pro-normal.jpg
+  Başlık : Prostata: Drüsen und fibromuskuläres Stroma
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histology_of_normal_prostate.jpg
+  Değişiklik: küçültüldü
+
+models/histo/pro-amylacea.jpg
+  Başlık : Corpus amylaceum im Drüsenlumen
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histology_of_a_multilayered_corpus_amylaceous_of_the_prostate,_intermediate_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/pro-epithel.jpg
+  Başlık : Drüsenepithel bei starker Vergrößerung
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Prostate_gland_microanatomy,_original.jpg
+  Değişiklik: küçültüldü
+
+models/histo/pro-ihc.jpg
+  Başlık : Immunhistochemie: benigne Drüse und Adenokarzinom
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:PIN-4_staining_of_benign_prostate_gland_and_adenocarcinoma.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/pro-bph.jpg
+  Başlık : Benigne Prostatahyperplasie: knotige Hyperplasie
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Nodular_hyperplasia_of_the_prostate.jpg
+  Değişiklik: küçültüldü
+
+models/histo/pro-ca.jpg
+  Başlık : Prostatakarzinom (laut Quelle Gleason-Muster 3 und 4)
+  Yazar  : Otis Brawley (National Cancer Institute)
+  Lisans : Public domain
+  Kaynak : https://commons.wikimedia.org/wiki/File:Prostate_cancer_(1).jpg
+  Değişiklik: küçültüldü
+
+
+2. YAZILIM
+==========
+
+Uygulama paketinin (assets/*.js) içinde aşağıdaki açık kaynak yazılımlar bulunur. Lisans metinleri özgün dilindedir.
+
+------------------------------------------------------------------------------
+three.js 0.187.0
+------------------------------------------------------------------------------
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+------------------------------------------------------------------------------
+three-mesh-bvh 0.9.18
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2018 Garrett Johnson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------------
+meshoptimizer (çözücü: three.js ile gelen meshopt_decoder.module.js)
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------------
+Vite (pakete eklenen modül ön yükleme yardımcı kodu) 8.3.8
+------------------------------------------------------------------------------
+
+# Vite core license
+Vite is released under the MIT license:
+
+MIT License
+
+Copyright (c) 2019-present, VoidZero Inc. and Vite contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------------
+Capacitor core (yalnız uygulama kabuğunda yüklenen parçada) 8.6.2
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2017-present Drifty Co.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------------
+Capacitor App eklentisi (Android Geri tuşu; JavaScript kısmı yalnız uygulama kabuğunda yüklenen parçada, yerel kısmı mağaza paketinde) 8.1.2
+------------------------------------------------------------------------------
+
+Copyright 2020-present Ionic
+https://ionic.io
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+3. MOBİL UYGULAMA KABUĞU (yalnız Google Play / App Store sürümü)
+=================================================================
+
+Mağaza uygulaması aynı web uygulamasını bir Android WebView içinde çalıştırır. Uygulama paketinde (APK/AAB) ayrıca
+şu açık kaynak yazılımlar bulunur. Web sürümünde bunlar yoktur.
+
+------------------------------------------------------------------------------
+Capacitor Android 8.6.2 (yerel kabuk ve JavaScript köprüsü native-bridge.js)
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2017-present Drifty Co.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+------------------------------------------------------------------------------
+Apache License 2.0 ile lisanslı bileşenler
+------------------------------------------------------------------------------
+
+Apache Cordova Android 14.0.1 (org.apache.cordova:framework, Capacitor'ın Cordova uyumluluk katmanı)
+  Apache Cordova - Copyright The Apache Software Foundation.
+  This product includes software developed at The Apache Software Foundation (http://www.apache.org/).
+Android Jetpack (AndroidX) kütüphaneleri - Copyright The Android Open Source Project:
+  androidx.appcompat:appcompat 1.7.1
+  androidx.activity:activity 1.11.0
+  androidx.core:core 1.17.0
+  androidx.core:core-splashscreen 1.2.0
+  androidx.coordinatorlayout:coordinatorlayout 1.3.0
+  androidx.fragment:fragment 1.8.9
+  androidx.webkit:webkit 1.14.0
+  ve bunların paket içine giren AndroidX / Kotlin standart kütüphanesi bağımlılıkları (Apache License 2.0).
+
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS

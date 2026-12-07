@@ -1,0 +1,3 @@
+# Every file is stored byte for byte (no line-ending conversion): the service worker checks each file of site/ against
+# the content hash written at build time, so a converted file would be rejected.
+* -text

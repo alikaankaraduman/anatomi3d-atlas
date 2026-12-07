@@ -1,0 +1,207 @@
+// Anatomi 3D service worker (kütüphanesiz). Yalnız derlenmiş uygulamada kaydedilir (src/pwa.js, import.meta.env.PROD).
+//
+// Dosya listesi ve sürüm derlemede yazılır (vite.config.js, anatomiSW): her dosya için içerik özeti ve boyut.
+// Önbellek anahtarı dosya yolu + "?v=<özet>"tir; böylece yeni bir derleme hiçbir zaman eski veriyi sunmaz, değişmeyen
+// dosyalar ise yeniden indirilmez (önceki sürümün önbelleğinden kopyalanır).
+//  - Uygulama kabuğu (index.html, assets/*, data/*.json, simgeler, manifest): kurulumda önbelleğe alınır,
+//    sürüme bağlı önbellekte durur (anatomi3d-shell-<sürüm>); eski sürümlerinki etkinleşmede silinir.
+//  - Modeller (models/*.glb): önce önbellek; ilk kullanımda ya da "Hepsini indir" ile gelir. Tek bir kalıcı önbellekte
+//    durur (anatomi3d-models); listede artık olmayan özetler etkinleşmede silinir.
+//  - Sayfa açılışı (navigate; yalnız uygulama adresi, doğrudan açılan .json/.glb değil): önbellekteki index.html;
+//    yoksa ağdan alınıp yeniden önbelleğe konur; ağ da yoksa kısa bir çevrimdışı sayfası.
+//  - Ağdan gelen her dosya sürümlü adresten istenir ve içerik özeti denetlenir (fetchAndPut). Tek istisna index.html:
+//    barındırıcı sayfaya ek yapmışsa özet yerine sürümün giriş dosyalarına başvurup başvurmadığına bakılır.
+//  - Yeni sürüm bekler (waiting): sayfa "Yeni sürüm hazır" gösterir, "Yenile" ile skip-waiting mesajı gelir.
+//  - Site kilidi (yalnız GitHub Pages derlemesi, 2026-12-07; tools/site-lock-lib.mjs): B.lock = { kid, shell }. Listede
+//    şifreli işaretli dosyalar (B.files[p][2] === 1: app.html, assets/*, kendi veri dosyaları) önbellekte de şifreli
+//    durur; sayfaya verilirken cihazdaki içerik anahtarıyla açılır (AES-GCM). Anahtarı kilit sayfası (index.html,
+//    lock-*.js) şifreden türetip IndexedDB'ye yazar (anatomi3d-lock / keys / <kid>). Anahtar varsa uygulama adresi
+//    (kapsam kökü, index.html, app.html) açılmış app.html'i alır; yoksa ya da açılamazsa kilit sayfasını. Anahtarsız
+//    bir şifreli dosya isteği 403 alır. Etkinleşmede başka kid'lerin anahtarları silinir (new-key sonrası).
+self.__BUILD__ = {"version":"fd8e52f588","files":{"access.json":["a3c6f42607d2",161],"app.html":["9e909e8a50dd",43557,1],"assets/esm-B0qowgGV.js":["905d2aa34956",7932,1],"assets/index-BF67EVaQ.css":["84ed6e5b3d85",89870,1],"assets/index-C8Apc22o.js":["12bf7c452706",2048352,1],"assets/web-BkbRqh1M.js":["4c991979d65e",874,1],"data/aanki.json":["68eba2bc59ee",118115,1],"data/brain-slides.json":["ba4cca6d6918",32842,1],"data/brain.json":["3c2817017149",151113,1],"data/conduction.json":["fce50d0b6202",62570,1],"data/gut-digest.json":["9805dc51c0fb",177601,1],"data/gut-slides.json":["bd3dd9bad561",81213,1],"data/head.json":["591f8f215ac1",181939,1],"data/heart-channels.json":["13436a681b14",113080,1],"data/heart-micro.json":["0629029b62a0",110043,1],"data/heart-slides.json":["b47735c835e6",28742,1],"data/holes.json":["073028fb6182",540637],"data/kidney-nephron.json":["ddf54b43c944",185648,1],"data/kidney-slides.json":["0d865f55fd29",35829,1],"data/liver-bile.json":["c5d35649e575",143921,1],"data/liver-slides.json":["5cd9dbecc607",53826,1],"data/locomotor.json":["2ba9e38bd086",258127,1],"data/lung-breath.json":["16aef2431637",161535,1],"data/lung-slides.json":["88b487188efa",38649,1],"data/lymph.json":["090b27568b18",162073,1],"data/meta.json":["6b437781f5e7",813279],"data/micro-brain.json":["6dc44dbf2653",130281,1],"data/micro-gut.json":["2efe84e312b6",180787,1],"data/micro-kidney.json":["e7cdfbf8cc18",159122,1],"data/micro-liver.json":["482171278a9c",167261,1],"data/micro-lung.json":["cc11c8773625",171457,1],"data/micro-prostate.json":["1384dd9f1797",97978,1],"data/motion-leg.json":["1cd50ea8fa6a",64125,1],"data/motion-spine.json":["84e34c5d4c7b",153981,1],"data/motion.json":["20d7e360a065",89492,1],"data/muscle-depth.json":["5242e5b81bdb",4469,1],"data/muscles.json":["0b20fec19310",220469,1],"data/patho-index.json":["9dfffa18e991",24479,1],"data/patho.json":["9c947e9244cf",650394,1],"data/prostate-slides.json":["03c9d0df900e",21950,1],"data/quiz-de.json":["cba5729cb259",484542,1],"data/sections.json":["5b270c687c37",218720,1],"data/situs.json":["51ba19b3fcc0",134817,1],"data/thorax.json":["29f9a62cd3f0",160998,1],"data/uro.json":["777c7d3985fc",165497,1],"data/vessels.json":["5e13480c8e88",158560,1],"favicon.svg":["b8e713400d94",357],"gizlilik.html":["ee8538f091ed",20738],"icons/apple-touch-icon.png":["21781c26865a",1585],"icons/icon-192.png":["eaaa1e9e378d",2055],"icons/icon-512.png":["ef3ba805bd2f",6771],"icons/maskable-512.png":["6f8dbe2f2461",4746],"index.html":["3759644e1a48",2676],"lisanslar.txt":["67cb0573d668",52325],"lock-340228c9.css":["340228c94603",3330],"lock-43725868.js":["437258684893",15766],"manifest.webmanifest":["244bdfa2a3fa",842],"models/attach.glb":["15a2c89ec092",1515816],"models/attachf.glb":["e3e2b09b1885",295700],"models/attachm.glb":["0afd3bfea938",203376],"models/bartholin.glb":["7e9ff79d4567",13952],"models/bones.glb":["87f097e73fc6",2869980],"models/breasts.glb":["291236fdd421",869748],"models/female.glb":["43d1bf96370d",237528],"models/femalejoints.glb":["61ac10267e52",133312],"models/femalepelvis.glb":["e61a73cfa262",174916],"models/histo/br-astro.jpg":["5b92b0afcfaa",378793],"models/histo/br-cerebellum.jpg":["61ba8f2d1cbc",436989],"models/histo/br-choroid.jpg":["dcaee9539b2c",180745],"models/histo/br-cortex.jpg":["835c38dc0abd",608606],"models/histo/br-microglia.jpg":["ce43d63653b6",319644],"models/histo/br-myelin.jpg":["e79efbecf118",472215],"models/histo/br-purkinje.jpg":["ea002b6cde1a",325806],"models/histo/br-pyramidal.jpg":["c2aae4f0b8cb",196334],"models/histo/br-synapse.jpg":["05c9e60f1e60",287415],"models/histo/gb-ras.jpg":["72370a0d24f0",310409],"models/histo/gb-wall.jpg":["cc76592d45a2",250634],"models/histo/glanzstreifen.jpg":["1711b7f6a893",262937],"models/histo/gut-acinus.jpg":["a212724350bc",634386],"models/histo/gut-adenoma.jpg":["98aa6448822b",313823],"models/histo/gut-anal.jpg":["96c23d6672b5",456187],"models/histo/gut-barrett.jpg":["5f26d3b0bc39",262909],"models/histo/gut-brunner.jpg":["9a6999823b5e",218885],"models/histo/gut-celiac.jpg":["6ab57aaa71bc",302517],"models/histo/gut-colitis.jpg":["c58b599f021d",644242],"models/histo/gut-colon.jpg":["684214ca18e8",251515],"models/histo/gut-crohn.jpg":["53e5c6b456ff",378100],"models/histo/gut-esophagus.jpg":["39756bd8cc2e",477097],"models/histo/gut-fundus.jpg":["56df4ea15810",520963],"models/histo/gut-gastritis.jpg":["9bd3adb35220",472751],"models/histo/gut-islet.jpg":["a988b0780e08",454378],"models/histo/gut-pancreatitis.jpg":["9c563669004a",307488],"models/histo/gut-paneth.jpg":["4c585b42d415",267161],"models/histo/gut-parietal.jpg":["ec5ddbdd002b",112506],"models/histo/gut-peyer.jpg":["e320772e819f",433848],"models/histo/gut-pylorus.jpg":["e79f6503d706",482054],"models/histo/gut-ulcer.jpg":["45337f200f8d",341811],"models/histo/gut-villus.jpg":["108d860e2488",587921],"models/histo/kid-cortex.jpg":["b5b6547a58ac",497455],"models/histo/kid-crescent.jpg":["5ed94f1a4185",482556],"models/histo/kid-efface.jpg":["5e4581ed3631",141472],"models/histo/kid-jga.jpg":["a91dec67f273",151480],"models/histo/kid-medulla.jpg":["765614ec9c6b",506911],"models/histo/kid-nierenrinde.jpg":["7d758fb33e70",536645],"models/histo/kid-papilla.jpg":["e7c948b7132c",212998],"models/histo/kid-pas.jpg":["79954d8e50cd",511844],"models/histo/kid-sem.jpg":["134108d701c3",236318],"models/histo/kid-tem.jpg":["0ccab0750383",253102],"models/histo/kid-tubules.jpg":["a828820f9cd9",440033],"models/histo/lipofuscin.jpg":["78f41e43dbbf",504566],"models/histo/liv-central.jpg":["2f6feef80305",322718],"models/histo/liv-cholestasis.jpg":["c610b998770a",351676],"models/histo/liv-cirrhosis.jpg":["597a22a9b6ea",447081],"models/histo/liv-congestion.jpg":["df7a623fc83f",543114],"models/histo/liv-hcc.jpg":["64f72175c9aa",277709],"models/histo/liv-hepatitis.jpg":["8a51d795ddfa",349817],"models/histo/liv-hepatocyte.jpg":["b1bbddbeee33",192885],"models/histo/liv-lobule.jpg":["9ecffe3913fa",216872],"models/histo/liv-sinusoid.jpg":["7f7dfb2131cd",245254],"models/histo/liv-steatohep.jpg":["aa3ae2c43968",338639],"models/histo/liv-steatosis.jpg":["7c22b1e84578",401752],"models/histo/liv-triad.jpg":["fc2acef9c5ed",687423],"models/histo/lung-acinus.jpg":["12ece17ce683",258459],"models/histo/lung-alveoli.jpg":["97b622fd4b68",68676],"models/histo/lung-asthma.jpg":["22b024a7b5a0",141312],"models/histo/lung-bronchiole.jpg":["4ce51946bd34",305551],"models/histo/lung-bronchus.jpg":["f7a56b321620",215371],"models/histo/lung-emphysema.jpg":["9d6e188ac23e",124043],"models/histo/lung-epithel.jpg":["c56ea2bb1510",448524],"models/histo/lung-fibrosis.jpg":["d5e4c49525c6",379202],"models/histo/lung-overview.jpg":["c7c1b431aafb",365916],"models/histo/lung-pneumonia.jpg":["9f996ebbe226",492695],"models/histo/lung-tem.jpg":["b64d753955f3",331008],"models/histo/lung-trachea.jpg":["819aefbecb7d",150874],"models/histo/mi-granulation.jpg":["d6dee16e1039",120858],"models/histo/mi-necrosis.jpg":["9a91fa36c26a",143906],"models/histo/mi-neutrophils.jpg":["525854e18579",188678],"models/histo/mi-scar.jpg":["b8257e9ffb67",113681],"models/histo/myo-eh.jpg":["49f931b66a51",373072],"models/histo/myo-he.jpg":["a0c27351a2bc",271848],"models/histo/pro-amylacea.jpg":["06e39fef63a4",241133],"models/histo/pro-bph.jpg":["5d9f1be31869",470705],"models/histo/pro-ca.jpg":["6e64cd70790e",358498],"models/histo/pro-epithel.jpg":["f848c1c519cf",162984],"models/histo/pro-ihc.jpg":["052e8b37d90b",114923],"models/histo/pro-normal.jpg":["f9a4a5376bc5",356639],"models/histo/purkinje.jpg":["94b9587d9eb9",130126],"models/histo/sa-node.jpg":["cbffa9ed511a",361949],"models/histo/sarcomere-tem.jpg":["ede9774d87f3",403203],"models/histo/skeletal.jpg":["3c791a7fe6bc",267839],"models/histo/smooth.jpg":["263051febdb9",365234],"models/joints.glb":["cc11f0df79ab",2015404],"models/lymph.glb":["1ba44fc5ef1c",863272],"models/motion-arm.bin":["e04ab8cd125c",757305],"models/motion-leg.bin":["4da7b4b8dc93",840699],"models/motion-spine.bin":["728498af022e",1370349],"models/muscles.glb":["aa80edd792dc",10402792],"models/nerves.glb":["6ff19c0638a4",4796108],"models/organs.glb":["c52b14d7532f",1496492],"models/urethra.glb":["a67055387816",14792],"models/vessels.glb":["14831911ae01",4326852],"models/vulva.glb":["ae458e0e2d0b",59980]},"entry":["lock-340228c9.css","lock-43725868.js"],"lock":{"kid":"5860b7207c450722","shell":"app.html"}};
+const B = self.__BUILD__ || { version: 'dev', files: {} };
+const PREFIX = 'anatomi3d-';
+const SHELL = PREFIX + 'shell-' + B.version;
+const MODELS = PREFIX + 'models';
+const scope = new URL(self.registration.scope);
+
+// kapsam içindeki göreli yol (ör. 'models/bones.glb'); kapsam dışı ya da başka köken: null
+function relPath(url) {
+  const u = new URL(url);
+  if (u.origin !== scope.origin || !u.pathname.startsWith(scope.pathname)) return null;
+  try { return decodeURIComponent(u.pathname.slice(scope.pathname.length)); } catch { return null; }
+}
+const isModel = p => p.startsWith('models/');
+const keyOf = p => new URL(p + '?v=' + B.files[p][0], scope).href;
+const cacheFor = p => (isModel(p) ? MODELS : SHELL);
+const PRECACHE = Object.keys(B.files).filter(p => !isModel(p));
+
+// ---------- site kilidi ----------
+const LOCK = B.lock || null;
+const isEnc = p => !!(B.files[p] && B.files[p][2]);
+const KDB = 'anatomi3d-lock', KSTORE = 'keys';
+const MAGIC = [0x41, 0x33, 0x45, 0x31];   // "A3E1" | IV (12) | şifreli metin + GCM etiketi
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8' };
+let KEY = null, keyP = null, lockError = '';
+function keyStore(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open(KDB, 1);
+    o.onupgradeneeded = () => o.result.createObjectStore(KSTORE);
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const db = o.result, tr = db.transaction(KSTORE, mode), req = fn(tr.objectStore(KSTORE));
+      let out;
+      if (req) req.onsuccess = () => { out = req.result; };
+      tr.oncomplete = () => { db.close(); res(out); };
+      tr.onerror = tr.onabort = () => { db.close(); rej(tr.error || new Error('IndexedDB')); };
+    };
+  });
+}
+// Cihazdaki içerik anahtarı (yoksa null). Bulunan anahtar bu service worker'ın ömrü boyunca bellekte tutulur.
+function contentKey() {
+  if (KEY || !LOCK) return Promise.resolve(KEY);
+  keyP ||= keyStore('readonly', s => s.get(LOCK.kid))
+    .then(async rec => {
+      if (!rec) return null;
+      KEY = rec.key || (rec.raw ? await crypto.subtle.importKey('raw', rec.raw, 'AES-GCM', false, ['decrypt']) : null);
+      return KEY;
+    })
+    .finally(() => { keyP = null; });
+  return keyP;
+}
+const forgetOtherKeys = () => keyStore('readwrite', s => { const r = s.getAllKeys(); r.onsuccess = () => { for (const k of r.result) if (k !== LOCK.kid) s.delete(k); }; });
+// Şifreli yanıt -> açık yanıt; anahtar yoksa ya da açılamazsa null (neden lock-status mesajıyla okunur)
+async function opened(p, res) {
+  const key = await contentKey().catch(() => null);
+  if (!key) return null;
+  try {
+    const b = new Uint8Array(await res.arrayBuffer());
+    if (b.length < 32 || MAGIC.some((m, i) => b[i] !== m)) throw new Error('not encrypted');
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(4, 16) }, key, b.subarray(16));
+    lockError = '';
+    return new Response(plain, { status: 200, headers: { 'Content-Type': TYPES[p.slice(p.lastIndexOf('.') + 1)] || 'application/octet-stream' } });
+  } catch (err) {
+    lockError = p + ': ' + (err && err.name === 'OperationError' ? 'decryption failed' : String((err && err.message) || err));
+    KEY = null;   // bir sonraki istekte anahtar yeniden okunur
+    return null;
+  }
+}
+const lockedResponse = () => new Response('', { status: 403, statusText: 'Locked' });
+
+// Dosyayı önbelleğe koy ve yanıtı döndür. Aynı özetle başka bir önbellekte (önceki sürüm) varsa oradan kopyalanır.
+// İstek sürümlü adrese gider ("?v=<özet>"): statik sunucular sorguyu yok sayar, CDN önbellekleri ise onu ayrı bir
+// adres sayar, böylece kenar sunucudaki eski bir kopya yeni sürüm diye gelmez. Gövdenin özeti yine de denetlenir;
+// tutmazsa (yayın sırasında karışık sürüm) önbelleğe yazılmaz. Yanıt gövdeden yeniden kurulur: yönlendirilmiş bir
+// yanıt (ör. /index.html -> /) sayfa açılışına (navigate) verilemez.
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+// index.html için ikinci bir ölçüt: bazı barındırıcılar HTML'e yolda kendi öğelerini ekler (Netlify ücretsiz planda bir
+// yorum satırı ve rozet betiği), o zaman bayt özeti tutmaz ve bütün kurulum düşerdi. Sayfa bu sürümün adında özet
+// taşıyan giriş dosyalarına (B.entry: assets/index-<özet>.js/.css) başvuruyorsa bu sürüme aittir ve kabul edilir;
+// başka bir sürümün sayfası (yayın sırasında karışık sürüm) başka adlara başvurur ve yine reddedilir.
+// Öteki HTML belgeleri (gizlilik.html) için de bayt özeti aranmaz: barındırıcı ekini her HTML sayfasına yapar, bu
+// belgeler de hiçbir giriş dosyasına başvurmaz; eski bir kopyaları zararsızdır (düz metin sayfası).
+// Şifreli belgeler (app.html) bu istisnayı almaz: yalnız bayt özetiyle kabul edilir.
+const sameBuildPage = (p, body) => p.endsWith('.html') && !isEnc(p) && (p !== 'index.html' || (Array.isArray(B.entry) && B.entry.length > 0
+  && (html => B.entry.every(a => html.includes(a)))(new TextDecoder().decode(body))));
+async function fetchAndPut(p) {
+  const key = keyOf(p), c = await caches.open(cacheFor(p));
+  const old = await caches.match(key);
+  if (old) { await c.put(key, old.clone()); return old; }
+  // 'no-cache': tarayıcının HTTP önbelleği sunucuya sormadan eski bir kopya vermesin
+  const res = await fetch(new Request(key, { cache: 'no-cache' }));
+  if (!res.ok) throw new Error(`${p}: HTTP ${res.status}`);
+  const body = await res.arrayBuffer();
+  if (hex(await crypto.subtle.digest('SHA-256', body)).slice(0, 12) !== B.files[p][0] && !sameBuildPage(p, body)) throw new Error(`${p}: sunucudaki dosya bu sürümle eşleşmiyor`);
+  const clean = new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  await c.put(key, clean.clone());
+  return clean;
+}
+async function cached(p) { return !!(await caches.match(keyOf(p))); }
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    // altışar altışar: kabuk ve veri yaklaşık 2,5 MB
+    const list = [...PRECACHE];
+    await Promise.all(Array.from({ length: 6 }, async () => { while (list.length) await fetchAndPut(list.shift()); }));
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith(PREFIX + 'shell-') && k !== SHELL) await caches.delete(k);
+    const want = new Set(Object.keys(B.files).filter(isModel).map(keyOf));
+    const mc = await caches.open(MODELS);
+    for (const req of await mc.keys()) if (!want.has(req.url)) await mc.delete(req);
+    if (LOCK) await forgetOtherKeys().catch(() => {});
+    await self.clients.claim();
+  })());
+});
+
+const OFFLINE_HTML = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  + '<title>Anatomi 3D</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#26282d;color:#dfe2e8;font:15px system-ui,sans-serif;text-align:center">'
+  + '<div><h1 style="font-size:20px">Anatomi 3D</h1><p>Çevrimdışısınız ve uygulama henüz bu cihaza kaydedilmedi.<br>İnternete bağlanınca bir kez açın.</p></div>';
+
+async function navigate(req) {
+  if (!B.files['index.html']) return fetch(req);
+  // kilitli site: anahtar varsa açılmış uygulama sayfası; yoksa (ya da açılamazsa) aşağıdaki index.html, yani kilit sayfası
+  if (LOCK && B.files[LOCK.shell] && await contentKey().catch(() => null)) {
+    const app = await cacheFirst(LOCK.shell).then(res => opened(LOCK.shell, res))
+      .catch(err => { lockError = LOCK.shell + ': ' + String((err && err.message) || err); return null; });   // ör. çevrimdışı ve önbellekte yok
+    if (app) return app;
+  }
+  const hit = await caches.match(keyOf('index.html'));
+  if (hit) return hit;
+  // önbellekte yok (kurulum yarım kaldı ya da "Önbelleği temizle"): ağdan alınıp yeniden önbelleğe konur
+  try { return await fetchAndPut('index.html'); } catch { /* ağ yok ya da sunucudaki sürüm tutmuyor */ }
+  try { return await fetch(req); }
+  catch { return new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); }
+}
+async function cacheFirst(p) {
+  const hit = await caches.match(keyOf(p));
+  if (hit) return hit;
+  try { return await fetchAndPut(p); }
+  catch { return fetch(new URL(p, scope).href); }   // önbelleğe yazılamadıysa (ör. depolama dolu) yalnız ağdan
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const p = relPath(req.url); if (p === null) return;
+  if (req.mode === 'navigate') {
+    // yalnız uygulamanın kendi adresi (kapsam kökü ya da index.html) uygulama kabuğunu alır. Başka bir yol
+    // (ör. yanlış yazılmış /foo/bar) kabuğu almaz: kabuk oradan göreli dosyalarını bulamaz ve sayfa boş kalırdı.
+    // Listedeki belgeler (lisanslar.txt, gizlilik.html) önbellekten açılır ki çevrimdışıyken de okunabilsin; doğrudan
+    // açılan bir model ya da veri dosyası olduğu gibi ağdan gelir.
+    if (p === '' || p === 'index.html' || (LOCK && p === LOCK.shell)) e.respondWith(navigate(req));
+    else if (B.files[p] && (p.endsWith('.txt') || p.endsWith('.html'))) e.respondWith(cacheFirst(p).catch(() => new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+    return;
+  }
+  if (!B.files[p]) return;   // listede olmayan istekler (ör. geliştirme dosyaları) doğrudan ağa gider
+  if (isEnc(p)) { e.respondWith(cacheFirst(p).then(res => opened(p, res)).then(r => r || lockedResponse(), lockedResponse)); return; }
+  e.respondWith(cacheFirst(p));
+});
+
+// Sayfadan gelen mesajlar; yanıt MessageChannel portundan döner.
+self.addEventListener('message', e => {
+  const d = e.data || {}, reply = v => e.ports[0]?.postMessage(v);
+  if (d.type === 'skip-waiting') { self.skipWaiting(); return; }
+  e.waitUntil((async () => {
+    try {
+      if (d.type === 'status') {
+        const files = await Promise.all(Object.entries(B.files).map(async ([p, [, size]]) => ({ p, size, cached: await cached(p) })));
+        reply({ ok: true, version: B.version, files });
+      } else if (d.type === 'cache') {
+        // verilen yolları (yalnız listedekiler) önbelleğe al; zaten varsa dokunma
+        let n = 0;
+        for (const p of d.paths || []) if (B.files[p] && !(await cached(p))) { await fetchAndPut(p); n++; }
+        reply({ ok: true, n });
+      } else if (d.type === 'lock-status') {
+        // kilit sayfası sorar: bu service worker uygulamayı neden vermedi
+        reply({ ok: true, lock: !!LOCK, kid: LOCK ? LOCK.kid : null, key: !!(LOCK && await contentKey().catch(() => null)), error: lockError });
+      } else if (d.type === 'clear') {
+        for (const k of await caches.keys()) if (k.startsWith(PREFIX)) await caches.delete(k);
+        reply({ ok: true });
+      } else reply({ ok: false, error: 'bilinmeyen mesaj' });
+    } catch (err) { reply({ ok: false, error: String(err?.message || err) }); }
+  })());
+});
