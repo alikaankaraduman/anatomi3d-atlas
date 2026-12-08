@@ -13,7 +13,7 @@
 //     CryptoKey saklayamazsa (DataCloneError) ham baytlar yazılır. Bekleyen yeni bir service worker varsa (bu sayfa
 //     yeni sürüme aittir) hemen devreye alınır; sonra sayfa yeniden yüklenir ve service worker uygulamayı verir.
 // localStorage'a yalnız kullanıcı dil seçerse ya da kilidi açınca yazılır: uygulamanın arayüz dili (anatomi3d.uiLang.v1:
-// en ya da tr; Almanca seçilince en; kilit açılınca yalnız henüz seçilmemişse) ve bu sayfanın kendi dili (a3dLock.lang). 'anatomi3d.' ile başlayan başka bir anahtar yazılmaz:
+// en, de ya da tr: bu sayfada seçilen dil; kilit açılınca yalnız henüz seçilmemişse) ve bu sayfanın kendi dili (a3dLock.lang). 'anatomi3d.' ile başlayan başka bir anahtar yazılmaz:
 // uygulama onları "bu cihazda daha önce kullanılmış" sayar (src/uilang.js, src/tutorial.js).
 const UI_KEY = 'anatomi3d.uiLang.v1', OWN_KEY = 'a3dLock.lang', RELOAD_KEY = 'a3dLock.reload';
 const DB = 'anatomi3d-lock', STORE = 'keys';
@@ -209,8 +209,8 @@ async function submit(e) {
       await putRec(a.kid, { raw: await crypto.subtle.exportKey('raw', ex) });
     }
     keepOnly(a.kid).catch(() => {});        // eski anahtarlar (new-key sonrası) silinir
-    // uygulamanın arayüz dili henüz seçilmemişse bu sayfanınki geçer (Türkçe ya da İngilizce; Almanca arayüz yok)
-    try { if (!localStorage.getItem(UI_KEY)) localStorage.setItem(UI_KEY, lang === 'tr' ? 'tr' : 'en'); } catch { /* depolama yok */ }
+    // uygulamanın arayüz dili henüz seçilmemişse bu sayfanınki geçer (İngilizce, Almanca ya da Türkçe)
+    try { if (!localStorage.getItem(UI_KEY)) localStorage.setItem(UI_KEY, T[lang] ? lang : 'en'); } catch { /* depolama yok */ }
     try { await navigator.storage?.persist?.(); } catch { /* izin verilmezse tarayıcı yer darlığında silebilir */ }
     say('preparing');
     await openApp(true);
@@ -225,7 +225,7 @@ async function boot() {
   document.documentElement.classList.remove('pending');
   for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => {
     lang = b.dataset.lang;
-    try { localStorage.setItem(OWN_KEY, lang); localStorage.setItem(UI_KEY, lang === 'tr' ? 'tr' : 'en'); } catch { /* yalnız bu sayfa */ }
+    try { localStorage.setItem(OWN_KEY, lang); localStorage.setItem(UI_KEY, T[lang] ? lang : 'en'); } catch { /* yalnız bu sayfa */ }
     render();
   });
   $('show').addEventListener('click', () => {
