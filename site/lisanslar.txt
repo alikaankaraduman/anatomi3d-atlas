@@ -622,6 +622,139 @@ models/histo/lung-fibrosis.jpg
   Kaynak : https://commons.wikimedia.org/wiki/File:UIPlungbiopsy.jpg
   Değişiklik: küçültüldü
 
+models/histo/lym-reticular.jpg
+  Başlık : Lymphknoten: retikuläre Fasern (Silberimprägnation)
+  Yazar  : Falty14
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Retikul%C3%A1rne_vl%C3%A1kna_v_retikul%C3%A1rnom_v%C3%A4zive_lymfatickej_uzliny,_Reticular_fibers_in_reticular_connective_tissue_(lymph_node).jpg
+  Değişiklik: logo ve okülerin siyah kenarı kırpıldı
+
+models/histo/lym-node.jpg
+  Başlık : Lymphknoten, Übersicht
+  Yazar  : Ed Uthman
+  Lisans : CC BY 2.0  https://creativecommons.org/licenses/by/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_Lymph_Node_(5610754370).jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-gc.jpg
+  Başlık : Reaktiver Lymphknoten: Sekundärfollikel mit Keimzentrum
+  Yazar  : Patho
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Follicular_lymphatic_hyperplasia,_HE.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-sinus.jpg
+  Başlık : Lymphknoten: Kapsel und Randsinus
+  Yazar  : Ed Uthman
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Normal_Lymph_Node.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-spleen.jpg
+  Başlık : Milz, Übersicht: weiße und rote Pulpa
+  Yazar  : Alexander Klepnev
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B5%D0%BB%D0%B5%D0%B7%D0%B5%D0%BD%D0%BA%D0%B0.jpg
+  Değişiklik: kırpıldı (taramanın sol yarısı) ve küçültüldü
+
+models/histo/lym-whitepulp.jpg
+  Başlık : Milz: weiße Pulpa mit Zentralarterie
+  Yazar  : Gleiberg
+  Lisans : CC BY-SA 2.0 de  https://creativecommons.org/licenses/by-sa/2.0/de/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Milz_(Mensch).jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-redpulp.jpg
+  Başlık : Milz: Follikel, perifollikuläre Kapillaren und Sinus (CD34/CD141)
+  Yazar  : Steiniger BS, Ulrich C, Berthold M, Guthe M, Lobachev O.
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Fol%C3%ADculo_Senos_venosos_PR.png
+  Değişiklik: panel harfi (C) kırpıldı
+
+models/histo/lym-thymus.jpg
+  Başlık : Thymus, Übersicht: Läppchen mit Rinde und Mark
+  Yazar  : Alexander Klepnev
+  Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D0%BC%D1%83%D1%81.jpg
+  Değişiklik: kırpıldı (taramanın sol üst bölümü) ve küçültüldü
+
+models/histo/lym-hassall.jpg
+  Başlık : Thymusmark mit Hassall-Körperchen
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Thymic_corpuscle.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-tonsil.jpg
+  Başlık : Tonsille bei chronischer Tonsillitis: Sekundärfollikel
+  Yazar  : Patho
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Chronic_recurrent_Tonsillitis,_HE_1.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-adenoid.jpg
+  Başlık : Rachenmandel (Adenoide) mit respiratorischem Epithel
+  Yazar  : Patho
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Adenoids,_HE_1.JPG
+  Değişiklik: küçültüldü
+
+models/histo/lym-hyperplasia.jpg
+  Başlık : Reaktiver Lymphknoten bei Cholezystitis
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_a_reactive_lymph_node_in_cholecystitis.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-hodgkin.jpg
+  Başlık : Hodgkin-Lymphom: Reed-Sternberg-Zelle
+  Yazar  : Ed Uthman
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Hodgkin_Disease,_Reed-Sternberg_Cell.jpg
+  Değişiklik: yeniden kaydedildi (JPEG)
+
+models/histo/lym-follicular.jpg
+  Başlık : Kleinzelliges B-Zell-Lymphom, vereinbar mit follikulärem Lymphom
+  Yazar  : Nephron
+  Lisans : CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Follicular_lymphoma_--_low_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-dlbcl.jpg
+  Başlık : Diffuses großzelliges B-Zell-Lymphom (Dünndarm)
+  Yazar  : CoRus13
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Diffuse_large_B-cell_lymphoma_(DLBCL),_high_mag.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-metastasis.jpg
+  Başlık : Lymphknotenmetastase eines invasiven duktalen Mammakarzinoms
+  Yazar  : Mikael Häggström, M.D.
+  Lisans : CC0  https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Kaynak : https://commons.wikimedia.org/wiki/File:Histopathology_of_a_lymph_node_with_metastatic_invasive_ductal_carcinoma_from_the_breast,_Original.jpg
+  Değişiklik: küçültüldü
+
+models/histo/lym-granuloma.jpg
+  Başlık : Tuberkulöse Lymphadenitis: verkäsendes Granulom
+  Yazar  : Department of Pathology, Calicut Medical College
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Tuberculous_lymph_node_with_caseating_granuloma_4X.jpg
+  Değişiklik: siyah çerçeve kırpıldı
+
+models/histo/lym-howelljolly.jpg
+  Başlık : Blutausstrich mit Howell-Jolly-Körperchen
+  Yazar  : El*Falaf
+  Lisans : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Howell-Jolly_bodies_(Overview_of_peripheral_blood_stain,_May-Gr%C3%BCnwald_Giemsa).jpg
+  Değişiklik: kırpıldı (genel görünümden bir bölüm)
+
+models/histo/lym-thymoma.jpg
+  Başlık : Thymom
+  Yazar  : Yale Rosen
+  Lisans : CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+  Kaynak : https://commons.wikimedia.org/wiki/File:Thymoma_Case_243_(7977280195).jpg
+  Değişiklik: biyopsinin çevresindeki boş beyaz alan kırpıldı
+
 models/histo/pro-normal.jpg
   Başlık : Prostata: Drüsen und fibromuskuläres Stroma
   Yazar  : Mikael Häggström, M.D.
