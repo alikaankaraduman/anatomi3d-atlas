@@ -22,25 +22,22 @@ Z-Anatomy - The libre 3D atlas of anatomy (Gauthier Kervyn ve katkıda bulunanla
       https://brainder.org/brain-for-blender  https://creativecommons.org/licenses/by-sa/3.0/
     - "White matter", University of Washington (ayrı bir lisans bildirilmemiş; Z-Anatomy kapsamında CC BY-SA 4.0)
     - "Cranial Nerves and Foramina", University of Dundee, CAHID (hazırlayan: Sophia Lappe), CC BY 4.0
-    - "Anatomy of the Inner Ear", University of Dundee School of Medicine, CC BY-NC-SA 4.0
-      (W. Robert J. Funnell, Sam Daniel ve Daren Nicolson'ın McGill University'deki "3D Ear" modelinden türetilmiştir)
-    - "Kidney", Lissie Cowley, CC BY-NC 4.0
   Dosyalar: bones.glb, muscles.glb, nerves.glb, vessels.glb, organs.glb, lymph.glb, joints.glb,
             attach.glb, attachm.glb, attachf.glb (kas yapışma yerleri), femalejoints.glb (kadın pelvisine
             uyarlanmış eklem kopyaları); female.glb içindeki sigmoid kolon (rektum ve anal kanal dahil)
             ve üreterler
-  Bu uyarlamalar da CC BY-SA 4.0 ile paylaşılır. İSTİSNA, yalnız ticari olmayan amaçla kullanılabilir:
-    - iç kulak parçaları (koklea ve vestibül; nerves.glb içinde): CC BY-NC-SA 4.0
-      https://creativecommons.org/licenses/by-nc-sa/4.0/
-    - böbrek parçaları (organs.glb ve vessels.glb içinde): CC BY-NC 4.0
-      https://creativecommons.org/licenses/by-nc/4.0/
+  Bu uyarlamalar da CC BY-SA 4.0 ile paylaşılır.
 
 HuBMAP CCF 3D Reference Object Library v1.2 (Kristen Browne, NIAID 3D Printing and Biovisualization;
-Visible Human Female, U.S. National Library of Medicine)
+Visible Human Female ve Visible Human Male, U.S. National Library of Medicine)
   Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
   Kaynak : https://humanatlas.io/3d-reference-library
-  Dosyalar: female.glb (kadın iç genital organları, vajina, mesane), femalepelvis.glb (kadın pelvisi)
+  Dosyalar: female.glb (kadın iç genital organları, vajina, mesane), femalepelvis.glb (kadın pelvisi),
+            kidneys.glb (böbrek korteksi, piramitleri ve papillaları) ve organs.glb içindeki böbrekler (böbrek kapsülü)
   Değişiklik: sadeleştirildi, bu modelin pelvisine hizalandı; tubalar, overler ve mesane en çok 1,25 cm kaydırıldı.
+            Erkek böbrekleri (VH_M_Kidney_L / _R) eski böbreklerin yerine benzerlik dönüşümüyle oturtuldu; sağ böbrek
+            hilusu damarlara baksın diye döndürülüp komşu organlardan çıkacak kadar kaydırıldı; iki böbrek de komşu kas
+            ve organlara değdiği yerde en çok 0,5 cm yerel olarak bastırıldı; sol kapsüldeki küçük delik kapatıldı.
 
 HuBMAP Human Reference Atlas, 3D Reference Organ: Breast (mammary gland), Female left / right, v1.1 (Heidi Schlehlein)
   Lisans : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
@@ -49,16 +46,11 @@ HuBMAP Human Reference Atlas, 3D Reference Organ: Breast (mammary gland), Female
   Değişiklik: sadeleştirildi, 1,2 kat büyütüldü, döndürülüp kaydırılarak göğüs duvarına oturtuldu, tabanı göğüs
               duvarına göre büküldü.
 
-Klitoris modeli V2 (2016), Odile Fillod ve Philippe Cosentino, Cité des sciences et de l'industrie
-(Carrefour numérique² FabLab)
-  Lisans : CC BY-NC-SA (yalnız ticari olmayan kullanım; uyarlama da aynı koşullarla paylaşılır)
-           Kaynağında sürüm belirtilmemiş; güncel metin: https://creativecommons.org/licenses/by-nc-sa/4.0/
-  Dosya  : vulva.glb (klitoris ve vestibül bulbusları)
-  Değişiklik: parçalara bölündü, gerçek boyutuyla bu modelin kadın pelvisine yerleştirildi.
+Bu uygulama için çizilenler (şematik): urethra.glb (kadın üretrası), bartholin.glb (Bartholin bezleri),
+vulva.glb (klitoris ve vestibül bulbusları), nerves.glb içindeki iç kulak parçaları (koklea; vestibül ve yarım daire
+kanalları), organs.glb içindeki böbrek pelvisi ve kaliksler, vessels.glb içindeki böbrek arterinin ön ve arka
+dalları ile böbrek içi atardamarlar ve toplardamarlar.
 
-Bu uygulama için çizilenler (şematik): urethra.glb (kadın üretrası), bartholin.glb (Bartholin bezleri).
-
-Ticari olmayan lisanslı parçalar (iç kulak, böbrek, klitoris) nedeniyle Anatomi 3D ücretsiz ve reklamsız dağıtılır.
 
 
 1b. PREPARAT FOTOĞRAFLARI

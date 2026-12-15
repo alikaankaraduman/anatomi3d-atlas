@@ -34,10 +34,8 @@ renamed and grouped, and in some cases moved or reshaped. All of them are compre
     [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), https://brainder.org/brain-for-blender
   - "White matter", University of Washington (no separate licence given; covered by Z-Anatomy's CC BY-SA 4.0)
   - "Cranial Nerves and Foramina", University of Dundee, CAHID (by Sophia Lappe), CC BY 4.0
-  - "Anatomy of the Inner Ear", University of Dundee School of Medicine,
-    [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (derived from the "3D Ear" model by
-    W. Robert J. Funnell, Sam Daniel and Daren Nicolson, McGill University)
-  - "Kidney", Lissie Cowley, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+- Z-Anatomy also includes an inner ear model (University of Dundee, CC BY-NC-SA 4.0) and a kidney model (Lissie Cowley,
+  CC BY-NC 4.0). Neither is used here: those parts were replaced (see "Drawn for this project" and HuBMAP below).
 
 **Files:** `bones.glb`, `muscles.glb`, `nerves.glb`, `vessels.glb`, `organs.glb`, `lymph.glb`, `joints.glb`,
 `attach.glb`, `attachm.glb`, `attachf.glb` (muscle attachment areas), `femalejoints.glb` (pelvic joints adapted to
@@ -47,18 +45,20 @@ the female pelvis); and inside `female.glb`, the sigmoid colon (with rectum and 
 insertion areas that the source mislabelled were corrected from textbooks. In the female body, copies of the pelvic
 joints, the sigmoid colon, the rectum and the ureters were reshaped to fit the female pelvis and bladder.
 
-**Licence of the adaptations:** CC BY-SA 4.0, **except** for these parts, which may only be used for
-non-commercial purposes:
-- inner ear parts (cochlea and vestibule, in `nerves.glb`): CC BY-NC-SA 4.0
-- kidney parts (in `organs.glb` and `vessels.glb`): CC BY-NC 4.0
+**Licence of the adaptations:** CC BY-SA 4.0. The parts drawn for this project inside these files (inner ear in
+`nerves.glb`; renal pelvis in `organs.glb`; the arteries and veins inside the kidneys and the anterior and posterior
+branches of the renal arteries in `vessels.glb`) are this project's own work.
 
 ### HuBMAP CCF 3D Reference Object Library v1.2
 
 - Kristen Browne, NIAID 3D Printing and Biovisualization; Visible Human Female, U.S. National Library of Medicine.
 - Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source: https://humanatlas.io/3d-reference-library
-- **Files:** `female.glb` (female internal genital organs, vagina, bladder), `femalepelvis.glb` (female pelvis).
+- **Files:** `female.glb` (female internal genital organs, vagina, bladder), `femalepelvis.glb` (female pelvis),
+  `kidneys.glb` (renal cortex, pyramids and papillae) and the kidneys in `organs.glb` (Visible Human Male kidneys).
 - **Changes:** simplified and registered to this model's pelvis. The tubes, ovaries and bladder were moved by at most
-  1.25 cm so that they do not overlap the model's vessels and muscles.
+  1.25 cm so that they do not overlap the model's vessels and muscles. The kidneys were registered to this model's
+  kidney positions (the right one turned so that the hilum faces the vessels) and pushed out of the neighbouring organs
+  by at most 0.48 cm.
 
 ### HuBMAP Human Reference Atlas, 3D Reference Organ: Breast (mammary gland), Female left / right, v1.1
 
@@ -69,27 +69,13 @@ non-commercial purposes:
 - **Changes:** simplified, scaled by 1.2, rotated and moved onto the chest wall, with the base bent to fit the chest
   wall. The areola and nipple were lowered onto the fatty tissue.
 
-### Clitoris model V2 (2016)
-
-- Odile Fillod and Philippe Cosentino, Cité des sciences et de l'industrie (Carrefour numérique² FabLab).
-- Licence: CC BY-NC-SA (non-commercial use only; adaptations under the same terms). No version is given at the
-  source; current text: https://creativecommons.org/licenses/by-nc-sa/4.0/
-- The author's original page is no longer online. The file and its licence were checked on the Internet Archive copy
-  of that page. Wikimedia Commons marks the same file ("Clitoris.stl") as CC0, but the author's licence is
-  CC BY-NC-SA, and that is the licence followed here.
-- **File:** `vulva.glb` (clitoris and vestibular bulbs).
-- **Changes:** split into parts and placed at real size in this model's female pelvis.
-
 ### Drawn for this project
 
-`urethra.glb` (female urethra) and `bartholin.glb` (Bartholin glands) are not in any source. They are schematic
-shapes made by code from textbook descriptions and fitted to the model.
-
-### Non-commercial parts
-
-The inner ear (CC BY-NC-SA 4.0), the kidney parts (CC BY-NC 4.0) and the clitoris and vestibular bulbs (CC BY-NC-SA)
-may only be used for non-commercial purposes. Because of them, the app is distributed free of charge and without
-advertising, and any commercial use would require removing these parts.
+`vulva.glb` (clitoris and vestibular bulbs), `urethra.glb` (female urethra), `bartholin.glb` (Bartholin glands), the
+inner ear (cochlea, vestibule and semicircular canals), the renal pelvis with its calyces, the anterior and posterior
+branches of the renal arteries, and the arteries and veins
+inside the kidneys are schematic shapes made by code from textbook descriptions and fitted to the model's neighbouring
+structures. No third-party model was used as a template for them.
 
 ## Data (`site/data/`)
 
@@ -99,8 +85,7 @@ advertising, and any commercial use would require removing these parts.
   ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) served as hints for German.
 - `holes.json` (cap triangles for filled sections) and the label and route points in the study-mode files are computed
   from the adapted models' geometry. Like the English names and the group tree in `meta.json`, they are adaptations
-  of CC BY-SA material and stay under CC BY-SA 4.0 (the parts derived from the non-commercial models above keep those
-  models' terms). `meta.json` and `holes.json` are not encrypted; the study-mode files are (closed test).
+  of CC BY-SA material and stay under CC BY-SA 4.0. `meta.json` and `holes.json` are not encrypted; the study-mode files are (closed test).
 - The cortex parts are parcels of the Destrieux atlas (2009). Their names were checked against position and
   neighbourhood, and nine were corrected.
 - `aanki.json`: topic titles and structure follow the Aanki wiki and the "Aanki Arbeitsübersicht" sheet (Fachschaft
