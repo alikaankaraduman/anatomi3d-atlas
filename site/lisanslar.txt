@@ -934,7 +934,7 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------------
-Capacitor App eklentisi (Android Geri tuşu; JavaScript kısmı yalnız uygulama kabuğunda yüklenen parçada, yerel kısmı mağaza paketinde) 8.1.2
+Capacitor App eklentisi (Android Geri tuşu; JavaScript kısmı yalnız uygulama kabuğunda yüklenen parçada, yerel kısmı Android ve iOS mağaza paketlerinde) 8.1.2
 ------------------------------------------------------------------------------
 
 Copyright 2020-present Ionic
@@ -966,8 +966,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 3. MOBİL UYGULAMA KABUĞU (yalnız Google Play / App Store sürümü)
 =================================================================
 
-Mağaza uygulaması aynı web uygulamasını bir Android WebView içinde çalıştırır. Uygulama paketinde (APK/AAB) ayrıca
-şu açık kaynak yazılımlar bulunur. Web sürümünde bunlar yoktur.
+Mağaza uygulaması aynı web uygulamasını Android'de bir WebView, iOS ve iPadOS'ta bir WKWebView içinde çalıştırır.
+Uygulama paketinde (APK / AAB / IPA) ayrıca şu açık kaynak yazılımlar bulunur. Web sürümünde bunlar yoktur.
 
 ------------------------------------------------------------------------------
 Capacitor Android 8.6.2 (yerel kabuk ve JavaScript köprüsü native-bridge.js)
@@ -997,10 +997,18 @@ SOFTWARE.
 
 
 ------------------------------------------------------------------------------
+Capacitor iOS 8.6.2 (Capacitor.framework: yerel kabuk ve JavaScript köprüsü native-bridge.js)
+------------------------------------------------------------------------------
+
+Lisans: MIT; metni yukarıdaki Capacitor Android metniyle aynıdır (Copyright (c) 2017-present Drifty Co.).
+
+
+------------------------------------------------------------------------------
 Apache License 2.0 ile lisanslı bileşenler
 ------------------------------------------------------------------------------
 
 Apache Cordova Android 14.0.1 (org.apache.cordova:framework, Capacitor'ın Cordova uyumluluk katmanı)
+Cordova.framework 8.6.2 (CapacitorCordova: Capacitor iOS'un Cordova uyumluluk katmanı; Apache Cordova iOS kaynaklarından)
   Apache Cordova - Copyright The Apache Software Foundation.
   This product includes software developed at The Apache Software Foundation (http://www.apache.org/).
 Android Jetpack (AndroidX) kütüphaneleri - Copyright The Android Open Source Project:

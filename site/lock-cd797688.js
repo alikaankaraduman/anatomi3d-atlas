@@ -15,7 +15,7 @@
 // localStorage'a yalnız kullanıcı dil seçerse ya da kilidi açınca yazılır: uygulamanın arayüz dili (anatomi3d.uiLang.v1:
 // en, de ya da tr: bu sayfada seçilen dil; kilit açılınca yalnız henüz seçilmemişse) ve bu sayfanın kendi dili (a3dLock.lang). 'anatomi3d.' ile başlayan başka bir anahtar yazılmaz:
 // uygulama onları "bu cihazda daha önce kullanılmış" sayar (src/uilang.js, src/tutorial.js).
-const UI_KEY = 'anatomi3d.uiLang.v1', OWN_KEY = 'a3dLock.lang', RELOAD_KEY = 'a3dLock.reload';
+const UI_KEY = 'anatomi3d.uiLang.v1', OWN_KEY = 'a3dLock.lang', RELOAD_KEY = 'a3dLock.reload', PATH_KEY = 'a3dLock.path';
 const DB = 'anatomi3d-lock', STORE = 'keys';
 const $ = id => document.getElementById(id);
 
@@ -23,7 +23,7 @@ const T = {
   en: {
     intro: 'This 3D anatomy atlas is in a closed test. Enter the password you received to open it.',
     label: 'Password', show: 'Show', hide: 'Hide', open: 'Open',
-    once: 'You only need to enter it once on this device. After that the app also works offline.',
+    once: 'You only need to enter it once per browser on this device (on iPhone / iPad: once in Safari and once in the Home Screen app). After that the app also works offline.',
     note: 'The 3D models and the microscope photos keep their free licences and are not locked.',
     licences: 'Licences', privacy: 'Privacy', langs: 'Language',
     checking: 'Checking the password…',
@@ -32,6 +32,7 @@ const T = {
     preparing: 'Password accepted. Preparing the app; the first time this downloads about 10 MB…',
     opening: 'Opening the app…',
     unsupported: 'This browser cannot open the app: it needs service workers, which private windows of some browsers and some in-app browsers do not offer. Please open the link in a normal window of Chrome, Edge, Firefox or Safari.',
+    old: 'This browser is too old for the app. It needs iOS / iPadOS 16.4 or later, or a current Chrome, Edge, Firefox or Samsung Internet. Please update the device or the browser.',
     swfail: 'The app could not be set up in this browser ({0}). Please try a normal window of Chrome, Edge, Firefox or Safari.',
     offline: 'You are offline and the app has not been saved on this device yet. Please connect to the internet once.',
     failed: 'Something went wrong ({0}). Please try again.',
@@ -41,7 +42,7 @@ const T = {
   de: {
     intro: 'Dieser 3D-Anatomieatlas befindet sich in einem geschlossenen Test. Geben Sie zum Öffnen das Passwort ein, das Sie erhalten haben.',
     label: 'Passwort', show: 'Anzeigen', hide: 'Verbergen', open: 'Öffnen',
-    once: 'Das ist auf diesem Gerät nur einmal nötig. Danach funktioniert die App auch offline.',
+    once: 'Das ist auf diesem Gerät pro Browser nur einmal nötig (auf iPhone / iPad: einmal in Safari und einmal in der App auf dem Home-Bildschirm). Danach funktioniert die App auch offline.',
     note: 'Die 3D-Modelle und die Mikroskopfotos behalten ihre freien Lizenzen und sind nicht gesperrt.',
     licences: 'Lizenzen', privacy: 'Datenschutz', langs: 'Sprache',
     checking: 'Passwort wird geprüft …',
@@ -50,6 +51,7 @@ const T = {
     preparing: 'Passwort korrekt. Die App wird vorbereitet; beim ersten Mal werden etwa 10 MB geladen …',
     opening: 'Die App wird geöffnet …',
     unsupported: 'Dieser Browser kann die App nicht öffnen: Sie benötigt Service Worker, die private Fenster mancher Browser und manche In-App-Browser nicht bieten. Bitte öffnen Sie den Link in einem normalen Fenster von Chrome, Edge, Firefox oder Safari.',
+    old: 'Dieser Browser ist zu alt für die App. Benötigt wird iOS / iPadOS 16.4 oder neuer bzw. ein aktuelles Chrome, Edge, Firefox oder Samsung Internet. Bitte aktualisieren Sie Gerät oder Browser.',
     swfail: 'Die App konnte in diesem Browser nicht eingerichtet werden ({0}). Bitte versuchen Sie es in einem normalen Fenster von Chrome, Edge, Firefox oder Safari.',
     offline: 'Sie sind offline, und die App ist auf diesem Gerät noch nicht gespeichert. Bitte verbinden Sie sich einmal mit dem Internet.',
     failed: 'Etwas ist schiefgegangen ({0}). Bitte versuchen Sie es erneut.',
@@ -59,7 +61,7 @@ const T = {
   tr: {
     intro: 'Bu 3B anatomi atlası kapalı testte. Açmak için sana verilen şifreyi gir.',
     label: 'Şifre', show: 'Göster', hide: 'Gizle', open: 'Aç',
-    once: 'Bu cihazda yalnız bir kez gerekir. Sonra uygulama çevrimdışı da çalışır.',
+    once: 'Bu cihazda her tarayıcıda yalnız bir kez gerekir (iPhone / iPad\'de: bir kez Safari\'de, bir kez ana ekrandaki uygulamada). Sonra uygulama çevrimdışı da çalışır.',
     note: '3B modeller ve mikroskop fotoğrafları özgür lisanslarını korur, kilitli değildir.',
     licences: 'Lisanslar', privacy: 'Gizlilik', langs: 'Dil',
     checking: 'Şifre denetleniyor…',
@@ -68,6 +70,7 @@ const T = {
     preparing: 'Şifre doğru. Uygulama hazırlanıyor; ilk seferde yaklaşık 10 MB iner…',
     opening: 'Uygulama açılıyor…',
     unsupported: 'Bu tarayıcı uygulamayı açamıyor: service worker gerekiyor; bazı tarayıcıların gizli pencerelerinde ve bazı uygulama içi tarayıcılarda bu yok. Bağlantıyı Chrome, Edge, Firefox ya da Safari\'nin normal bir penceresinde aç.',
+    old: 'Bu tarayıcı uygulama için çok eski. iOS / iPadOS 16.4 ya da daha yenisi, veya güncel bir Chrome, Edge, Firefox ya da Samsung Internet gerekir. Lütfen cihazı ya da tarayıcıyı güncelle.',
     swfail: 'Uygulama bu tarayıcıda kurulamadı ({0}). Chrome, Edge, Firefox ya da Safari\'nin normal bir penceresinde dene.',
     offline: 'Çevrimdışısın ve uygulama bu cihaza henüz kaydedilmedi. Bir kez internete bağlan.',
     failed: 'Bir şeyler ters gitti ({0}). Yeniden dene.',
@@ -153,6 +156,10 @@ async function unwrap(pw, a, extractable) {
 
 // ---------- service worker ----------
 const supported = () => 'serviceWorker' in navigator && window.isSecureContext && !!(window.crypto && crypto.subtle) && 'indexedDB' in window;
+// Uygulamanın kendisi daha yeni bir tarayıcı ister (iOS 16.4, Chrome 108): ortam sorgusunda aralık yazımı ve dvh bunu
+// ayırır (index.html'deki .load-old uyarısıyla aynı sınama). Eski tarayıcıda şifre sorulmadan söylenir; yoksa kullanıcı
+// şifreyi yazar ve hiç açılmayan uygulama sayfasına düşer. Bu dosya derlemede işlenmeden kopyalanır, sorgu aynen kalır.
+const modern = () => { try { return CSS.supports('height: 1dvh') && matchMedia('(width >= 0px)').matches && typeof Object.hasOwn === 'function'; } catch { return false; } };
 let regP = null;
 function reached(w, states) {
   return new Promise((res, rej) => {
@@ -181,15 +188,42 @@ function mayReload(userAction) {
   try { sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ t: Date.now(), n })); } catch { /* yalnız döngü koruması */ }
   return true;
 }
-async function openApp(userAction) {
+// before(sw): yeniden yüklemeden önce, sayfayı verecek olan (etkin) service worker ile yapılacak iş
+async function openApp(userAction, before) {
   const reg = await regP;
   if (reg.installing) await reached(reg.installing, ['installed', 'activating', 'activated']);
   // bekleyen yeni sürüm: bu sayfa ona aittir, hemen devreye alınır (eski sürümün sekmeleri kendiliğinden yenilenir)
   const w = reg.waiting;
   if (w) { w.postMessage({ type: 'skip-waiting' }); await reached(w, ['activated']); }
   else await navigator.serviceWorker.ready;
+  if (before) await before(reg.active || navigator.serviceWorker.controller);
   if (!mayReload(userAction)) { busy(false); say('stuck', '', true); return; }
   location.reload();
+}
+// Service worker anahtarı gerçekten kullanabiliyor mu? Yeniden yüklemeden ÖNCE sorulur. Kullanamıyorsa (Mobile Safari'de
+// görüldü, 23.12.2026: sayfa kaydı okuyor, service worker "anahtar yok" diyor ve kilit sayfası geri geliyor) sırayla:
+// (1) kayıt ham anahtarla yeniden yazılır (CryptoKey'i okuyamayan service worker ham baytları okur), (2) anahtar service
+// worker'a mesajla verilir (kendi eliyle saklar). Tutulan yol a3dLock.path'e yazılır (yalnız tanı; anahtar yazılmaz).
+async function handOver(pw, a, sw) {
+  let path = 'unknown', why = '';
+  try {
+    if (!sw) path = 'no worker';
+    else {
+      let st = await ask(sw, { type: 'lock-status' });
+      if (st.key) path = 'key';
+      else if (st.error) { path = 'error'; why = st.error; }   // şifre çözme hatası: aynı anahtarı yeniden vermek düzeltmez
+      else {
+        why = st.why || 'no key';
+        const raw = await crypto.subtle.exportKey('raw', await unwrap(pw, a, true));
+        await putRec(a.kid, { raw });
+        st = await ask(sw, { type: 'lock-status' });
+        if (st.key) path = 'raw';
+        else { st = await ask(sw, { type: 'lock-set', kid: a.kid, raw }); path = st.key ? (st.stored ? 'message' : 'message-memory') : 'none'; }
+      }
+    }
+  } catch (err) { path = 'failed'; why = String(err?.message || err); }
+  try { sessionStorage.setItem(PATH_KEY, JSON.stringify({ path, why, t: Date.now() })); } catch { /* yalnız tanı */ }
+  return path;
 }
 
 async function submit(e) {
@@ -213,7 +247,7 @@ async function submit(e) {
     try { if (!localStorage.getItem(UI_KEY)) localStorage.setItem(UI_KEY, T[lang] ? lang : 'en'); } catch { /* depolama yok */ }
     try { await navigator.storage?.persist?.(); } catch { /* izin verilmezse tarayıcı yer darlığında silebilir */ }
     say('preparing');
-    await openApp(true);
+    await openApp(true, sw => handOver(pw, a, sw));
   } catch (err) {
     busy(false);
     say(navigator.onLine === false ? 'offline' : 'failed', err?.message || err, true);
@@ -235,6 +269,7 @@ async function boot() {
     render();
   });
   $('lock-form').addEventListener('submit', submit);
+  if (!modern()) { busy(true); say('old', '', true); return; }
   if (!supported()) { busy(true); say('unsupported', '', true); return; }
   regP = navigator.serviceWorker.register('sw.js', { scope: './' });
   regP.catch(err => { busy(true); say('swfail', err?.message || err, true); });
@@ -250,7 +285,18 @@ async function boot() {
   if (ctl) {
     // bu sayfayı service worker verdi, yani anahtarı kullanamadı: nedenini sor
     const st = await ask(ctl, { type: 'lock-status' }).catch(err => ({ error: String(err?.message || err) }));
-    if (!(st.key && !st.error)) { say(navigator.onLine === false ? 'offline' : 'broken', st.error || 'no key', true); return; }
+    if (!(st.key && !st.error)) {
+      // kayıt var ama service worker kullanamıyor: kayıtta ham anahtar varsa bir kez elden verilir (döngü koruması openApp'te)
+      if (rec.raw && !st.error) {
+        const set = await ask(ctl, { type: 'lock-set', kid: a.kid, raw: rec.raw }).catch(() => null);
+        if (set && set.key) {
+          try { say('opening'); busy(true); await openApp(false); }
+          catch (err) { busy(false); say('swfail', err?.message || err, true); }
+          return;
+        }
+      }
+      say(navigator.onLine === false ? 'offline' : 'broken', st.error || st.why || 'no key', true); return;
+    }
   }
   try { say('opening'); busy(true); await openApp(false); }
   catch (err) { busy(false); say('swfail', err?.message || err, true); }
